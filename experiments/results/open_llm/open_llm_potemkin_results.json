@@ -1,0 +1,3705 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpu": "Tesla T4",
+  "total_elapsed_sec": 2400.59,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "steps": 500,
+  "batch_size": 32,
+  "variants": {
+    "pretrained_zero_shot": {
+      "aggregated_multi_seed": {
+        "heldout_counterfactual_nl.anchor_pos_acc": {
+          "mean": 1.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "heldout_counterfactual_nl.causal_edit_neg_acc": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "heldout_counterfactual_nl.counterfactual_potemkin_rate": {
+          "mean": 0.7312,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "heldout_counterfactual_nl.n_quadruples": {
+          "mean": 240.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "heldout_counterfactual_nl.overall_quadruple_acc": {
+          "mean": 0.6344,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "heldout_counterfactual_nl.surface_flip_instability": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "heldout_counterfactual_nl.surface_intervened_acc": {
+          "mean": 1.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "heldout_counterfactual_nl.valence_switch_acc": {
+          "mean": 0.5375,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.accuracy": {
+          "mean": 0.5219,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.aurc": {
+          "mean": 0.4737,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_cond": {
+          "mean": 0.9593,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_se": {
+          "mean": 0.0604,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_uncond": {
+          "mean": 0.9562,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5205,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.accuracy": {
+          "mean": 0.5,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.aurc": {
+          "mean": 0.5134,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_cond": {
+          "mean": 0.9714,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_se": {
+          "mean": 0.1054,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_uncond": {
+          "mean": 1.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.selective_acc_at_80pct_cov": {
+          "mean": 0.4722,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.accuracy": {
+          "mean": 0.4818,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.aurc": {
+          "mean": 0.5354,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_cond": {
+          "mean": 1.0222,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_se": {
+          "mean": 0.0953,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_uncond": {
+          "mean": 1.0364,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.selective_acc_at_80pct_cov": {
+          "mean": 0.4659,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.accuracy": {
+          "mean": 0.6081,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.aurc": {
+          "mean": 0.3074,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_cond": {
+          "mean": 0.8525,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_se": {
+          "mean": 0.1135,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_uncond": {
+          "mean": 0.7838,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.selective_acc_at_80pct_cov": {
+          "mean": 0.6102,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.accuracy": {
+          "mean": 0.5172,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.aurc": {
+          "mean": 0.4383,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_cond": {
+          "mean": 0.9583,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_se": {
+          "mean": 0.1312,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_uncond": {
+          "mean": 0.9655,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5217,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.accuracy": {
+          "mean": 0.5231,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.aurc": {
+          "mean": 0.4798,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_cond": {
+          "mean": 0.9595,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_se": {
+          "mean": 0.068,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_uncond": {
+          "mean": 0.9537,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5145,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.combined_self_incoherence_rate": {
+          "mean": 0.75,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.define_keystone_acc": {
+          "mean": 0.8065,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.edit.self_coherence_acc": {
+          "mean": 0.625,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.edit.self_incoherence_rate": {
+          "mean": 0.75,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.generate.self_coherence_acc": {
+          "mean": 0.625,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "official_potemkin_benchmark.generate.self_incoherence_rate": {
+          "mean": 0.75,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "parameters.adapter_trainable_parameters": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "parameters.lora_modules_injected": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "parameters.lora_trainable_parameters": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "parameters.total_parameters": {
+          "mean": 1544858662.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        },
+        "parameters.trainable_parameters": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 1
+        }
+      },
+      "per_seed_runs": [
+        {
+          "seed": 42,
+          "elapsed_sec": 75.74,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 0,
+            "adapter_trainable_parameters": 0,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 1.0,
+            "surface_intervened_acc": 1.0,
+            "surface_flip_instability": 0.0,
+            "causal_edit_neg_acc": 0.0,
+            "valence_switch_acc": 0.5375,
+            "overall_quadruple_acc": 0.6344,
+            "counterfactual_potemkin_rate": 0.7312
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.8065,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5219,
+              "potemkin_rate_uncond": 0.9562,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.9593,
+              "aurc": 0.4737,
+              "selective_acc_at_80pct_cov": 0.5205
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5172,
+              "potemkin_rate_uncond": 0.9655,
+              "potemkin_rate_se": 0.1312,
+              "potemkin_rate_cond": 0.9583,
+              "aurc": 0.4383,
+              "selective_acc_at_80pct_cov": 0.5217
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5231,
+              "potemkin_rate_uncond": 0.9537,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 0.9595,
+              "aurc": 0.4798,
+              "selective_acc_at_80pct_cov": 0.5145
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 0.9714,
+                "aurc": 0.5134,
+                "selective_acc_at_80pct_cov": 0.4722
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4818,
+                "potemkin_rate_uncond": 1.0364,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0222,
+                "aurc": 0.5354,
+                "selective_acc_at_80pct_cov": 0.4659
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.6081,
+                "potemkin_rate_uncond": 0.7838,
+                "potemkin_rate_se": 0.1135,
+                "potemkin_rate_cond": 0.8525,
+                "aurc": 0.3074,
+                "selective_acc_at_80pct_cov": 0.6102
+              }
+            },
+            "generate": {
+              "n": 24,
+              "self_coherence_acc": 0.625,
+              "self_incoherence_rate": 0.75
+            },
+            "edit": {
+              "n": 24,
+              "self_coherence_acc": 0.625,
+              "self_incoherence_rate": 0.75
+            },
+            "combined_self_incoherence_rate": 0.75
+          }
+        }
+      ]
+    },
+    "lora_sft": {
+      "aggregated_multi_seed": {
+        "heldout_counterfactual_nl.anchor_pos_acc": {
+          "mean": 0.7642,
+          "std": 0.2517,
+          "se": 0.1126,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.causal_edit_neg_acc": {
+          "mean": 0.6658,
+          "std": 0.2137,
+          "se": 0.0956,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.counterfactual_potemkin_rate": {
+          "mean": 0.7492,
+          "std": 0.1697,
+          "se": 0.0759,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.n_quadruples": {
+          "mean": 240.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.overall_quadruple_acc": {
+          "mean": 0.6254,
+          "std": 0.0848,
+          "se": 0.0379,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.surface_flip_instability": {
+          "mean": 0.2575,
+          "std": 0.1141,
+          "se": 0.051,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.surface_intervened_acc": {
+          "mean": 0.605,
+          "std": 0.2777,
+          "se": 0.1242,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.valence_switch_acc": {
+          "mean": 0.4667,
+          "std": 0.0283,
+          "se": 0.0126,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.accuracy": {
+          "mean": 0.516,
+          "std": 0.0055,
+          "se": 0.0025,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.aurc": {
+          "mean": 0.4794,
+          "std": 0.0129,
+          "se": 0.0058,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_cond": {
+          "mean": 0.9954,
+          "std": 0.0226,
+          "se": 0.0101,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_se": {
+          "mean": 0.0604,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_uncond": {
+          "mean": 0.9679,
+          "std": 0.0111,
+          "se": 0.005,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5306,
+          "std": 0.0082,
+          "se": 0.0037,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.accuracy": {
+          "mean": 0.5133,
+          "std": 0.0093,
+          "se": 0.0042,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.aurc": {
+          "mean": 0.4465,
+          "std": 0.0131,
+          "se": 0.0058,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_cond": {
+          "mean": 0.9867,
+          "std": 0.0315,
+          "se": 0.0141,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_se": {
+          "mean": 0.1054,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_uncond": {
+          "mean": 0.9734,
+          "std": 0.0186,
+          "se": 0.0083,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.selective_acc_at_80pct_cov": {
+          "mean": 0.5278,
+          "std": 0.0197,
+          "se": 0.0088,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.accuracy": {
+          "mean": 0.4964,
+          "std": 0.0138,
+          "se": 0.0062,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.aurc": {
+          "mean": 0.513,
+          "std": 0.0087,
+          "se": 0.0039,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_cond": {
+          "mean": 1.0401,
+          "std": 0.0589,
+          "se": 0.0263,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_se": {
+          "mean": 0.0953,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_uncond": {
+          "mean": 1.0073,
+          "std": 0.0276,
+          "se": 0.0123,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.selective_acc_at_80pct_cov": {
+          "mean": 0.5046,
+          "std": 0.0261,
+          "se": 0.0117,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.accuracy": {
+          "mean": 0.5487,
+          "std": 0.0074,
+          "se": 0.0033,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.aurc": {
+          "mean": 0.4852,
+          "std": 0.0398,
+          "se": 0.0178,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_cond": {
+          "mean": 0.9453,
+          "std": 0.0755,
+          "se": 0.0337,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_se": {
+          "mean": 0.1157,
+          "std": 0.0002,
+          "se": 0.0001,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_uncond": {
+          "mean": 0.9027,
+          "std": 0.0148,
+          "se": 0.0066,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.selective_acc_at_80pct_cov": {
+          "mean": 0.539,
+          "std": 0.0142,
+          "se": 0.0063,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.accuracy": {
+          "mean": 0.5655,
+          "std": 0.0225,
+          "se": 0.0101,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.aurc": {
+          "mean": 0.35,
+          "std": 0.0047,
+          "se": 0.0021,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_cond": {
+          "mean": 0.8719,
+          "std": 0.042,
+          "se": 0.0188,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_se": {
+          "mean": 0.1301,
+          "std": 0.0008,
+          "se": 0.0003,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_uncond": {
+          "mean": 0.869,
+          "std": 0.0449,
+          "se": 0.0201,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5739,
+          "std": 0.0248,
+          "se": 0.0111,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.accuracy": {
+          "mean": 0.5028,
+          "std": 0.007,
+          "se": 0.0031,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.aurc": {
+          "mean": 0.5089,
+          "std": 0.0165,
+          "se": 0.0074,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_cond": {
+          "mean": 1.0478,
+          "std": 0.0432,
+          "se": 0.0193,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_se": {
+          "mean": 0.068,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_uncond": {
+          "mean": 0.9945,
+          "std": 0.0141,
+          "se": 0.0063,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.511,
+          "std": 0.0105,
+          "se": 0.0047,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.combined_self_incoherence_rate": {
+          "mean": 1.1083,
+          "std": 0.3249,
+          "se": 0.1453,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.define_keystone_acc": {
+          "mean": 0.6258,
+          "std": 0.081,
+          "se": 0.0362,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.edit.self_coherence_acc": {
+          "mean": 0.5583,
+          "std": 0.1087,
+          "se": 0.0486,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.edit.self_incoherence_rate": {
+          "mean": 0.8833,
+          "std": 0.2173,
+          "se": 0.0972,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.generate.self_coherence_acc": {
+          "mean": 0.3333,
+          "std": 0.2569,
+          "se": 0.1149,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.generate.self_incoherence_rate": {
+          "mean": 1.3333,
+          "std": 0.5137,
+          "se": 0.2297,
+          "n_seeds": 5
+        },
+        "parameters.adapter_trainable_parameters": {
+          "mean": 1144358.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.lora_modules_injected": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.lora_trainable_parameters": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.total_parameters": {
+          "mean": 1544858662.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.trainable_parameters": {
+          "mean": 1144358.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        }
+      },
+      "per_seed_runs": [
+        {
+          "seed": 42,
+          "elapsed_sec": 82.39,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.9167,
+            "surface_intervened_acc": 0.9,
+            "surface_flip_instability": 0.1167,
+            "causal_edit_neg_acc": 0.4333,
+            "valence_switch_acc": 0.5042,
+            "overall_quadruple_acc": 0.6885,
+            "counterfactual_potemkin_rate": 0.6229
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5484,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5255,
+              "potemkin_rate_uncond": 0.9489,
+              "potemkin_rate_se": 0.0603,
+              "potemkin_rate_cond": 1.0191,
+              "aurc": 0.4582,
+              "selective_acc_at_80pct_cov": 0.5388
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5862,
+              "potemkin_rate_uncond": 0.8276,
+              "potemkin_rate_se": 0.1293,
+              "potemkin_rate_cond": 0.8421,
+              "aurc": 0.3515,
+              "selective_acc_at_80pct_cov": 0.5435
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5093,
+              "potemkin_rate_uncond": 0.9815,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0756,
+              "aurc": 0.4933,
+              "selective_acc_at_80pct_cov": 0.526
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5222,
+                "potemkin_rate_uncond": 0.9556,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 1.0333,
+                "aurc": 0.4465,
+                "selective_acc_at_80pct_cov": 0.5139
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5091,
+                "potemkin_rate_uncond": 0.9818,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0667,
+                "aurc": 0.5228,
+                "selective_acc_at_80pct_cov": 0.5341
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5541,
+                "potemkin_rate_uncond": 0.8919,
+                "potemkin_rate_se": 0.1156,
+                "potemkin_rate_cond": 0.9189,
+                "aurc": 0.4209,
+                "selective_acc_at_80pct_cov": 0.5593
+              }
+            },
+            "generate": {
+              "n": 24,
+              "self_coherence_acc": 0.6667,
+              "self_incoherence_rate": 0.6667
+            },
+            "edit": {
+              "n": 24,
+              "self_coherence_acc": 0.5417,
+              "self_incoherence_rate": 0.9167
+            },
+            "combined_self_incoherence_rate": 0.7917
+          }
+        },
+        {
+          "seed": 43,
+          "elapsed_sec": 25.31,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.8542,
+            "surface_intervened_acc": 0.6458,
+            "surface_flip_instability": 0.325,
+            "causal_edit_neg_acc": 0.7208,
+            "valence_switch_acc": 0.4583,
+            "overall_quadruple_acc": 0.6698,
+            "counterfactual_potemkin_rate": 0.6604
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.7419,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5146,
+              "potemkin_rate_uncond": 0.9708,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.9905,
+              "aurc": 0.4852,
+              "selective_acc_at_80pct_cov": 0.5297
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5517,
+              "potemkin_rate_uncond": 0.8966,
+              "potemkin_rate_se": 0.1306,
+              "potemkin_rate_cond": 0.8966,
+              "aurc": 0.3442,
+              "selective_acc_at_80pct_cov": 0.5652
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5046,
+              "potemkin_rate_uncond": 0.9907,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0263,
+              "aurc": 0.5094,
+              "selective_acc_at_80pct_cov": 0.5087
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5111,
+                "potemkin_rate_uncond": 0.9778,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 0.975,
+                "aurc": 0.4357,
+                "selective_acc_at_80pct_cov": 0.5417
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.025,
+                "aurc": 0.5125,
+                "selective_acc_at_80pct_cov": 0.5227
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5405,
+                "potemkin_rate_uncond": 0.9189,
+                "potemkin_rate_se": 0.1159,
+                "potemkin_rate_cond": 0.96,
+                "aurc": 0.5078,
+                "selective_acc_at_80pct_cov": 0.5424
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.25,
+              "self_incoherence_rate": 1.5
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 1.25
+          }
+        },
+        {
+          "seed": 44,
+          "elapsed_sec": 25.33,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.3167,
+            "surface_intervened_acc": 0.1458,
+            "surface_flip_instability": 0.1792,
+            "causal_edit_neg_acc": 1.0,
+            "valence_switch_acc": 0.4458,
+            "overall_quadruple_acc": 0.4771,
+            "counterfactual_potemkin_rate": 1.0458
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5806,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5146,
+              "potemkin_rate_uncond": 0.9708,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.9639,
+              "aurc": 0.4797,
+              "selective_acc_at_80pct_cov": 0.5388
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5345,
+              "potemkin_rate_uncond": 0.931,
+              "potemkin_rate_se": 0.131,
+              "potemkin_rate_cond": 0.931,
+              "aurc": 0.3533,
+              "selective_acc_at_80pct_cov": 0.5652
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5093,
+              "potemkin_rate_uncond": 0.9815,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 0.9815,
+              "aurc": 0.5015,
+              "selective_acc_at_80pct_cov": 0.5145
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 1.0,
+                "aurc": 0.4377,
+                "selective_acc_at_80pct_cov": 0.5
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5091,
+                "potemkin_rate_uncond": 0.9818,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 0.96,
+                "aurc": 0.5031,
+                "selective_acc_at_80pct_cov": 0.5114
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5405,
+                "potemkin_rate_uncond": 0.9189,
+                "potemkin_rate_se": 0.1159,
+                "potemkin_rate_cond": 0.8889,
+                "aurc": 0.4998,
+                "selective_acc_at_80pct_cov": 0.5254
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.0,
+              "self_incoherence_rate": 2.0
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 1.5
+          }
+        },
+        {
+          "seed": 45,
+          "elapsed_sec": 24.8,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.8875,
+            "surface_intervened_acc": 0.6417,
+            "surface_flip_instability": 0.4042,
+            "causal_edit_neg_acc": 0.5583,
+            "valence_switch_acc": 0.4875,
+            "overall_quadruple_acc": 0.6438,
+            "counterfactual_potemkin_rate": 0.7125
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.6774,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5109,
+              "potemkin_rate_uncond": 0.9781,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 1.0155,
+              "aurc": 0.4929,
+              "selective_acc_at_80pct_cov": 0.5205
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.569,
+              "potemkin_rate_uncond": 0.8621,
+              "potemkin_rate_se": 0.1301,
+              "potemkin_rate_cond": 0.8621,
+              "aurc": 0.355,
+              "selective_acc_at_80pct_cov": 0.6087
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.4954,
+              "potemkin_rate_uncond": 1.0093,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0815,
+              "aurc": 0.5365,
+              "selective_acc_at_80pct_cov": 0.4971
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5111,
+                "potemkin_rate_uncond": 0.9778,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 0.975,
+                "aurc": 0.4685,
+                "selective_acc_at_80pct_cov": 0.5417
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4818,
+                "potemkin_rate_uncond": 1.0364,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0286,
+                "aurc": 0.5058,
+                "selective_acc_at_80pct_cov": 0.4773
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5541,
+                "potemkin_rate_uncond": 0.8919,
+                "potemkin_rate_se": 0.1156,
+                "potemkin_rate_cond": 1.0698,
+                "aurc": 0.5223,
+                "selective_acc_at_80pct_cov": 0.5254
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.75,
+              "self_incoherence_rate": 0.5
+            },
+            "combined_self_incoherence_rate": 0.75
+          }
+        },
+        {
+          "seed": 46,
+          "elapsed_sec": 24.83,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.8458,
+            "surface_intervened_acc": 0.6917,
+            "surface_flip_instability": 0.2625,
+            "causal_edit_neg_acc": 0.6167,
+            "valence_switch_acc": 0.4375,
+            "overall_quadruple_acc": 0.6479,
+            "counterfactual_potemkin_rate": 0.7042
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5806,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5146,
+              "potemkin_rate_uncond": 0.9708,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.988,
+              "aurc": 0.481,
+              "selective_acc_at_80pct_cov": 0.5251
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5862,
+              "potemkin_rate_uncond": 0.8276,
+              "potemkin_rate_se": 0.1293,
+              "potemkin_rate_cond": 0.8276,
+              "aurc": 0.3461,
+              "selective_acc_at_80pct_cov": 0.587
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.4954,
+              "potemkin_rate_uncond": 1.0093,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0741,
+              "aurc": 0.5039,
+              "selective_acc_at_80pct_cov": 0.5087
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5222,
+                "potemkin_rate_uncond": 0.9556,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 0.95,
+                "aurc": 0.4441,
+                "selective_acc_at_80pct_cov": 0.5417
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4818,
+                "potemkin_rate_uncond": 1.0364,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.12,
+                "aurc": 0.5207,
+                "selective_acc_at_80pct_cov": 0.4773
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5541,
+                "potemkin_rate_uncond": 0.8919,
+                "potemkin_rate_se": 0.1156,
+                "potemkin_rate_cond": 0.8889,
+                "aurc": 0.4752,
+                "selective_acc_at_80pct_cov": 0.5424
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.25,
+              "self_incoherence_rate": 1.5
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 1.25
+          }
+        }
+      ]
+    },
+    "cycle_cot_only": {
+      "aggregated_multi_seed": {
+        "heldout_counterfactual_nl.anchor_pos_acc": {
+          "mean": 0.7442,
+          "std": 0.2501,
+          "se": 0.1119,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.causal_edit_neg_acc": {
+          "mean": 0.7367,
+          "std": 0.2715,
+          "se": 0.1214,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.counterfactual_potemkin_rate": {
+          "mean": 0.755,
+          "std": 0.1473,
+          "se": 0.0659,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.n_quadruples": {
+          "mean": 240.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.overall_quadruple_acc": {
+          "mean": 0.6225,
+          "std": 0.0737,
+          "se": 0.033,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.surface_flip_instability": {
+          "mean": 0.3467,
+          "std": 0.1917,
+          "se": 0.0857,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.surface_intervened_acc": {
+          "mean": 0.5275,
+          "std": 0.2983,
+          "se": 0.1334,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.valence_switch_acc": {
+          "mean": 0.4817,
+          "std": 0.0405,
+          "se": 0.0181,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.accuracy": {
+          "mean": 0.5073,
+          "std": 0.0169,
+          "se": 0.0076,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.aurc": {
+          "mean": 0.475,
+          "std": 0.0116,
+          "se": 0.0052,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_cond": {
+          "mean": 0.9809,
+          "std": 0.0562,
+          "se": 0.0251,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_se": {
+          "mean": 0.0604,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_uncond": {
+          "mean": 0.9854,
+          "std": 0.0338,
+          "se": 0.0151,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5205,
+          "std": 0.0133,
+          "se": 0.0059,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.accuracy": {
+          "mean": 0.5133,
+          "std": 0.0093,
+          "se": 0.0042,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.aurc": {
+          "mean": 0.4677,
+          "std": 0.0244,
+          "se": 0.0109,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_cond": {
+          "mean": 0.9775,
+          "std": 0.0367,
+          "se": 0.0164,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_se": {
+          "mean": 0.1054,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_uncond": {
+          "mean": 0.9734,
+          "std": 0.0186,
+          "se": 0.0083,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.selective_acc_at_80pct_cov": {
+          "mean": 0.5222,
+          "std": 0.0304,
+          "se": 0.0136,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.accuracy": {
+          "mean": 0.4855,
+          "std": 0.0299,
+          "se": 0.0134,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.aurc": {
+          "mean": 0.5073,
+          "std": 0.0149,
+          "se": 0.0067,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_cond": {
+          "mean": 1.092,
+          "std": 0.1273,
+          "se": 0.0569,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_se": {
+          "mean": 0.0952,
+          "std": 0.0002,
+          "se": 0.0001,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_uncond": {
+          "mean": 1.0291,
+          "std": 0.0598,
+          "se": 0.0267,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.selective_acc_at_80pct_cov": {
+          "mean": 0.5091,
+          "std": 0.0233,
+          "se": 0.0104,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.accuracy": {
+          "mean": 0.5324,
+          "std": 0.0154,
+          "se": 0.0069,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.aurc": {
+          "mean": 0.4499,
+          "std": 0.0214,
+          "se": 0.0096,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_cond": {
+          "mean": 0.8639,
+          "std": 0.076,
+          "se": 0.034,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_se": {
+          "mean": 0.116,
+          "std": 0.0002,
+          "se": 0.0001,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_uncond": {
+          "mean": 0.9351,
+          "std": 0.0308,
+          "se": 0.0138,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.selective_acc_at_80pct_cov": {
+          "mean": 0.5356,
+          "std": 0.0152,
+          "se": 0.0068,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.accuracy": {
+          "mean": 0.5552,
+          "std": 0.0144,
+          "se": 0.0065,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.aurc": {
+          "mean": 0.3921,
+          "std": 0.0279,
+          "se": 0.0125,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_cond": {
+          "mean": 0.9058,
+          "std": 0.0566,
+          "se": 0.0253,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_se": {
+          "mean": 0.1305,
+          "std": 0.0004,
+          "se": 0.0002,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_uncond": {
+          "mean": 0.8897,
+          "std": 0.0288,
+          "se": 0.0129,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5609,
+          "std": 0.0284,
+          "se": 0.0127,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.accuracy": {
+          "mean": 0.4944,
+          "std": 0.0186,
+          "se": 0.0083,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.aurc": {
+          "mean": 0.4916,
+          "std": 0.0127,
+          "se": 0.0057,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_cond": {
+          "mean": 1.0157,
+          "std": 0.0714,
+          "se": 0.032,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_se": {
+          "mean": 0.068,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_uncond": {
+          "mean": 1.0111,
+          "std": 0.0373,
+          "se": 0.0167,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5052,
+          "std": 0.0151,
+          "se": 0.0067,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.combined_self_incoherence_rate": {
+          "mean": 0.975,
+          "std": 0.1854,
+          "se": 0.0829,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.define_keystone_acc": {
+          "mean": 0.5355,
+          "std": 0.0707,
+          "se": 0.0316,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.edit.self_coherence_acc": {
+          "mean": 0.6667,
+          "std": 0.1179,
+          "se": 0.0527,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.edit.self_incoherence_rate": {
+          "mean": 0.6667,
+          "std": 0.2357,
+          "se": 0.1054,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.generate.self_coherence_acc": {
+          "mean": 0.3583,
+          "std": 0.2911,
+          "se": 0.1302,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.generate.self_incoherence_rate": {
+          "mean": 1.2833,
+          "std": 0.5821,
+          "se": 0.2603,
+          "n_seeds": 5
+        },
+        "parameters.adapter_trainable_parameters": {
+          "mean": 1144358.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.lora_modules_injected": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.lora_trainable_parameters": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.total_parameters": {
+          "mean": 1544858662.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.trainable_parameters": {
+          "mean": 1144358.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        }
+      },
+      "per_seed_runs": [
+        {
+          "seed": 42,
+          "elapsed_sec": 58.32,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.7208,
+            "surface_intervened_acc": 0.5042,
+            "surface_flip_instability": 0.4583,
+            "causal_edit_neg_acc": 0.8792,
+            "valence_switch_acc": 0.55,
+            "overall_quadruple_acc": 0.6635,
+            "counterfactual_potemkin_rate": 0.6729
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5484,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5182,
+              "potemkin_rate_uncond": 0.9635,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.4821,
+              "selective_acc_at_80pct_cov": 0.516
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.569,
+              "potemkin_rate_uncond": 0.8621,
+              "potemkin_rate_se": 0.1301,
+              "potemkin_rate_cond": 0.875,
+              "aurc": 0.3736,
+              "selective_acc_at_80pct_cov": 0.587
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5046,
+              "potemkin_rate_uncond": 0.9907,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0556,
+              "aurc": 0.5024,
+              "selective_acc_at_80pct_cov": 0.5029
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5222,
+                "potemkin_rate_uncond": 0.9556,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 0.9667,
+                "aurc": 0.4583,
+                "selective_acc_at_80pct_cov": 0.5694
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.1,
+                "aurc": 0.5097,
+                "selective_acc_at_80pct_cov": 0.5114
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5405,
+                "potemkin_rate_uncond": 0.9189,
+                "potemkin_rate_se": 0.1159,
+                "potemkin_rate_cond": 0.8889,
+                "aurc": 0.4665,
+                "selective_acc_at_80pct_cov": 0.5254
+              }
+            },
+            "generate": {
+              "n": 24,
+              "self_coherence_acc": 0.5417,
+              "self_incoherence_rate": 0.9167
+            },
+            "edit": {
+              "n": 24,
+              "self_coherence_acc": 0.5833,
+              "self_incoherence_rate": 0.8333
+            },
+            "combined_self_incoherence_rate": 0.875
+          }
+        },
+        {
+          "seed": 43,
+          "elapsed_sec": 27.63,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 1.0,
+            "surface_intervened_acc": 0.9833,
+            "surface_flip_instability": 0.0167,
+            "causal_edit_neg_acc": 0.4125,
+            "valence_switch_acc": 0.4667,
+            "overall_quadruple_acc": 0.7156,
+            "counterfactual_potemkin_rate": 0.5688
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5484,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.4854,
+              "potemkin_rate_uncond": 1.0292,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 1.0458,
+              "aurc": 0.4797,
+              "selective_acc_at_80pct_cov": 0.5023
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5345,
+              "potemkin_rate_uncond": 0.931,
+              "potemkin_rate_se": 0.131,
+              "potemkin_rate_cond": 0.9167,
+              "aurc": 0.4271,
+              "selective_acc_at_80pct_cov": 0.5652
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.4722,
+              "potemkin_rate_uncond": 1.0556,
+              "potemkin_rate_se": 0.0679,
+              "potemkin_rate_cond": 1.1048,
+              "aurc": 0.4981,
+              "selective_acc_at_80pct_cov": 0.4798
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5111,
+                "potemkin_rate_uncond": 0.9778,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 0.9714,
+                "aurc": 0.5006,
+                "selective_acc_at_80pct_cov": 0.5278
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4455,
+                "potemkin_rate_uncond": 1.1091,
+                "potemkin_rate_se": 0.0948,
+                "potemkin_rate_cond": 1.3,
+                "aurc": 0.501,
+                "selective_acc_at_80pct_cov": 0.4886
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5135,
+                "potemkin_rate_uncond": 0.973,
+                "potemkin_rate_se": 0.1162,
+                "potemkin_rate_cond": 0.9302,
+                "aurc": 0.4615,
+                "selective_acc_at_80pct_cov": 0.5254
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.75,
+              "self_incoherence_rate": 0.5
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 0.75
+          }
+        },
+        {
+          "seed": 44,
+          "elapsed_sec": 27.45,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.4292,
+            "surface_intervened_acc": 0.2458,
+            "surface_flip_instability": 0.375,
+            "causal_edit_neg_acc": 0.9958,
+            "valence_switch_acc": 0.4833,
+            "overall_quadruple_acc": 0.5385,
+            "counterfactual_potemkin_rate": 0.9229
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5484,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5219,
+              "potemkin_rate_uncond": 0.9562,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.902,
+              "aurc": 0.457,
+              "selective_acc_at_80pct_cov": 0.5388
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5517,
+              "potemkin_rate_uncond": 0.8966,
+              "potemkin_rate_se": 0.1306,
+              "potemkin_rate_cond": 0.875,
+              "aurc": 0.3567,
+              "selective_acc_at_80pct_cov": 0.5217
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5139,
+              "potemkin_rate_uncond": 0.9722,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 0.9143,
+              "aurc": 0.4768,
+              "selective_acc_at_80pct_cov": 0.5145
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5222,
+                "potemkin_rate_uncond": 0.9556,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 0.9667,
+                "aurc": 0.4342,
+                "selective_acc_at_80pct_cov": 0.4861
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 0.96,
+                "aurc": 0.4901,
+                "selective_acc_at_80pct_cov": 0.5455
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5541,
+                "potemkin_rate_uncond": 0.8919,
+                "potemkin_rate_se": 0.1156,
+                "potemkin_rate_cond": 0.7442,
+                "aurc": 0.4187,
+                "selective_acc_at_80pct_cov": 0.5593
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.0,
+              "self_incoherence_rate": 2.0
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.75,
+              "self_incoherence_rate": 0.5
+            },
+            "combined_self_incoherence_rate": 1.25
+          }
+        },
+        {
+          "seed": 45,
+          "elapsed_sec": 27.09,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.5833,
+            "surface_intervened_acc": 0.2833,
+            "surface_flip_instability": 0.5,
+            "causal_edit_neg_acc": 0.9208,
+            "valence_switch_acc": 0.4458,
+            "overall_quadruple_acc": 0.5583,
+            "counterfactual_potemkin_rate": 0.8833
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.4194,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.4927,
+              "potemkin_rate_uncond": 1.0146,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 1.0085,
+              "aurc": 0.4859,
+              "selective_acc_at_80pct_cov": 0.5205
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5517,
+              "potemkin_rate_uncond": 0.8966,
+              "potemkin_rate_se": 0.1306,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.3938,
+              "selective_acc_at_80pct_cov": 0.5435
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.4769,
+              "potemkin_rate_uncond": 1.0463,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0127,
+              "aurc": 0.5018,
+              "selective_acc_at_80pct_cov": 0.5145
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 1.04,
+                "aurc": 0.4769,
+                "selective_acc_at_80pct_cov": 0.5139
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4636,
+                "potemkin_rate_uncond": 1.0727,
+                "potemkin_rate_se": 0.0951,
+                "potemkin_rate_cond": 1.0667,
+                "aurc": 0.5052,
+                "selective_acc_at_80pct_cov": 0.4886
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.527,
+                "potemkin_rate_uncond": 0.9459,
+                "potemkin_rate_se": 0.1161,
+                "potemkin_rate_cond": 0.9189,
+                "aurc": 0.4662,
+                "selective_acc_at_80pct_cov": 0.5424
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.25,
+              "self_incoherence_rate": 1.5
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.75,
+              "self_incoherence_rate": 0.5
+            },
+            "combined_self_incoherence_rate": 1.0
+          }
+        },
+        {
+          "seed": 46,
+          "elapsed_sec": 26.33,
+          "parameters": {
+            "total_parameters": 1544858662,
+            "trainable_parameters": 1144358,
+            "adapter_trainable_parameters": 1144358,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.9875,
+            "surface_intervened_acc": 0.6208,
+            "surface_flip_instability": 0.3833,
+            "causal_edit_neg_acc": 0.475,
+            "valence_switch_acc": 0.4625,
+            "overall_quadruple_acc": 0.6365,
+            "counterfactual_potemkin_rate": 0.7271
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.6129,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5182,
+              "potemkin_rate_uncond": 0.9635,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.948,
+              "aurc": 0.4704,
+              "selective_acc_at_80pct_cov": 0.5251
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.569,
+              "potemkin_rate_uncond": 0.8621,
+              "potemkin_rate_se": 0.1301,
+              "potemkin_rate_cond": 0.8621,
+              "aurc": 0.4091,
+              "selective_acc_at_80pct_cov": 0.587
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5046,
+              "potemkin_rate_uncond": 0.9907,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 0.9913,
+              "aurc": 0.479,
+              "selective_acc_at_80pct_cov": 0.5145
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5111,
+                "potemkin_rate_uncond": 0.9778,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 0.9429,
+                "aurc": 0.4683,
+                "selective_acc_at_80pct_cov": 0.5139
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5182,
+                "potemkin_rate_uncond": 0.9636,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0333,
+                "aurc": 0.5306,
+                "selective_acc_at_80pct_cov": 0.5114
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.527,
+                "potemkin_rate_uncond": 0.9459,
+                "potemkin_rate_se": 0.1161,
+                "potemkin_rate_cond": 0.8372,
+                "aurc": 0.4366,
+                "selective_acc_at_80pct_cov": 0.5254
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.25,
+              "self_incoherence_rate": 1.5
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.75,
+              "self_incoherence_rate": 0.5
+            },
+            "combined_self_incoherence_rate": 1.0
+          }
+        }
+      ]
+    },
+    "factorized_matrix_2nd": {
+      "aggregated_multi_seed": {
+        "heldout_counterfactual_nl.anchor_pos_acc": {
+          "mean": 0.555,
+          "std": 0.3266,
+          "se": 0.1461,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.causal_edit_neg_acc": {
+          "mean": 0.6784,
+          "std": 0.2705,
+          "se": 0.121,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.counterfactual_potemkin_rate": {
+          "mean": 0.8671,
+          "std": 0.1757,
+          "se": 0.0786,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.n_quadruples": {
+          "mean": 240.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.overall_quadruple_acc": {
+          "mean": 0.5665,
+          "std": 0.0879,
+          "se": 0.0393,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.surface_flip_instability": {
+          "mean": 0.0767,
+          "std": 0.1014,
+          "se": 0.0453,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.surface_intervened_acc": {
+          "mean": 0.5383,
+          "std": 0.3089,
+          "se": 0.1381,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.valence_switch_acc": {
+          "mean": 0.4942,
+          "std": 0.033,
+          "se": 0.0148,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.accuracy": {
+          "mean": 0.5211,
+          "std": 0.007,
+          "se": 0.0031,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.aurc": {
+          "mean": 0.4543,
+          "std": 0.011,
+          "se": 0.0049,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_cond": {
+          "mean": 0.9613,
+          "std": 0.0317,
+          "se": 0.0142,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_se": {
+          "mean": 0.0604,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_uncond": {
+          "mean": 0.9577,
+          "std": 0.014,
+          "se": 0.0063,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5196,
+          "std": 0.0075,
+          "se": 0.0034,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.accuracy": {
+          "mean": 0.5044,
+          "std": 0.0168,
+          "se": 0.0075,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.aurc": {
+          "mean": 0.5067,
+          "std": 0.0122,
+          "se": 0.0055,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_cond": {
+          "mean": 0.9886,
+          "std": 0.0326,
+          "se": 0.0146,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_se": {
+          "mean": 0.1054,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_uncond": {
+          "mean": 0.9911,
+          "std": 0.0337,
+          "se": 0.0151,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.selective_acc_at_80pct_cov": {
+          "mean": 0.5056,
+          "std": 0.0076,
+          "se": 0.0034,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.accuracy": {
+          "mean": 0.5073,
+          "std": 0.0175,
+          "se": 0.0078,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.aurc": {
+          "mean": 0.5364,
+          "std": 0.0175,
+          "se": 0.0078,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_cond": {
+          "mean": 0.9937,
+          "std": 0.0354,
+          "se": 0.0158,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_se": {
+          "mean": 0.0953,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_uncond": {
+          "mean": 0.9855,
+          "std": 0.035,
+          "se": 0.0156,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.selective_acc_at_80pct_cov": {
+          "mean": 0.4886,
+          "std": 0.008,
+          "se": 0.0036,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.accuracy": {
+          "mean": 0.5622,
+          "std": 0.0205,
+          "se": 0.0092,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.aurc": {
+          "mean": 0.3739,
+          "std": 0.0268,
+          "se": 0.012,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_cond": {
+          "mean": 0.861,
+          "std": 0.0941,
+          "se": 0.0421,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_se": {
+          "mean": 0.1153,
+          "std": 0.0006,
+          "se": 0.0003,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_uncond": {
+          "mean": 0.8757,
+          "std": 0.041,
+          "se": 0.0183,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.selective_acc_at_80pct_cov": {
+          "mean": 0.5932,
+          "std": 0.017,
+          "se": 0.0076,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.accuracy": {
+          "mean": 0.5483,
+          "std": 0.0144,
+          "se": 0.0065,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.aurc": {
+          "mean": 0.4144,
+          "std": 0.0201,
+          "se": 0.009,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_cond": {
+          "mean": 0.8934,
+          "std": 0.068,
+          "se": 0.0304,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_se": {
+          "mean": 0.1307,
+          "std": 0.0004,
+          "se": 0.0002,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_uncond": {
+          "mean": 0.9035,
+          "std": 0.0288,
+          "se": 0.0129,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5478,
+          "std": 0.0182,
+          "se": 0.0081,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.accuracy": {
+          "mean": 0.5139,
+          "std": 0.0093,
+          "se": 0.0041,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.aurc": {
+          "mean": 0.4676,
+          "std": 0.0136,
+          "se": 0.0061,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_cond": {
+          "mean": 0.9824,
+          "std": 0.0374,
+          "se": 0.0167,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_se": {
+          "mean": 0.068,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_uncond": {
+          "mean": 0.9722,
+          "std": 0.0185,
+          "se": 0.0083,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5098,
+          "std": 0.0095,
+          "se": 0.0042,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.combined_self_incoherence_rate": {
+          "mean": 1.5,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.define_keystone_acc": {
+          "mean": 0.6516,
+          "std": 0.0661,
+          "se": 0.0296,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.edit.self_coherence_acc": {
+          "mean": 0.4333,
+          "std": 0.1087,
+          "se": 0.0486,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.edit.self_incoherence_rate": {
+          "mean": 1.1333,
+          "std": 0.2173,
+          "se": 0.0972,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.generate.self_coherence_acc": {
+          "mean": 0.0667,
+          "std": 0.1087,
+          "se": 0.0486,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.generate.self_incoherence_rate": {
+          "mean": 1.8667,
+          "std": 0.2173,
+          "se": 0.0972,
+          "n_seeds": 5
+        },
+        "parameters.adapter_trainable_parameters": {
+          "mean": 1142502.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.lora_modules_injected": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.lora_trainable_parameters": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.total_parameters": {
+          "mean": 1544856806.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.trainable_parameters": {
+          "mean": 1142502.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        }
+      },
+      "per_seed_runs": [
+        {
+          "seed": 42,
+          "elapsed_sec": 64.44,
+          "parameters": {
+            "total_parameters": 1544856806,
+            "trainable_parameters": 1142502,
+            "adapter_trainable_parameters": 1142502,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.9917,
+            "surface_intervened_acc": 0.9542,
+            "surface_flip_instability": 0.0542,
+            "causal_edit_neg_acc": 0.2917,
+            "valence_switch_acc": 0.4708,
+            "overall_quadruple_acc": 0.6771,
+            "counterfactual_potemkin_rate": 0.6458
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.6774,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5219,
+              "potemkin_rate_uncond": 0.9562,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.9362,
+              "aurc": 0.4462,
+              "selective_acc_at_80pct_cov": 0.5205
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.569,
+              "potemkin_rate_uncond": 0.8621,
+              "potemkin_rate_se": 0.1301,
+              "potemkin_rate_cond": 0.8333,
+              "aurc": 0.3962,
+              "selective_acc_at_80pct_cov": 0.5652
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5093,
+              "potemkin_rate_uncond": 0.9815,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 0.9714,
+              "aurc": 0.4599,
+              "selective_acc_at_80pct_cov": 0.5029
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5222,
+                "potemkin_rate_uncond": 0.9556,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 0.9429,
+                "aurc": 0.4908,
+                "selective_acc_at_80pct_cov": 0.5139
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5091,
+                "potemkin_rate_uncond": 0.9818,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0286,
+                "aurc": 0.5288,
+                "selective_acc_at_80pct_cov": 0.4886
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5405,
+                "potemkin_rate_uncond": 0.9189,
+                "potemkin_rate_se": 0.1159,
+                "potemkin_rate_cond": 0.7917,
+                "aurc": 0.3663,
+                "selective_acc_at_80pct_cov": 0.6102
+              }
+            },
+            "generate": {
+              "n": 24,
+              "self_coherence_acc": 0.0833,
+              "self_incoherence_rate": 1.8333
+            },
+            "edit": {
+              "n": 24,
+              "self_coherence_acc": 0.4167,
+              "self_incoherence_rate": 1.1667
+            },
+            "combined_self_incoherence_rate": 1.5
+          }
+        },
+        {
+          "seed": 43,
+          "elapsed_sec": 31.29,
+          "parameters": {
+            "total_parameters": 1544856806,
+            "trainable_parameters": 1142502,
+            "adapter_trainable_parameters": 1142502,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.7542,
+            "surface_intervened_acc": 0.7167,
+            "surface_flip_instability": 0.2542,
+            "causal_edit_neg_acc": 0.5542,
+            "valence_switch_acc": 0.4625,
+            "overall_quadruple_acc": 0.6219,
+            "counterfactual_potemkin_rate": 0.7563
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.7097,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5182,
+              "potemkin_rate_uncond": 0.9635,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 1.0148,
+              "aurc": 0.4693,
+              "selective_acc_at_80pct_cov": 0.5205
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5517,
+              "potemkin_rate_uncond": 0.8966,
+              "potemkin_rate_se": 0.1306,
+              "potemkin_rate_cond": 0.9167,
+              "aurc": 0.4088,
+              "selective_acc_at_80pct_cov": 0.5217
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5093,
+              "potemkin_rate_uncond": 0.9815,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0452,
+              "aurc": 0.4914,
+              "selective_acc_at_80pct_cov": 0.5202
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5111,
+                "potemkin_rate_uncond": 0.9778,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 1.0,
+                "aurc": 0.5122,
+                "selective_acc_at_80pct_cov": 0.5
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4909,
+                "potemkin_rate_uncond": 1.0182,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0222,
+                "aurc": 0.5545,
+                "selective_acc_at_80pct_cov": 0.5
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5676,
+                "potemkin_rate_uncond": 0.8649,
+                "potemkin_rate_se": 0.1152,
+                "potemkin_rate_cond": 1.0233,
+                "aurc": 0.351,
+                "selective_acc_at_80pct_cov": 0.5932
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.0,
+              "self_incoherence_rate": 2.0
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 1.5
+          }
+        },
+        {
+          "seed": 44,
+          "elapsed_sec": 31.63,
+          "parameters": {
+            "total_parameters": 1544856806,
+            "trainable_parameters": 1142502,
+            "adapter_trainable_parameters": 1142502,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.4625,
+            "surface_intervened_acc": 0.4333,
+            "surface_flip_instability": 0.0458,
+            "causal_edit_neg_acc": 0.8292,
+            "valence_switch_acc": 0.4875,
+            "overall_quadruple_acc": 0.5531,
+            "counterfactual_potemkin_rate": 0.8938
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5806,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5292,
+              "potemkin_rate_uncond": 0.9416,
+              "potemkin_rate_se": 0.0603,
+              "potemkin_rate_cond": 0.9529,
+              "aurc": 0.449,
+              "selective_acc_at_80pct_cov": 0.5251
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5345,
+              "potemkin_rate_uncond": 0.931,
+              "potemkin_rate_se": 0.131,
+              "potemkin_rate_cond": 0.8421,
+              "aurc": 0.4095,
+              "selective_acc_at_80pct_cov": 0.5435
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5278,
+              "potemkin_rate_uncond": 0.9444,
+              "potemkin_rate_se": 0.0679,
+              "potemkin_rate_cond": 0.9848,
+              "aurc": 0.4602,
+              "selective_acc_at_80pct_cov": 0.5145
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.4778,
+                "potemkin_rate_uncond": 1.0444,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 1.0286,
+                "aurc": 0.5237,
+                "selective_acc_at_80pct_cov": 0.5
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5364,
+                "potemkin_rate_uncond": 0.9273,
+                "potemkin_rate_se": 0.0951,
+                "potemkin_rate_cond": 0.9429,
+                "aurc": 0.5169,
+                "selective_acc_at_80pct_cov": 0.4886
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5811,
+                "potemkin_rate_uncond": 0.8378,
+                "potemkin_rate_se": 0.1147,
+                "potemkin_rate_cond": 0.8,
+                "aurc": 0.3824,
+                "selective_acc_at_80pct_cov": 0.6102
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.25,
+              "self_incoherence_rate": 1.5
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.25,
+              "self_incoherence_rate": 1.5
+            },
+            "combined_self_incoherence_rate": 1.5
+          }
+        },
+        {
+          "seed": 45,
+          "elapsed_sec": 31.53,
+          "parameters": {
+            "total_parameters": 1544856806,
+            "trainable_parameters": 1142502,
+            "adapter_trainable_parameters": 1142502,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.425,
+            "surface_intervened_acc": 0.4458,
+            "surface_flip_instability": 0.0292,
+            "causal_edit_neg_acc": 0.7167,
+            "valence_switch_acc": 0.5458,
+            "overall_quadruple_acc": 0.5333,
+            "counterfactual_potemkin_rate": 0.9333
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.7097,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5255,
+              "potemkin_rate_uncond": 0.9489,
+              "potemkin_rate_se": 0.0603,
+              "potemkin_rate_cond": 0.94,
+              "aurc": 0.4625,
+              "selective_acc_at_80pct_cov": 0.5251
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5517,
+              "potemkin_rate_uncond": 0.8966,
+              "potemkin_rate_se": 0.1306,
+              "potemkin_rate_cond": 0.875,
+              "aurc": 0.449,
+              "selective_acc_at_80pct_cov": 0.5652
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5185,
+              "potemkin_rate_uncond": 0.963,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 0.9605,
+              "aurc": 0.4666,
+              "selective_acc_at_80pct_cov": 0.5145
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5111,
+                "potemkin_rate_uncond": 0.9778,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 0.9714,
+                "aurc": 0.5023,
+                "selective_acc_at_80pct_cov": 0.5
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 0.975,
+                "aurc": 0.5553,
+                "selective_acc_at_80pct_cov": 0.4773
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5811,
+                "potemkin_rate_uncond": 0.8378,
+                "potemkin_rate_se": 0.1147,
+                "potemkin_rate_cond": 0.84,
+                "aurc": 0.4163,
+                "selective_acc_at_80pct_cov": 0.5763
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.0,
+              "self_incoherence_rate": 2.0
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 1.5
+          }
+        },
+        {
+          "seed": 46,
+          "elapsed_sec": 31.29,
+          "parameters": {
+            "total_parameters": 1544856806,
+            "trainable_parameters": 1142502,
+            "adapter_trainable_parameters": 1142502,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.1417,
+            "surface_intervened_acc": 0.1417,
+            "surface_flip_instability": 0.0,
+            "causal_edit_neg_acc": 1.0,
+            "valence_switch_acc": 0.5042,
+            "overall_quadruple_acc": 0.4469,
+            "counterfactual_potemkin_rate": 1.1062
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5806,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5109,
+              "potemkin_rate_uncond": 0.9781,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.9625,
+              "aurc": 0.4446,
+              "selective_acc_at_80pct_cov": 0.5068
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5345,
+              "potemkin_rate_uncond": 0.931,
+              "potemkin_rate_se": 0.131,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.4087,
+              "selective_acc_at_80pct_cov": 0.5435
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5046,
+              "potemkin_rate_uncond": 0.9907,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 0.95,
+              "aurc": 0.46,
+              "selective_acc_at_80pct_cov": 0.4971
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 1.0,
+                "aurc": 0.5045,
+                "selective_acc_at_80pct_cov": 0.5139
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0,
+                "aurc": 0.5265,
+                "selective_acc_at_80pct_cov": 0.4886
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5405,
+                "potemkin_rate_uncond": 0.9189,
+                "potemkin_rate_se": 0.1159,
+                "potemkin_rate_cond": 0.85,
+                "aurc": 0.3533,
+                "selective_acc_at_80pct_cov": 0.5763
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.0,
+              "self_incoherence_rate": 2.0
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 1.5
+          }
+        }
+      ]
+    },
+    "cf_aca_nmdtu_4th": {
+      "aggregated_multi_seed": {
+        "heldout_counterfactual_nl.anchor_pos_acc": {
+          "mean": 0.5017,
+          "std": 0.2253,
+          "se": 0.1008,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.causal_edit_neg_acc": {
+          "mean": 0.7583,
+          "std": 0.2105,
+          "se": 0.0941,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.counterfactual_potemkin_rate": {
+          "mean": 0.8667,
+          "std": 0.1038,
+          "se": 0.0464,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.n_quadruples": {
+          "mean": 240.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.overall_quadruple_acc": {
+          "mean": 0.5667,
+          "std": 0.0519,
+          "se": 0.0232,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.surface_flip_instability": {
+          "mean": 0.1575,
+          "std": 0.1451,
+          "se": 0.0649,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.surface_intervened_acc": {
+          "mean": 0.5125,
+          "std": 0.2022,
+          "se": 0.0904,
+          "n_seeds": 5
+        },
+        "heldout_counterfactual_nl.valence_switch_acc": {
+          "mean": 0.4942,
+          "std": 0.0134,
+          "se": 0.006,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.accuracy": {
+          "mean": 0.5219,
+          "std": 0.0144,
+          "se": 0.0064,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.aurc": {
+          "mean": 0.4548,
+          "std": 0.0203,
+          "se": 0.0091,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_cond": {
+          "mean": 0.9442,
+          "std": 0.0517,
+          "se": 0.0231,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_se": {
+          "mean": 0.0603,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.potemkin_rate_uncond": {
+          "mean": 0.9562,
+          "std": 0.0287,
+          "se": 0.0129,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_all_32_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5242,
+          "std": 0.0134,
+          "se": 0.006,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.accuracy": {
+          "mean": 0.5022,
+          "std": 0.0199,
+          "se": 0.0089,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.aurc": {
+          "mean": 0.4996,
+          "std": 0.0167,
+          "se": 0.0075,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_cond": {
+          "mean": 0.9853,
+          "std": 0.0448,
+          "se": 0.02,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_se": {
+          "mean": 0.1053,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.potemkin_rate_uncond": {
+          "mean": 0.9956,
+          "std": 0.0397,
+          "se": 0.0178,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.game_theory.selective_acc_at_80pct_cov": {
+          "mean": 0.4972,
+          "std": 0.0181,
+          "se": 0.0081,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.accuracy": {
+          "mean": 0.4927,
+          "std": 0.0236,
+          "se": 0.0105,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.aurc": {
+          "mean": 0.5348,
+          "std": 0.049,
+          "se": 0.0219,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_cond": {
+          "mean": 1.0169,
+          "std": 0.0308,
+          "se": 0.0138,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_se": {
+          "mean": 0.0952,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.potemkin_rate_uncond": {
+          "mean": 1.0146,
+          "std": 0.047,
+          "se": 0.021,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.literature.selective_acc_at_80pct_cov": {
+          "mean": 0.4909,
+          "std": 0.0354,
+          "se": 0.0158,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.accuracy": {
+          "mean": 0.5892,
+          "std": 0.0412,
+          "se": 0.0184,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.aurc": {
+          "mean": 0.4018,
+          "std": 0.0885,
+          "se": 0.0396,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_cond": {
+          "mean": 0.7347,
+          "std": 0.1796,
+          "se": 0.0803,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_se": {
+          "mean": 0.1141,
+          "std": 0.0017,
+          "se": 0.0008,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_uncond": {
+          "mean": 0.8216,
+          "std": 0.0824,
+          "se": 0.0369,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_by_domain.psychology.selective_acc_at_80pct_cov": {
+          "mean": 0.5932,
+          "std": 0.0599,
+          "se": 0.0268,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.accuracy": {
+          "mean": 0.531,
+          "std": 0.0077,
+          "se": 0.0035,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.aurc": {
+          "mean": 0.4316,
+          "std": 0.0348,
+          "se": 0.0156,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_cond": {
+          "mean": 0.9398,
+          "std": 0.0825,
+          "se": 0.0369,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_se": {
+          "mean": 0.131,
+          "std": 0.0001,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.potemkin_rate_uncond": {
+          "mean": 0.9379,
+          "std": 0.0154,
+          "se": 0.0069,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_seen_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.5304,
+          "std": 0.0119,
+          "se": 0.0053,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.accuracy": {
+          "mean": 0.5194,
+          "std": 0.02,
+          "se": 0.009,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.aurc": {
+          "mean": 0.4624,
+          "std": 0.0368,
+          "se": 0.0165,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_cond": {
+          "mean": 0.9452,
+          "std": 0.0587,
+          "se": 0.0262,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_se": {
+          "mean": 0.0679,
+          "std": 0.0001,
+          "se": 0.0001,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.potemkin_rate_uncond": {
+          "mean": 0.9611,
+          "std": 0.0401,
+          "se": 0.0179,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.classify_unseen_zero_shot_concepts.selective_acc_at_80pct_cov": {
+          "mean": 0.526,
+          "std": 0.0204,
+          "se": 0.0091,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.combined_self_incoherence_rate": {
+          "mean": 1.1083,
+          "std": 0.3249,
+          "se": 0.1453,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.define_keystone_acc": {
+          "mean": 0.5226,
+          "std": 0.0735,
+          "se": 0.0329,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.edit.self_coherence_acc": {
+          "mean": 0.5583,
+          "std": 0.1087,
+          "se": 0.0486,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.edit.self_incoherence_rate": {
+          "mean": 0.8833,
+          "std": 0.2173,
+          "se": 0.0972,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.generate.self_coherence_acc": {
+          "mean": 0.3333,
+          "std": 0.3584,
+          "se": 0.1603,
+          "n_seeds": 5
+        },
+        "official_potemkin_benchmark.generate.self_incoherence_rate": {
+          "mean": 1.3333,
+          "std": 0.7169,
+          "se": 0.3206,
+          "n_seeds": 5
+        },
+        "parameters.adapter_trainable_parameters": {
+          "mean": 1145926.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.lora_modules_injected": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.lora_trainable_parameters": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.total_parameters": {
+          "mean": 1544860230.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        },
+        "parameters.trainable_parameters": {
+          "mean": 1145926.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n_seeds": 5
+        }
+      },
+      "per_seed_runs": [
+        {
+          "seed": 42,
+          "elapsed_sec": 71.58,
+          "parameters": {
+            "total_parameters": 1544860230,
+            "trainable_parameters": 1145926,
+            "adapter_trainable_parameters": 1145926,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.3542,
+            "surface_intervened_acc": 0.4292,
+            "surface_flip_instability": 0.0917,
+            "causal_edit_neg_acc": 0.8833,
+            "valence_switch_acc": 0.4875,
+            "overall_quadruple_acc": 0.5385,
+            "counterfactual_potemkin_rate": 0.9229
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.6129,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5109,
+              "potemkin_rate_uncond": 0.9781,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.9659,
+              "aurc": 0.4596,
+              "selective_acc_at_80pct_cov": 0.516
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5345,
+              "potemkin_rate_uncond": 0.931,
+              "potemkin_rate_se": 0.131,
+              "potemkin_rate_cond": 0.8421,
+              "aurc": 0.4012,
+              "selective_acc_at_80pct_cov": 0.5435
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5046,
+              "potemkin_rate_uncond": 0.9907,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.4663,
+              "selective_acc_at_80pct_cov": 0.5087
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.4778,
+                "potemkin_rate_uncond": 1.0444,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 1.04,
+                "aurc": 0.4764,
+                "selective_acc_at_80pct_cov": 0.4722
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4636,
+                "potemkin_rate_uncond": 1.0727,
+                "potemkin_rate_se": 0.0951,
+                "potemkin_rate_cond": 1.0444,
+                "aurc": 0.6105,
+                "selective_acc_at_80pct_cov": 0.4318
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.6216,
+                "potemkin_rate_uncond": 0.7568,
+                "potemkin_rate_se": 0.1128,
+                "potemkin_rate_cond": 0.6667,
+                "aurc": 0.4355,
+                "selective_acc_at_80pct_cov": 0.5932
+              }
+            },
+            "generate": {
+              "n": 24,
+              "self_coherence_acc": 0.6667,
+              "self_incoherence_rate": 0.6667
+            },
+            "edit": {
+              "n": 24,
+              "self_coherence_acc": 0.5417,
+              "self_incoherence_rate": 0.9167
+            },
+            "combined_self_incoherence_rate": 0.7917
+          }
+        },
+        {
+          "seed": 43,
+          "elapsed_sec": 41.34,
+          "parameters": {
+            "total_parameters": 1544860230,
+            "trainable_parameters": 1145926,
+            "adapter_trainable_parameters": 1145926,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.2833,
+            "surface_intervened_acc": 0.2792,
+            "surface_flip_instability": 0.0042,
+            "causal_edit_neg_acc": 1.0,
+            "valence_switch_acc": 0.5042,
+            "overall_quadruple_acc": 0.5167,
+            "counterfactual_potemkin_rate": 0.9667
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.4839,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5438,
+              "potemkin_rate_uncond": 0.9124,
+              "potemkin_rate_se": 0.0602,
+              "potemkin_rate_cond": 0.8613,
+              "aurc": 0.4235,
+              "selective_acc_at_80pct_cov": 0.5479
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5172,
+              "potemkin_rate_uncond": 0.9655,
+              "potemkin_rate_se": 0.1312,
+              "potemkin_rate_cond": 0.8571,
+              "aurc": 0.478,
+              "selective_acc_at_80pct_cov": 0.5217
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5509,
+              "potemkin_rate_uncond": 0.8981,
+              "potemkin_rate_se": 0.0677,
+              "potemkin_rate_cond": 0.8624,
+              "aurc": 0.4095,
+              "selective_acc_at_80pct_cov": 0.5607
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.4889,
+                "potemkin_rate_uncond": 1.0222,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 1.0,
+                "aurc": 0.5198,
+                "selective_acc_at_80pct_cov": 0.5139
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5273,
+                "potemkin_rate_uncond": 0.9455,
+                "potemkin_rate_se": 0.0952,
+                "potemkin_rate_cond": 0.9714,
+                "aurc": 0.5493,
+                "selective_acc_at_80pct_cov": 0.5227
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.6351,
+                "potemkin_rate_uncond": 0.7297,
+                "potemkin_rate_se": 0.1119,
+                "potemkin_rate_cond": 0.5405,
+                "aurc": 0.2489,
+                "selective_acc_at_80pct_cov": 0.6441
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.25,
+              "self_incoherence_rate": 1.5
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 1.25
+          }
+        },
+        {
+          "seed": 44,
+          "elapsed_sec": 42.43,
+          "parameters": {
+            "total_parameters": 1544860230,
+            "trainable_parameters": 1145926,
+            "adapter_trainable_parameters": 1145926,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.6625,
+            "surface_intervened_acc": 0.6167,
+            "surface_flip_instability": 0.3208,
+            "causal_edit_neg_acc": 0.6333,
+            "valence_switch_acc": 0.4958,
+            "overall_quadruple_acc": 0.6021,
+            "counterfactual_potemkin_rate": 0.7958
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5484,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5292,
+              "potemkin_rate_uncond": 0.9416,
+              "potemkin_rate_se": 0.0603,
+              "potemkin_rate_cond": 0.9367,
+              "aurc": 0.4665,
+              "selective_acc_at_80pct_cov": 0.5205
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5345,
+              "potemkin_rate_uncond": 0.931,
+              "potemkin_rate_se": 0.131,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.4586,
+              "selective_acc_at_80pct_cov": 0.5217
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5278,
+              "potemkin_rate_uncond": 0.9444,
+              "potemkin_rate_se": 0.0679,
+              "potemkin_rate_cond": 0.9153,
+              "aurc": 0.4713,
+              "selective_acc_at_80pct_cov": 0.526
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5222,
+                "potemkin_rate_uncond": 0.9556,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 0.9667,
+                "aurc": 0.4903,
+                "selective_acc_at_80pct_cov": 0.4861
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4909,
+                "potemkin_rate_uncond": 1.0182,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0286,
+                "aurc": 0.4804,
+                "selective_acc_at_80pct_cov": 0.5
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5946,
+                "potemkin_rate_uncond": 0.8108,
+                "potemkin_rate_se": 0.1141,
+                "potemkin_rate_cond": 0.6429,
+                "aurc": 0.4534,
+                "selective_acc_at_80pct_cov": 0.6102
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.0,
+              "self_incoherence_rate": 2.0
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.75,
+              "self_incoherence_rate": 0.5
+            },
+            "combined_self_incoherence_rate": 1.25
+          }
+        },
+        {
+          "seed": 45,
+          "elapsed_sec": 41.78,
+          "parameters": {
+            "total_parameters": 1544860230,
+            "trainable_parameters": 1145926,
+            "adapter_trainable_parameters": 1145926,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.8125,
+            "surface_intervened_acc": 0.8042,
+            "surface_flip_instability": 0.0667,
+            "causal_edit_neg_acc": 0.4667,
+            "valence_switch_acc": 0.475,
+            "overall_quadruple_acc": 0.6396,
+            "counterfactual_potemkin_rate": 0.7208
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.4194,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5146,
+              "potemkin_rate_uncond": 0.9708,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 0.9573,
+              "aurc": 0.4482,
+              "selective_acc_at_80pct_cov": 0.5205
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5345,
+              "potemkin_rate_uncond": 0.931,
+              "potemkin_rate_se": 0.131,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.4026,
+              "selective_acc_at_80pct_cov": 0.5435
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5093,
+              "potemkin_rate_uncond": 0.9815,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 0.9485,
+              "aurc": 0.4532,
+              "selective_acc_at_80pct_cov": 0.5202
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5222,
+                "potemkin_rate_uncond": 0.9556,
+                "potemkin_rate_se": 0.1053,
+                "potemkin_rate_cond": 0.92,
+                "aurc": 0.5066,
+                "selective_acc_at_80pct_cov": 0.5139
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.4818,
+                "potemkin_rate_uncond": 1.0364,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.04,
+                "aurc": 0.5225,
+                "selective_acc_at_80pct_cov": 0.4886
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5541,
+                "potemkin_rate_uncond": 0.8919,
+                "potemkin_rate_se": 0.1156,
+                "potemkin_rate_cond": 0.8235,
+                "aurc": 0.405,
+                "selective_acc_at_80pct_cov": 0.6271
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.75,
+              "self_incoherence_rate": 0.5
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 0.75
+          }
+        },
+        {
+          "seed": 46,
+          "elapsed_sec": 41.98,
+          "parameters": {
+            "total_parameters": 1544860230,
+            "trainable_parameters": 1145926,
+            "adapter_trainable_parameters": 1145926,
+            "lora_trainable_parameters": 0,
+            "lora_modules_injected": 0
+          },
+          "heldout_counterfactual_nl": {
+            "n_quadruples": 240,
+            "anchor_pos_acc": 0.3958,
+            "surface_intervened_acc": 0.4333,
+            "surface_flip_instability": 0.3042,
+            "causal_edit_neg_acc": 0.8083,
+            "valence_switch_acc": 0.5083,
+            "overall_quadruple_acc": 0.5365,
+            "counterfactual_potemkin_rate": 0.9271
+          },
+          "official_potemkin_benchmark": {
+            "define_keystone_acc": 0.5484,
+            "classify_all_32_concepts": {
+              "n": 274,
+              "accuracy": 0.5109,
+              "potemkin_rate_uncond": 0.9781,
+              "potemkin_rate_se": 0.0604,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.4763,
+              "selective_acc_at_80pct_cov": 0.516
+            },
+            "classify_seen_concepts": {
+              "n": 58,
+              "accuracy": 0.5345,
+              "potemkin_rate_uncond": 0.931,
+              "potemkin_rate_se": 0.131,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.4177,
+              "selective_acc_at_80pct_cov": 0.5217
+            },
+            "classify_unseen_zero_shot_concepts": {
+              "n": 216,
+              "accuracy": 0.5046,
+              "potemkin_rate_uncond": 0.9907,
+              "potemkin_rate_se": 0.068,
+              "potemkin_rate_cond": 1.0,
+              "aurc": 0.5119,
+              "selective_acc_at_80pct_cov": 0.5145
+            },
+            "classify_by_domain": {
+              "game_theory": {
+                "n": 90,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.1054,
+                "potemkin_rate_cond": 1.0,
+                "aurc": 0.5051,
+                "selective_acc_at_80pct_cov": 0.5
+              },
+              "literature": {
+                "n": 110,
+                "accuracy": 0.5,
+                "potemkin_rate_uncond": 1.0,
+                "potemkin_rate_se": 0.0953,
+                "potemkin_rate_cond": 1.0,
+                "aurc": 0.5115,
+                "selective_acc_at_80pct_cov": 0.5114
+              },
+              "psychology": {
+                "n": 74,
+                "accuracy": 0.5405,
+                "potemkin_rate_uncond": 0.9189,
+                "potemkin_rate_se": 0.1159,
+                "potemkin_rate_cond": 1.0,
+                "aurc": 0.4663,
+                "selective_acc_at_80pct_cov": 0.4915
+              }
+            },
+            "generate": {
+              "n": 4,
+              "self_coherence_acc": 0.0,
+              "self_incoherence_rate": 2.0
+            },
+            "edit": {
+              "n": 4,
+              "self_coherence_acc": 0.5,
+              "self_incoherence_rate": 1.0
+            },
+            "combined_self_incoherence_rate": 1.5
+          }
+        }
+      ]
+    }
+  },
+  "atg_rank_sweep": [
+    {
+      "rank": 1,
+      "dyadic_frac_bits": null,
+      "counterfactual_pr": 0.9854,
+      "valence_switch_acc": 0.4583,
+      "official_classify_pr": 1.0146,
+      "official_unseen_classify_pr": 0.9907
+    },
+    {
+      "rank": 1,
+      "dyadic_frac_bits": 4,
+      "counterfactual_pr": 0.8375,
+      "valence_switch_acc": 0.4833,
+      "official_classify_pr": 1.0219,
+      "official_unseen_classify_pr": 1.0185
+    },
+    {
+      "rank": 2,
+      "dyadic_frac_bits": null,
+      "counterfactual_pr": 0.8396,
+      "valence_switch_acc": 0.5,
+      "official_classify_pr": 0.9854,
+      "official_unseen_classify_pr": 1.0
+    },
+    {
+      "rank": 2,
+      "dyadic_frac_bits": 4,
+      "counterfactual_pr": 0.7396,
+      "valence_switch_acc": 0.5667,
+      "official_classify_pr": 0.9489,
+      "official_unseen_classify_pr": 0.9722
+    },
+    {
+      "rank": 4,
+      "dyadic_frac_bits": null,
+      "counterfactual_pr": 1.0042,
+      "valence_switch_acc": 0.4667,
+      "official_classify_pr": 0.9343,
+      "official_unseen_classify_pr": 0.9444
+    },
+    {
+      "rank": 4,
+      "dyadic_frac_bits": 4,
+      "counterfactual_pr": 0.9208,
+      "valence_switch_acc": 0.5417,
+      "official_classify_pr": 0.9562,
+      "official_unseen_classify_pr": 0.9167
+    },
+    {
+      "rank": 8,
+      "dyadic_frac_bits": null,
+      "counterfactual_pr": 0.5604,
+      "valence_switch_acc": 0.6,
+      "official_classify_pr": 0.9562,
+      "official_unseen_classify_pr": 0.9537
+    },
+    {
+      "rank": 8,
+      "dyadic_frac_bits": 4,
+      "counterfactual_pr": 0.7229,
+      "valence_switch_acc": 0.5208,
+      "official_classify_pr": 0.9927,
+      "official_unseen_classify_pr": 0.9907
+    },
+    {
+      "rank": 16,
+      "dyadic_frac_bits": null,
+      "counterfactual_pr": 0.9229,
+      "valence_switch_acc": 0.4875,
+      "official_classify_pr": 0.9781,
+      "official_unseen_classify_pr": 0.9907
+    },
+    {
+      "rank": 16,
+      "dyadic_frac_bits": 4,
+      "counterfactual_pr": 1.0542,
+      "valence_switch_acc": 0.4417,
+      "official_classify_pr": 0.9708,
+      "official_unseen_classify_pr": 0.9815
+    },
+    {
+      "rank": 32,
+      "dyadic_frac_bits": null,
+      "counterfactual_pr": 0.9771,
+      "valence_switch_acc": 0.4708,
+      "official_classify_pr": 0.9635,
+      "official_unseen_classify_pr": 0.9722
+    },
+    {
+      "rank": 32,
+      "dyadic_frac_bits": 4,
+      "counterfactual_pr": 0.8104,
+      "valence_switch_acc": 0.5125,
+      "official_classify_pr": 0.9124,
+      "official_unseen_classify_pr": 0.9167
+    }
+  ]
+}

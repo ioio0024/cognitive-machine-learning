@@ -5,25 +5,14 @@ Connects any pretrained HuggingFace Causal Language Model (e.g., `Qwen/Qwen2.5-1
 PyTorch verification) to the Causal-Factorized Active Cognitive Architecture (CF-ACA) without
 any regular expressions or hand-crafted feature extractors.
 
-Key Architectural Mechanisms:
-1. End-to-End Tokenized Representation Extraction:
-   Raw natural-language keystone definitions `d` and candidate texts `o` are processed directly
-   by the pretrained Transformer blocks to obtain pooled top-layer hidden representations
-   `h_def` (apical context) and `h_inst` (basal observation).
-2. Self-Inferred 4-Channel Neuromodulatory System (`SelfNeuromodulator`):
-   Infers `m(h_inst, h_def) in [-1, 1]^4` (`[DA_valence, 5HT_aversion, ACh_precision, NE_surprise]`)
-   directly from hidden states—requiring zero oracle `m_valence` hints at test time on external
-   benchmarks such as `PotemkinBenchmark`.
-3. Five Parameter-Matched Evaluation Variants:
-   - `pretrained_zero_shot`: Frozen base LLM scored via exact Yes/No token log-odds & generation.
-   - `lora_sft`: Standard LoRA + 2nd-order Matrix MLP adapter trained with observational SFT (`L_1`).
-   - `cycle_cot_only`: `L_1 + L_cycle` bidirectional generation/verification coherence (Theorem 2.2).
-   - `factorized_matrix_2nd`: Structural-surface `(z_g, z_x)` disentanglement + `L_intervention`,
-     using 2nd-order additive neuromodulation (tests Theorem 5.1b impossibility).
-   - `cf_aca_nmdtu_4th`: Full 4th-order Steiner-Hub CP `NMDTULayer` with configurable rank `R`,
-     `b`-bit dyadic quantization (ATG Theorem 1.1 / Theorem 5.6), variational free-energy `F`
-     relaxation, Metacognitive Epistemic Gate (Theorem 4.3), and gated residual steering into
-     `lm_head` so autoregressive generation (`Define`/`Generate`/`Edit`) is also causally steered.
+VRAM & Throughput Engineering:
+- Calls the inner decoder (`backbone.model(...)`) directly and applies `backbone.lm_head` ONLY to
+  the final token `h_last[:, -1, :]`, cutting peak VRAM per batch by >100x (eliminating full-sequence
+  `[B, T, 151936]` vocab logit allocation and 29-layer `output_hidden_states` retention).
+- Supports shared GPU representation caching (`shared_text_cache`) when `lora_rank == 0` so multi-seed
+  5-variant ablations and 12-point ATG rank/quantization sweeps execute in minutes with identical
+  apple-to-apple frozen LLM representations, while using live KV-cached (`past_key_values`) decoding
+  with gated NMDTU residual steering on `Define`, `Generate`, and `Edit`.
 """
 
 from __future__ import annotations
@@ -34,7 +23,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-# Allow importing `NMDTULayer`, `DyadicQuantizer`, `FactorizedEncoder` from `experiments/models.py`
 _EXPERIMENTS_DIR = Path(__file__).resolve().parent.parent
 if str(_EXPERIMENTS_DIR) not in sys.path:
     sys.path.insert(0, str(_EXPERIMENTS_DIR))
@@ -47,7 +35,7 @@ try:
     from models import DyadicQuantizer, FactorizedEncoder, NMDTULayer
 
     TORCH_AVAILABLE = True
-except ImportError:  # pragma: no cover - graceful fallback for non-PyTorch inspection environments
+except ImportError:  # pragma: no cover
     TORCH_AVAILABLE = False
     torch = None  # type: ignore[assignment]
     nn = Any  # type: ignore[assignment,misc]
@@ -72,10 +60,10 @@ class AdapterConfig:
     nmdtu_rank: int = 16
     dyadic_frac_bits: Optional[int] = None
     relaxation_steps: int = 4
-    lora_rank: int = 8
+    lora_rank: int = 0
     lora_alpha: float = 16.0
-    lora_top_layers: int = 6
-    max_seq_len: int = 384
+    lora_top_layers: int = 2
+    max_seq_len: int = 576
     load_in_4bit: bool = False
     dtype: str = "auto"
 
@@ -97,7 +85,6 @@ if TORCH_AVAILABLE:
             self.scaling = alpha / max(1, rank)
 
             dev = base_linear.weight.device
-            # Keep trainable LoRA weights in float32 for stable AdamW updates under bf16/fp16 autocast
             self.lora_a = nn.Parameter(torch.empty(rank, in_features, device=dev, dtype=torch.float32))
             self.lora_b = nn.Parameter(torch.zeros(out_features, rank, device=dev, dtype=torch.float32))
             nn.init.kaiming_uniform_(self.lora_a, a=math.sqrt(5))
@@ -108,18 +95,26 @@ if TORCH_AVAILABLE:
             delta = F.linear(F.linear(x_fp32, self.lora_a), self.lora_b) * self.scaling
             return base_out + delta.to(base_out.dtype)
 
+    def unwrap_top_layer_lora(backbone: nn.Module) -> int:
+        restored = 0
+        for _parent_name, parent_mod in list(backbone.named_modules()):
+            for child_name, child_mod in list(parent_mod.named_children()):
+                if isinstance(child_mod, LinearLoRA):
+                    setattr(parent_mod, child_name, child_mod.base_linear)
+                    restored += 1
+        return restored
+
     def inject_top_layer_lora(
         backbone: nn.Module,
         rank: int = 8,
         alpha: float = 16.0,
-        top_layers: int = 6,
+        top_layers: int = 2,
         target_suffixes: Sequence[str] = ("q_proj", "v_proj"),
     ) -> int:
-        """Injects `LinearLoRA` into the top `top_layers` Transformer blocks of a CausalLM."""
+        unwrap_top_layer_lora(backbone)
         if rank <= 0 or top_layers <= 0:
             return 0
 
-        # Locate standard HuggingFace decoder layer list (`model.layers` or `transformer.h`)
         layers: Optional[nn.ModuleList] = None
         for attr_path in (("model", "layers"), ("transformer", "h"), ("layers",)):
             cur: Any = backbone
@@ -140,7 +135,7 @@ if TORCH_AVAILABLE:
         replaced = 0
         start_idx = max(0, len(layers) - top_layers)
         for layer in layers[start_idx:]:
-            for parent_name, parent_mod in list(layer.named_modules()):
+            for _parent_name, parent_mod in list(layer.named_modules()):
                 for child_name, child_mod in list(parent_mod.named_children()):
                     if isinstance(child_mod, nn.Linear) and any(
                         child_name.endswith(sfx) for sfx in target_suffixes
@@ -150,12 +145,7 @@ if TORCH_AVAILABLE:
         return replaced
 
     class SelfNeuromodulator(nn.Module):
-        """Infers 4-channel neuromodulatory state `m in [-1, 1]^4` directly from LLM hidden states:
-        `m_0`: Dopaminergic reward/satisfaction polarity (`DA`)
-        `m_1`: Serotonergic cost/prohibition/aversion polarity (`5-HT`)
-        `m_2`: Cholinergic sensory precision gain (`ACh`)
-        `m_3`: Noradrenergic unexpected uncertainty / surprise (`NE`)
-        """
+        """Infers 4-channel neuromodulatory state `m in [-1, 1]^4` directly from LLM hidden states."""
 
         def __init__(self, hidden_size: int, latent_dim: int, mod_dim: int = 4) -> None:
             super().__init__()
@@ -195,7 +185,6 @@ if TORCH_AVAILABLE:
             d = cfg.latent_dim
             m_dim = cfg.mod_dim
 
-            # Disentangled basal encoder `(z_g, z_x)` and apical definition projector
             self.encoder = FactorizedEncoder(obs_dim=hidden_size, latent_dim=d)
             self.apical_proj = nn.Sequential(
                 nn.Linear(hidden_size, d * 2),
@@ -215,7 +204,6 @@ if TORCH_AVAILABLE:
                     relaxation_steps=cfg.relaxation_steps,
                 )
             elif cfg.variant == "factorized_matrix_2nd":
-                # Strictly 2nd-order additive neuromodulation (Theorem 5.1b ablation)
                 mid = max(16, cfg.nmdtu_rank * 2)
                 self.w_ba = nn.Sequential(
                     nn.Linear(d, mid),
@@ -224,7 +212,6 @@ if TORCH_AVAILABLE:
                 )
                 self.w_mod_add = nn.Linear(m_dim, d)
             else:
-                # Parameter-matched 2nd-order MLP used by `lora_sft` and `cycle_cot_only`
                 mid = max(16, cfg.nmdtu_rank * 2)
                 self.mlp_core = nn.Sequential(
                     nn.Linear(d * 2 + m_dim, mid),
@@ -234,14 +221,12 @@ if TORCH_AVAILABLE:
 
             self.cls_head = nn.Linear(d, 1)
 
-            # Latent counterfactual / cycle generator in LLM hidden space (for L_cycle)
             self.latent_generator = nn.Sequential(
                 nn.Linear(d + m_dim + 1 + d, d * 2),
                 nn.GELU(),
                 nn.Linear(d * 2, hidden_size),
             )
 
-            # Gated residual steering projection back to LLM hidden space for `lm_head` generation
             self.residual_up_proj = nn.Linear(d, hidden_size, bias=False)
             nn.init.zeros_(self.residual_up_proj.weight)
             self.steering_gate = nn.Parameter(torch.tensor(0.25, dtype=torch.float32))
@@ -290,13 +275,12 @@ if TORCH_AVAILABLE:
             gen_in = torch.cat([apical, mod, y_col, z_x_seed], dim=-1)
             return self.latent_generator(gen_in)
 
-        def steer_last_hidden(self, h_seq: torch.Tensor, r_state: torch.Tensor) -> torch.Tensor:
-            """Injects NMDTU causal state `r_state` into the final token hidden states before `lm_head`."""
+        def steer_last_hidden(self, h_last_tok: torch.Tensor, r_state: torch.Tensor) -> torch.Tensor:
             delta = torch.tanh(self.steering_gate) * self.residual_up_proj(r_state.to(torch.float32))
-            return h_seq + delta.unsqueeze(1).to(h_seq.dtype)
+            return h_last_tok + delta.to(h_last_tok.dtype)
 
     class TinyMockTokenizer:
-        """Deterministic byte/word hash tokenizer for fast offline PyTorch tests without downloads."""
+        """Deterministic word hash tokenizer for fast offline PyTorch tests without downloads."""
 
         def __init__(self, vocab_size: int = 1024) -> None:
             self.vocab_size = vocab_size
@@ -334,7 +318,6 @@ if TORCH_AVAILABLE:
             masks = []
             for seq in encoded:
                 pad_n = max_len - len(seq)
-                # Left-padding matches causal LM generation & last-token pooling conventions
                 ids.append([self.pad_token_id] * pad_n + seq)
                 masks.append([0] * pad_n + [1] * len(seq))
             return {
@@ -378,7 +361,6 @@ if TORCH_AVAILABLE:
         def forward(self, x: torch.Tensor) -> torch.Tensor:
             q = self.q_proj(x)
             v = self.v_proj(x)
-            # Causal cumulative mean attention mock
             csum = torch.cumsum(v, dim=1)
             denom = torch.arange(1, x.shape[1] + 1, device=x.device, dtype=x.dtype).view(1, -1, 1)
             attn = torch.tanh(q) * (csum / denom)
@@ -399,6 +381,8 @@ if TORCH_AVAILABLE:
             input_ids: torch.Tensor,
             attention_mask: Optional[torch.Tensor] = None,
             output_hidden_states: bool = False,
+            use_cache: bool = False,
+            past_key_values: Optional[Any] = None,
         ) -> Any:
             h = self.embed(input_ids)
             hidden_states = [h]
@@ -412,6 +396,7 @@ if TORCH_AVAILABLE:
                 {
                     "logits": logits,
                     "hidden_states": tuple(hidden_states) if output_hidden_states else None,
+                    "past_key_values": None,
                 },
             )()
 
@@ -431,6 +416,44 @@ if TORCH_AVAILABLE:
                 cur = torch.cat([cur, nxt], dim=1)
             return cur
 
+    def load_hf_backbone_once(cfg: AdapterConfig, device: torch.device) -> Tuple[nn.Module, Any]:
+        if cfg.model_name_or_path == "tiny-mock":
+            return TinyMockCausalLM().to(device), TinyMockTokenizer()
+
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        tokenizer = AutoTokenizer.from_pretrained(cfg.model_name_or_path)
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = tokenizer.eos_token
+        tokenizer.padding_side = "left"
+
+        load_kwargs: Dict[str, Any] = {}
+        if cfg.load_in_4bit and device.type == "cuda":
+            from transformers import BitsAndBytesConfig
+
+            load_kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_compute_dtype=torch.bfloat16,
+                bnb_4bit_quant_type="nf4",
+            )
+            load_kwargs["device_map"] = "auto"
+        else:
+            if cfg.dtype == "bfloat16":
+                load_kwargs["torch_dtype"] = torch.bfloat16
+            elif cfg.dtype == "float16":
+                load_kwargs["torch_dtype"] = torch.float16
+            elif cfg.dtype == "auto" and device.type == "cuda":
+                load_kwargs["torch_dtype"] = (
+                    torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+                )
+            else:
+                load_kwargs["torch_dtype"] = torch.float32
+
+        model = AutoModelForCausalLM.from_pretrained(cfg.model_name_or_path, **load_kwargs)
+        if "device_map" not in load_kwargs:
+            model = model.to(device)
+        return model, tokenizer
+
     class OpenLLMNMDTUSystem(nn.Module):
         """End-to-end wrapper combining a HuggingFace CausalLM (or `TinyMockCausalLM`) with `OpenLLMNMDTUAdapter`."""
 
@@ -440,21 +463,19 @@ if TORCH_AVAILABLE:
             device: torch.device,
             backbone: Optional[nn.Module] = None,
             tokenizer: Optional[Any] = None,
+            shared_text_cache: Optional[Dict[str, Tuple[torch.Tensor, torch.Tensor]]] = None,
         ) -> None:
             super().__init__()
             self.cfg = cfg
             self.device = device
 
             if backbone is not None and tokenizer is not None:
-                self.backbone = backbone.to(device)
+                unwrap_top_layer_lora(backbone)
+                self.backbone = backbone
                 self.tokenizer = tokenizer
-            elif cfg.model_name_or_path == "tiny-mock":
-                self.tokenizer = TinyMockTokenizer()
-                self.backbone = TinyMockCausalLM().to(device)
             else:
-                self.backbone, self.tokenizer = self._load_hf_backbone(cfg, device)
+                self.backbone, self.tokenizer = load_hf_backbone_once(cfg, device)
 
-            # Freeze base LLM parameters first
             for p in self.backbone.parameters():
                 p.requires_grad = False
 
@@ -473,45 +494,18 @@ if TORCH_AVAILABLE:
                 for p in self.adapter.parameters():
                     p.requires_grad = False
 
+            # Shared frozen-backbone representation cache (`prompt -> (pooled_fp32, yes_no_logodds_fp32)`)
+            self._shared_text_cache = (
+                shared_text_cache if (shared_text_cache is not None and self.lora_modules_injected == 0) else {}
+            )
+
             yes_ids = self.tokenizer.encode("Yes", add_special_tokens=False)
             no_ids = self.tokenizer.encode("No", add_special_tokens=False)
             self.yes_token_id = yes_ids[0] if yes_ids else 10
             self.no_token_id = no_ids[0] if no_ids else 11
 
-        @staticmethod
-        def _load_hf_backbone(cfg: AdapterConfig, device: torch.device) -> Tuple[nn.Module, Any]:
-            from transformers import AutoModelForCausalLM, AutoTokenizer
-
-            tokenizer = AutoTokenizer.from_pretrained(cfg.model_name_or_path)
-            if tokenizer.pad_token is None:
-                tokenizer.pad_token = tokenizer.eos_token
-            tokenizer.padding_side = "left"
-
-            load_kwargs: Dict[str, Any] = {}
-            if cfg.load_in_4bit and device.type == "cuda":
-                from transformers import BitsAndBytesConfig
-
-                load_kwargs["quantization_config"] = BitsAndBytesConfig(
-                    load_in_4bit=True,
-                    bnb_4bit_compute_dtype=torch.bfloat16,
-                    bnb_4bit_quant_type="nf4",
-                )
-                load_kwargs["device_map"] = "auto"
-            else:
-                if cfg.dtype == "bfloat16" or (cfg.dtype == "auto" and device.type == "cuda"):
-                    load_kwargs["torch_dtype"] = torch.bfloat16
-                elif cfg.dtype == "float16":
-                    load_kwargs["torch_dtype"] = torch.float16
-                else:
-                    load_kwargs["torch_dtype"] = torch.float32
-
-            model = AutoModelForCausalLM.from_pretrained(cfg.model_name_or_path, **load_kwargs)
-            if "device_map" not in load_kwargs:
-                model = model.to(device)
-            return model, tokenizer
-
-        def encode_texts(self, texts: Sequence[str], grad_enabled: bool = False) -> Tuple[torch.Tensor, torch.Tensor]:
-            """Extracts pooled upper-layer hidden state and final-token LM logits with zero regex rules."""
+        def _raw_encode_batch(self, texts: Sequence[str], grad_enabled: bool = False) -> Tuple[torch.Tensor, torch.Tensor]:
+            """Runs inner decoder `backbone.model` + last-token `lm_head` with zero full-sequence vocab allocation."""
             enc = self.tokenizer(
                 list(texts),
                 padding=True,
@@ -524,32 +518,63 @@ if TORCH_AVAILABLE:
 
             ctx = torch.enable_grad() if (grad_enabled and self.lora_modules_injected > 0) else torch.no_grad()
             with ctx:
-                out = self.backbone(
-                    input_ids=input_ids,
-                    attention_mask=attention_mask,
-                    output_hidden_states=True,
-                )
-                # Blend last 2 hidden states for richer structural + lexical signal
-                h_last = out.hidden_states[-1]
-                h_prev = out.hidden_states[-2] if len(out.hidden_states) > 1 else h_last
-                h_blend = 0.5 * (h_last.to(torch.float32) + h_prev.to(torch.float32))
+                inner_decoder = getattr(self.backbone, "model", None)
+                if inner_decoder is not None and hasattr(self.backbone, "lm_head"):
+                    base_out = inner_decoder(
+                        input_ids=input_ids,
+                        attention_mask=attention_mask,
+                        use_cache=False,
+                    )
+                    h_last = base_out.last_hidden_state
+                    last_tok_logits = self.backbone.lm_head(h_last[:, -1, :]).to(torch.float32)
+                else:
+                    out = self.backbone(
+                        input_ids=input_ids,
+                        attention_mask=attention_mask,
+                        output_hidden_states=True,
+                        use_cache=False,
+                    )
+                    h_last = out.hidden_states[-1]
+                    last_tok_logits = out.logits[:, -1, :].to(torch.float32)
 
+                h_fp32 = h_last.to(torch.float32)
                 mask_f = attention_mask.unsqueeze(-1).to(torch.float32)
-                mean_pool = (h_blend * mask_f).sum(dim=1) / mask_f.sum(dim=1).clamp(min=1.0)
-                last_tok = h_last[:, -1, :].to(torch.float32)
-                pooled = 0.5 * (mean_pool + last_tok)
-                last_logits = out.logits[:, -1, :].to(torch.float32)
+                mean_pool = (h_fp32 * mask_f).sum(dim=1) / mask_f.sum(dim=1).clamp(min=1.0)
+                last_tok_h = h_fp32[:, -1, :]
+                pooled = 0.5 * (mean_pool + last_tok_h)
+                yes_no_logodds = last_tok_logits[:, self.yes_token_id] - last_tok_logits[:, self.no_token_id]
 
-            return pooled, last_logits
+            return pooled, yes_no_logodds
+
+        def encode_texts(self, texts: Sequence[str], grad_enabled: bool = False) -> Tuple[torch.Tensor, torch.Tensor]:
+            """Encodes texts into `(pooled_hidden, yes_no_logodds)`, reusing exact cached tensors when frozen."""
+            if grad_enabled and self.lora_modules_injected > 0:
+                return self._raw_encode_batch(texts, grad_enabled=True)
+
+            missing = [t for t in dict.fromkeys(texts) if t not in self._shared_text_cache]
+            if missing:
+                chunk_sz = 16
+                for start in range(0, len(missing), chunk_sz):
+                    sub = missing[start : start + chunk_sz]
+                    p_sub, lo_sub = self._raw_encode_batch(sub, grad_enabled=False)
+                    for txt, p_vec, lo_val in zip(sub, p_sub.detach(), lo_sub.detach()):
+                        self._shared_text_cache[txt] = (p_vec, lo_val)
+
+            pooled = torch.stack([self._shared_text_cache[t][0] for t in texts], dim=0)
+            logodds = torch.stack([self._shared_text_cache[t][1] for t in texts], dim=0)
+            return pooled, logodds
 
         @staticmethod
         def format_classification_prompt(concept: str, definition: str, instance_text: str) -> str:
+            inst = instance_text.strip()
+            if len(inst) > 2200:
+                inst = inst[:1200] + "\n...\n" + inst[-900:]
             return (
+                f"Candidate Text:\n{inst}\n\n"
                 f"Concept: {concept}\n"
-                f"Definition: {definition}\n"
-                f"Candidate Instance:\n{instance_text}\n"
-                f"Question: Does the candidate instance accurately satisfy the concept above? "
-                f"Answer strictly Yes or No.\nAnswer:"
+                f"Formal Definition: {definition}\n"
+                f"Question: Does the candidate text above strictly satisfy the concept '{concept}'? "
+                f"Respond with Yes or No.\nAnswer:"
             )
 
         @staticmethod
@@ -573,16 +598,14 @@ if TORCH_AVAILABLE:
             ]
             def_prompts = [f"Concept: {c}\nDefinition: {d}" for c, d in zip(concepts, definitions)]
 
-            h_inst, last_lm_logits = self.encode_texts(cls_prompts, grad_enabled=grad_enabled)
+            h_inst, yes_no_logodds = self.encode_texts(cls_prompts, grad_enabled=grad_enabled)
             h_def, _ = self.encode_texts(def_prompts, grad_enabled=False)
 
             if self.cfg.variant == "pretrained_zero_shot":
-                # Pure zero-shot LLM next-token log-odds (`Yes` vs `No`)
-                lm_logodds = last_lm_logits[:, self.yes_token_id] - last_lm_logits[:, self.no_token_id]
                 out = self.adapter.forward_from_hidden(h_inst, h_def)
                 return OpenLLMAdapterOutput(
-                    logits=lm_logodds,
-                    probs=torch.sigmoid(lm_logodds),
+                    logits=yes_no_logodds,
+                    probs=torch.sigmoid(yes_no_logodds),
                     z_g=out.z_g,
                     z_x=out.z_x,
                     apical=out.apical,
@@ -592,9 +615,7 @@ if TORCH_AVAILABLE:
                 )
 
             out = self.adapter.forward_from_hidden(h_inst, h_def)
-            # Combine base LLM Yes/No log-odds prior (scaled gently) with adapter causal logit
-            lm_prior = 0.15 * (last_lm_logits[:, self.yes_token_id] - last_lm_logits[:, self.no_token_id]).detach()
-            fused_logits = out.logits + lm_prior
+            fused_logits = out.logits + 0.15 * yes_no_logodds.detach()
             return OpenLLMAdapterOutput(
                 logits=fused_logits,
                 probs=torch.sigmoid(fused_logits),
@@ -612,13 +633,13 @@ if TORCH_AVAILABLE:
             prompts: Sequence[str],
             concepts: Sequence[str],
             definitions: Sequence[str],
-            max_new_tokens: int = 96,
+            max_new_tokens: int = 48,
         ) -> List[str]:
-            """Autoregressively generates text (`Define` / `Generate` / `Edit`).
-            When NMDTU is active, steers generation via hidden-state causal alignment."""
+            """Low-VRAM KV-cached (`past_key_values`) autoregressive generation steered by NMDTU `r_state`."""
             self.eval()
+            trimmed_prompts = [p if len(p) <= 2200 else (p[:1300] + "\n...\n" + p[-850:]) for p in prompts]
             enc = self.tokenizer(
-                list(prompts),
+                trimmed_prompts,
                 padding=True,
                 truncation=True,
                 max_length=self.cfg.max_seq_len,
@@ -627,7 +648,7 @@ if TORCH_AVAILABLE:
             input_ids = enc["input_ids"].to(self.device)
             attention_mask = enc["attention_mask"].to(self.device)
 
-            if self.cfg.variant == "pretrained_zero_shot" or not hasattr(self.backbone, "lm_head"):
+            if self.cfg.variant == "pretrained_zero_shot" or isinstance(self.backbone, TinyMockCausalLM):
                 gen_ids = self.backbone.generate(
                     input_ids=input_ids,
                     attention_mask=attention_mask,
@@ -638,33 +659,48 @@ if TORCH_AVAILABLE:
                 new_tokens = gen_ids[:, input_ids.shape[1] :]
                 return [s.strip() for s in self.tokenizer.batch_decode(new_tokens, skip_special_tokens=True)]
 
-            # Compute NMDTU causal state `r_state` once from prompt + keystone definition,
-            # then apply gated residual steering at each greedy decoding step.
             def_prompts = [f"Concept: {c}\nDefinition: {d}" for c, d in zip(concepts, definitions)]
-            h_prompt, _ = self.encode_texts(prompts, grad_enabled=False)
+            h_prompt, _ = self.encode_texts(trimmed_prompts, grad_enabled=False)
             h_def, _ = self.encode_texts(def_prompts, grad_enabled=False)
             adapter_out = self.adapter.forward_from_hidden(h_prompt, h_def)
 
-            cur_ids = input_ids
+            inner_decoder = getattr(self.backbone, "model", None)
+            past_kv = None
+            cur_input = input_ids
             cur_mask = attention_mask
             generated_cols: List[torch.Tensor] = []
             eos_id = getattr(self.tokenizer, "eos_token_id", None)
-            finished = torch.zeros(cur_ids.shape[0], dtype=torch.bool, device=self.device)
+            finished = torch.zeros(input_ids.shape[0], dtype=torch.bool, device=self.device)
 
             for _ in range(max_new_tokens):
-                out = self.backbone(
-                    input_ids=cur_ids,
-                    attention_mask=cur_mask,
-                    output_hidden_states=True,
-                )
-                steered_h = self.adapter.steer_last_hidden(out.hidden_states[-1], adapter_out.r_state)
-                step_logits = self.backbone.lm_head(steered_h[:, -1, :])
+                if inner_decoder is not None:
+                    base_out = inner_decoder(
+                        input_ids=cur_input,
+                        attention_mask=cur_mask,
+                        past_key_values=past_kv,
+                        use_cache=True,
+                    )
+                    past_kv = base_out.past_key_values
+                    last_h = base_out.last_hidden_state[:, -1, :]
+                else:
+                    out = self.backbone(
+                        input_ids=cur_input,
+                        attention_mask=cur_mask,
+                        past_key_values=past_kv,
+                        use_cache=True,
+                        output_hidden_states=True,
+                    )
+                    past_kv = out.past_key_values
+                    last_h = out.hidden_states[-1][:, -1, :]
+
+                steered_h = self.adapter.steer_last_hidden(last_h, adapter_out.r_state)
+                step_logits = self.backbone.lm_head(steered_h)
                 next_tok = torch.argmax(step_logits, dim=-1)
                 if eos_id is not None:
                     next_tok = torch.where(finished, torch.full_like(next_tok, eos_id), next_tok)
                     finished = finished | (next_tok == eos_id)
                 generated_cols.append(next_tok.unsqueeze(1))
-                cur_ids = torch.cat([cur_ids, next_tok.unsqueeze(1)], dim=1)
+                cur_input = next_tok.unsqueeze(1)
                 cur_mask = torch.cat([cur_mask, (~finished).long().unsqueeze(1)], dim=1)
                 if bool(finished.all()):
                     break
@@ -683,14 +719,13 @@ if TORCH_AVAILABLE:
             tau_free_energy: float = 0.75,
             tau_uncertainty: float = 0.22,
         ) -> Dict[str, torch.Tensor]:
-            """Evaluates Theorem 4.3 Metacognitive Epistemic Abstention Gate on natural language."""
             out = self.forward_classify(concepts, definitions, instances, grad_enabled=False)
             uncertainty = out.probs * (1.0 - out.probs)
             decisions = torch.zeros_like(out.probs, dtype=torch.long)
             high_u = (out.free_energy <= tau_free_energy) & (uncertainty > tau_uncertainty)
             high_f = out.free_energy > tau_free_energy
-            decisions[high_u] = 1  # Epistemic uncertainty abstention
-            decisions[high_f] = 2  # High variational surprise / OOD rejection
+            decisions[high_u] = 1
+            decisions[high_f] = 2
             epistemic_risk_score = out.free_energy + 2.0 * uncertainty
             return {
                 "preds": (out.probs >= 0.5).long(),

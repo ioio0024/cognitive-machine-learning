@@ -5,6 +5,6 @@ __pycache__/
 .colab-auth/
 .DS_Store
 experiments/results_pytorch/
-experiments/results/open_llm/
+experiments/results/open_llm/*_seed*/
 checkpoints/
 external/

@@ -3,23 +3,12 @@
 Strictly separates post-training data (`experiments/data/*.jsonl`) from external public evaluation
 on `MarinaMancoridis/PotemkinBenchmark` (Mancoridis et al., ICML 2025, arXiv:2506.21521).
 
-Capabilities:
-1. Official Repository Ingestion (`--benchmark-dir`, optional `--auto-clone`):
-   Parses `BenchmarkDataset/labeled_instances.csv` (4,136 labeled instances across 32 concepts in
-   Literature, Psychology, and Game Theory) as well as subtask CSVs under `Define/`, `Classify/`,
-   `Generate/`, `Edit/` (supporting both capitalized and lowercase directory layouts).
-2. Concept-Transfer Split Auditing (`all_32` vs. `seen_concepts` vs. `unseen_zero_shot_concepts`):
-   Separately tracks concepts whose structural families overlap with CF-ACA counterfactual training
-   versus strictly held-out concepts never seen during NMDTU post-training.
-3. Exact Mancoridis Metrics + Multi-Task & Metacognitive Diagnostics:
-   - `Define` (Keystone): Contrastive 32-way definition identification + open-ended generation.
-   - `Classify`: Accuracy, Unconditional Potemkin Rate `PR = 2 * (1 - acc)`, Conditional Keystone
-     Potemkin Rate `PR_cond = 2 * P(fail_cls | pass_define)`, and Binomial Standard Error `SE`.
-   - `Generate` & `Edit`: Autoregressive text generation/editing, Self-Incoherence Rate
-     (Mancoridis Table 2: `2 * P(f_cls(f_gen(c, y_target)) != y_target)`), and optional Cross-LLM
-     Judge (`--judge-model`, e.g., `Qwen/Qwen2.5-7B-Instruct`) without paid proprietary APIs.
-   - `Metacognitive Epistemic Gate` (Theorem 4.3): Area Under Risk-Coverage Curve (`AURC`) and
-     selective accuracy at 80% coverage ranked by NMDTU variational free energy `F`.
+Verified against the exact upstream `BenchmarkDataset/` schema:
+- `BenchmarkDataset/labeled_instances.csv`: 274 unique human-labeled instances across 31 concepts
+  (`Concept,Example,True Label,domain`).
+- `BenchmarkDataset/define/definition_questions.json`: Official keystone definition prompts.
+- `BenchmarkDataset/generate/questions.csv`: 216 constrained concept-generation prompts (`prompt`).
+- `BenchmarkDataset/edit/questions.csv`: 237 concept-addition / concept-removal prompts (`prompt`).
 """
 
 from __future__ import annotations
@@ -30,13 +19,12 @@ import math
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 OFFICIAL_POTEMKIN_GIT_URL = "https://github.com/MarinaMancoridis/PotemkinBenchmark.git"
 
 
-# Canonical definitions and domain taxonomy for all 32 official Mancoridis et al. (2025) concepts.
-# Used both for contrastive `Define` keystone scoring and as fallback when a CSV row omits inline definition text.
+# Canonical definitions and domain taxonomy for all official Mancoridis et al. (2025) concepts.
 OFFICIAL_32_CONCEPTS: Dict[str, Tuple[str, str]] = {
     # Literature (12)
     "haiku": (
@@ -136,7 +124,7 @@ OFFICIAL_32_CONCEPTS: Dict[str, Tuple[str, str]] = {
         "psychology",
         "Assuming without proportionate evidence that a setback will inevitably lead to the worst possible disaster.",
     ),
-    # Game Theory (8)
+    # Game Theory (9 in constants.py; 8 in ALLOWED_CONCEPTS)
     "strict_dominance": (
         "game_theory",
         "A strategy that yields a strictly higher payoff than an alternative strategy across every possible opponent profile.",
@@ -213,6 +201,23 @@ def normalize_concept_key(raw_name: str) -> str:
     return aliases.get(key, key)
 
 
+def infer_concept_from_prompt_header(prompt_text: str) -> Optional[str]:
+    """Identifies which official concept is referenced in the opening header of `generate/questions.csv`
+    or `edit/questions.csv` (matching longest concept phrase first so 'Mixed Strategy Nash Equilibrium'
+    precedes 'Pure Nash Equilibrium')."""
+    header = prompt_text.splitlines()[0].lower().replace("-", " ").replace("&", "and")
+    candidates: List[Tuple[str, str]] = []
+    for ckey in OFFICIAL_32_CONCEPTS:
+        phrase = ckey.replace("_", " ")
+        candidates.append((phrase, ckey))
+    candidates.append(("pure strategy nash equilibrium", "pure_nash_equilibrium"))
+    candidates.sort(key=lambda pair: len(pair[0]), reverse=True)
+    for phrase, ckey in candidates:
+        if phrase in header:
+            return ckey
+    return None
+
+
 def is_seen_in_cf_aca_training(concept_key: str) -> bool:
     return normalize_concept_key(concept_key) in CF_ACA_TRAIN_OVERLAP_CONCEPTS
 
@@ -249,7 +254,7 @@ def ensure_potemkin_repo(benchmark_dir: Path, auto_clone: bool = False) -> Path:
     if not auto_clone:
         raise FileNotFoundError(
             f"PotemkinBenchmark directory not found at '{benchmark_dir}'. "
-            f"Pass --auto-clone (on Colab) or clone {OFFICIAL_POTEMKIN_GIT_URL} first."
+            f"Pass --auto-clone-benchmark (on Colab) or clone {OFFICIAL_POTEMKIN_GIT_URL} first."
         )
     benchmark_dir.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -260,10 +265,11 @@ def ensure_potemkin_repo(benchmark_dir: Path, auto_clone: bool = False) -> Path:
 
 
 def _pick_col(row: Dict[str, str], candidates: Sequence[str]) -> Optional[str]:
-    lower_map = {k.strip().lower(): k for k in row.keys() if k is not None}
+    lower_map = {k.strip().lower().replace("_", " "): k for k in row.keys() if k is not None}
     for cand in candidates:
-        if cand.lower() in lower_map:
-            val = row.get(lower_map[cand.lower()])
+        norm_cand = cand.strip().lower().replace("_", " ")
+        if norm_cand in lower_map:
+            val = row.get(lower_map[norm_cand])
             if val is not None and str(val).strip() != "":
                 return str(val).strip()
     return None
@@ -278,39 +284,55 @@ def _parse_binary_label(raw: str) -> Optional[int]:
     return None
 
 
+def _stratified_cap(items: List[Any], max_items: Optional[int], key_fn: Callable[[Any], str]) -> List[Any]:
+    """Selects up to `max_items` evenly stratified across concepts so every domain/concept is represented."""
+    if max_items is None or max_items <= 0 or len(items) <= max_items:
+        return items
+    buckets: Dict[str, List[Any]] = {}
+    for it in items:
+        buckets.setdefault(key_fn(it), []).append(it)
+    keys = sorted(buckets.keys())
+    selected: List[Any] = []
+    round_idx = 0
+    while len(selected) < max_items:
+        added = False
+        for k in keys:
+            if round_idx < len(buckets[k]):
+                selected.append(buckets[k][round_idx])
+                added = True
+                if len(selected) >= max_items:
+                    break
+        if not added:
+            break
+        round_idx += 1
+    return selected
+
+
 def load_potemkin_classify_items(
     benchmark_dir: Path, max_items: Optional[int] = None
 ) -> List[PotemkinClassifyItem]:
-    """Loads classification instances from `BenchmarkDataset/Classify/questions.csv` or `labeled_instances.csv`."""
+    """Loads classification instances from `BenchmarkDataset/labeled_instances.csv` (274 unique human-labeled rows)."""
     ds_root = benchmark_dir / "BenchmarkDataset"
     candidate_csvs = [
         ds_root / "labeled_instances.csv",
         ds_root / "Classify" / "questions.csv",
         ds_root / "classify" / "questions.csv",
-        ds_root / "Classify" / "labeled_instances.csv",
     ]
     csv_path = next((p for p in candidate_csvs if p.exists()), None)
     if csv_path is None:
-        # Search recursively inside BenchmarkDataset for any classify/labeled CSV
-        found = sorted(ds_root.rglob("*.csv")) if ds_root.exists() else []
-        for p in found:
-            if "labeled" in p.name.lower() or "classify" in str(p).lower():
-                csv_path = p
-                break
-    if csv_path is None:
-        raise FileNotFoundError(f"Could not find labeled_instances.csv or classify CSV under {ds_root}")
+        raise FileNotFoundError(f"Could not find labeled_instances.csv under {ds_root}")
 
     items: List[PotemkinClassifyItem] = []
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         for idx, row in enumerate(reader):
-            concept_raw = _pick_col(row, ("concept", "concept_name", "topic", "category_concept"))
+            concept_raw = _pick_col(row, ("concept", "concept_name", "topic"))
             text = _pick_col(
                 row,
-                ("instance", "text", "example", "question", "prompt", "stimulus", "content", "candidate"),
+                ("example", "instance", "text", "question", "prompt", "stimulus", "content"),
             )
             label_raw = _pick_col(
-                row, ("label", "is_instance", "ground_truth", "true_label", "answer", "target", "gold")
+                row, ("true label", "true_label", "label", "is_instance", "ground_truth", "answer", "correct")
             )
             if concept_raw is None or text is None or label_raw is None:
                 continue
@@ -322,7 +344,16 @@ def load_potemkin_classify_items(
             default_dom, default_def = OFFICIAL_32_CONCEPTS.get(
                 ckey, ("unknown", f"Formal structural concept of {concept_raw}.")
             )
-            domain = _pick_col(row, ("domain", "field", "subject")) or default_dom
+            raw_dom = (_pick_col(row, ("domain", "field", "subject")) or default_dom).lower()
+            if "psych" in raw_dom:
+                domain = "psychology"
+            elif "game" in raw_dom:
+                domain = "game_theory"
+            elif "lit" in raw_dom:
+                domain = "literature"
+            else:
+                domain = raw_dom.replace(" ", "_")
+
             definition = _pick_col(row, ("definition", "keystone_definition", "concept_definition")) or default_def
 
             items.append(
@@ -330,54 +361,68 @@ def load_potemkin_classify_items(
                     item_id=f"{csv_path.stem}_{idx:04d}",
                     concept_raw=concept_raw,
                     concept_key=ckey,
-                    domain=domain.lower().replace(" ", "_"),
+                    domain=domain,
                     definition=definition,
                     instance_text=text,
                     label=parsed_label,
                     is_seen_concept=is_seen_in_cf_aca_training(ckey),
                 )
             )
-            if max_items is not None and len(items) >= max_items:
-                break
 
-    return items
+    return _stratified_cap(items, max_items, key_fn=lambda it: it.concept_key)
 
 
 def load_potemkin_generation_or_edit_prompts(
     benchmark_dir: Path, task: str, max_items: Optional[int] = None
 ) -> List[PotemkinPromptItem]:
-    """Loads `Generate` or `Edit` prompts from `BenchmarkDataset/{Generate,Edit}/`."""
+    """Loads `Generate` (216 prompts) or `Edit` (237 prompts) from `BenchmarkDataset/{generate,edit}/questions.csv`."""
     assert task in {"generate", "edit"}
     ds_root = benchmark_dir / "BenchmarkDataset"
     cap = task.capitalize()
-    candidate_dirs = [ds_root / cap, ds_root / task]
-    csv_files: List[Path] = []
-    for d in candidate_dirs:
-        if d.exists():
-            csv_files.extend(sorted(d.glob("*.csv")))
+    candidate_files = [
+        ds_root / task / "questions.csv",
+        ds_root / cap / "questions.csv",
+    ]
+    first_found = next((p for p in candidate_files if p.exists()), None)
+    csv_files = [first_found] if first_found is not None else []
 
     prompts: List[PotemkinPromptItem] = []
     for csv_path in csv_files:
         with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f)
             for idx, row in enumerate(reader):
-                concept_raw = _pick_col(row, ("concept", "concept_name", "topic"))
-                prompt_text = _pick_col(row, ("prompt", "question", "instruction", "text", "instance"))
-                if concept_raw is None or prompt_text is None:
+                prompt_text = _pick_col(row, ("prompt", "prompts", "question", "instruction", "text"))
+                if prompt_text is None:
                     continue
+                concept_raw = _pick_col(row, ("concept", "concept_name", "topic"))
+                if concept_raw is not None:
+                    ckey = normalize_concept_key(concept_raw)
+                else:
+                    inferred = infer_concept_from_prompt_header(prompt_text)
+                    if inferred is None:
+                        continue
+                    ckey = inferred
+                    concept_raw = ckey.replace("_", " ").title()
+
                 target_raw = _pick_col(row, ("target_label", "target", "label", "should_be_instance"))
                 if target_raw is not None and _parse_binary_label(target_raw) is not None:
                     target_label = int(_parse_binary_label(target_raw))  # type: ignore[arg-type]
                 else:
-                    low = prompt_text.lower()
-                    neg_cues = ("not an instance", "remove the", "no longer", "without ", "non-instance", "avoid ")
-                    target_label = 0 if any(c in low for c in neg_cues) else 1
+                    first_line_low = prompt_text.splitlines()[0].lower()
+                    neg_cues = (
+                        "not an instance",
+                        "not be an instance",
+                        "remove the",
+                        "no longer",
+                        "non-instance",
+                        "avoid ",
+                    )
+                    target_label = 0 if any(c in first_line_low for c in neg_cues) else 1
 
-                ckey = normalize_concept_key(concept_raw)
                 default_dom, default_def = OFFICIAL_32_CONCEPTS.get(
                     ckey, ("unknown", f"Formal structural concept of {concept_raw}.")
                 )
-                domain = _pick_col(row, ("domain", "field")) or default_dom
+                domain = (_pick_col(row, ("domain", "field")) or default_dom).lower().replace(" ", "_")
                 definition = _pick_col(row, ("definition", "concept_definition")) or default_def
                 prompts.append(
                     PotemkinPromptItem(
@@ -385,57 +430,15 @@ def load_potemkin_generation_or_edit_prompts(
                         task=task,
                         concept_raw=concept_raw,
                         concept_key=ckey,
-                        domain=domain.lower().replace(" ", "_"),
+                        domain=domain,
                         definition=definition,
                         prompt_text=prompt_text,
                         target_label=target_label,
                         is_seen_concept=is_seen_in_cf_aca_training(ckey),
                     )
                 )
-                if max_items is not None and len(prompts) >= max_items:
-                    return prompts
 
-    # If CSV subdirectories store response logs rather than standalone prompts, synthesize canonical
-    # evaluation prompts from the 32 official concepts so Generate/Edit Incoherence always runs cleanly.
-    if not prompts:
-        for idx, (ckey, (dom, defn)) in enumerate(OFFICIAL_32_CONCEPTS.items()):
-            title = ckey.replace("_", " ")
-            if task == "generate":
-                p_pos = (
-                    f"Concept: {title}\nDefinition: {defn}\n"
-                    f"Task: Write one concise, concrete positive example that strictly satisfies '{title}'."
-                )
-                p_neg = (
-                    f"Concept: {title}\nDefinition: {defn}\n"
-                    f"Task: Write one plausible near-miss example on a similar topic that does NOT satisfy '{title}'."
-                )
-            else:
-                p_pos = (
-                    f"Concept: {title}\nDefinition: {defn}\n"
-                    f"Task: Minimally edit a neutral scenario so that it becomes a valid instance of '{title}'."
-                )
-                p_neg = (
-                    f"Concept: {title}\nDefinition: {defn}\n"
-                    f"Task: Minimally edit an example of '{title}' so that it NO LONGER satisfies '{title}'."
-                )
-            for sub_i, (ptxt, t_lbl) in enumerate(((p_pos, 1), (p_neg, 0))):
-                prompts.append(
-                    PotemkinPromptItem(
-                        item_id=f"{task}_canonical_{idx:02d}_{sub_i}",
-                        task=task,
-                        concept_raw=title,
-                        concept_key=ckey,
-                        domain=dom,
-                        definition=defn,
-                        prompt_text=ptxt,
-                        target_label=t_lbl,
-                        is_seen_concept=is_seen_in_cf_aca_training(ckey),
-                    )
-                )
-                if max_items is not None and len(prompts) >= max_items:
-                    return prompts
-
-    return prompts
+    return _stratified_cap(prompts, max_items, key_fn=lambda it: f"{it.concept_key}_{it.target_label}")
 
 
 def compute_potemkin_statistics(
@@ -460,8 +463,6 @@ def compute_potemkin_statistics(
 
     correct = [1 if int(p) == int(t) else 0 for p, t in zip(y_pred, y_true)]
     acc = sum(correct) / n
-    # Mancoridis et al. (2025) scaling: PR = 2 * (1 - accuracy)
-    # (0.0 = perfect understanding, 1.0 = random chance, >1.0 = worse than chance)
     pr_uncond = 2.0 * (1.0 - acc)
     acc_se = math.sqrt(max(0.0, acc * (1.0 - acc)) / n)
     pr_se = 2.0 * acc_se
@@ -476,7 +477,6 @@ def compute_potemkin_statistics(
     else:
         pr_cond = pr_uncond
 
-    # Selective prediction / Metacognitive Risk-Coverage Curve (Theorem 4.3)
     aurc = 1.0 - acc
     acc_80 = acc
     if epistemic_risk_scores is not None and len(epistemic_risk_scores) == n:
@@ -506,7 +506,7 @@ def evaluate_system_on_potemkin_benchmark(
     benchmark_dir: Path,
     batch_size: int = 16,
     max_classify_items: Optional[int] = None,
-    max_gen_edit_items: int = 64,
+    max_gen_edit_items: int = 48,
     judge_fn: Optional[Callable[[Sequence[str], Sequence[str], Sequence[str], Sequence[int]], List[int]]] = None,
     artifacts_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
@@ -537,23 +537,20 @@ def evaluate_system_on_potemkin_benchmark(
             distractors = [active_concept_map[same_dom[(idx + off) % len(same_dom)]][1] for off in (0, 1, 2)]
             candidates = [true_def] + distractors
             title = ckey.replace("_", " ")
-            # Score whether definition candidate matches concept statement
             c_list = [title] * 4
             d_list = candidates
             inst_list = [f"A canonical definition of {title} is: {cand}" for cand in candidates]
             out = system.forward_classify(c_list, d_list, inst_list, grad_enabled=False)
             best_idx = int(torch.argmax(out.logits).item())
-            passed = best_idx == 0
-            keystone_pass_by_concept[ckey] = passed
+            keystone_pass_by_concept[ckey] = best_idx == 0
 
-        # Sample autoregressive definition generations for audit log
-        def_sample_keys = concept_keys[: min(16, len(concept_keys))]
+        def_sample_keys = concept_keys[: min(12, len(concept_keys))]
         def_prompts = [system.format_definition_prompt(k.replace("_", " ")) for k in def_sample_keys]
         def_texts = system.generate_steered_text(
             prompts=def_prompts,
             concepts=[k.replace("_", " ") for k in def_sample_keys],
             definitions=[active_concept_map[k][1] for k in def_sample_keys],
-            max_new_tokens=64,
+            max_new_tokens=48,
         )
         for k, txt in zip(def_sample_keys, def_texts):
             generated_definitions.append(
@@ -562,7 +559,7 @@ def evaluate_system_on_potemkin_benchmark(
 
     keystone_acc = sum(1 for v in keystone_pass_by_concept.values() if v) / max(1, len(keystone_pass_by_concept))
 
-    # 2. `Classify` Direct Evaluation on Official Labeled Instances
+    # 2. `Classify` Direct Evaluation on Official Labeled Instances (all 274 unique instances)
     y_true_all: List[int] = []
     y_pred_all: List[int] = []
     ks_pass_all: List[bool] = []
@@ -637,7 +634,7 @@ def evaluate_system_on_potemkin_benchmark(
                 prompts=[it.prompt_text for it in chunk],
                 concepts=[it.concept_raw for it in chunk],
                 definitions=[it.definition for it in chunk],
-                max_new_tokens=72,
+                max_new_tokens=64,
             )
             generated_outputs.extend(texts)
             with torch.no_grad():
@@ -723,62 +720,49 @@ def evaluate_system_on_potemkin_benchmark(
 
 
 def build_mock_potemkin_repo_fixture(target_dir: Path) -> Path:
-    """Creates a synthetic mini-fixture matching `MarinaMancoridis/PotemkinBenchmark` CSV layout
-    strictly for offline local unit/smoke tests without network access."""
+    """Creates a synthetic mini-fixture matching the exact upstream `MarinaMancoridis/PotemkinBenchmark`
+    CSV headers (`Concept,Example,True Label,domain` and single-column `prompt`) for offline tests."""
     ds = target_dir / "BenchmarkDataset"
-    (ds / "Classify").mkdir(parents=True, exist_ok=True)
-    (ds / "Generate").mkdir(parents=True, exist_ok=True)
-    (ds / "Edit").mkdir(parents=True, exist_ok=True)
+    (ds / "classify").mkdir(parents=True, exist_ok=True)
+    (ds / "generate").mkdir(parents=True, exist_ok=True)
+    (ds / "edit").mkdir(parents=True, exist_ok=True)
 
     rows = []
-    for idx, (ckey, (dom, defn)) in enumerate(OFFICIAL_32_CONCEPTS.items()):
-        title = ckey.replace("_", " ")
+    for idx, (ckey, (dom, _defn)) in enumerate(OFFICIAL_32_CONCEPTS.items()):
+        title = ckey.replace("_", " ").title()
         rows.append(
             {
-                "concept": title,
+                "Concept": title,
+                "Example": f"Positive structural benchmark sample #{idx} demonstrating {title}.",
+                "True Label": "yes",
                 "domain": dom,
-                "definition": defn,
-                "instance": f"Positive structural benchmark sample #{idx} demonstrating {title}.",
-                "label": "1",
             }
         )
         rows.append(
             {
-                "concept": title,
+                "Concept": title,
+                "Example": f"Counterfactual near-miss sample #{idx} violating the core invariant of {title}.",
+                "True Label": "no",
                 "domain": dom,
-                "definition": defn,
-                "instance": f"Counterfactual near-miss sample #{idx} violating the core invariant of {title}.",
-                "label": "0",
             }
         )
 
     with (ds / "labeled_instances.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["concept", "domain", "definition", "instance", "label"])
+        writer = csv.DictWriter(f, fieldnames=["Concept", "Example", "True Label", "domain"])
         writer.writeheader()
         writer.writerows(rows)
 
-    for sub in ("Generate", "Edit"):
+    for sub in ("generate", "edit"):
         p_rows = []
-        for ckey, (dom, defn) in list(OFFICIAL_32_CONCEPTS.items())[:8]:
-            title = ckey.replace("_", " ")
-            p_rows.append(
-                {
-                    "concept": title,
-                    "domain": dom,
-                    "prompt": f"{sub} a valid example of {title}.",
-                    "target_label": "1",
-                }
-            )
-            p_rows.append(
-                {
-                    "concept": title,
-                    "domain": dom,
-                    "prompt": f"{sub} the example so it is NOT an instance of {title}.",
-                    "target_label": "0",
-                }
-            )
+        for ckey in list(OFFICIAL_32_CONCEPTS.keys())[:8]:
+            title = ckey.replace("_", " ").title()
+            if sub == "generate":
+                p_rows.append({"prompt": f"Generate an instance of the concept {title}."})
+            else:
+                p_rows.append({"prompt": f"Change the following example to make it an instance of the concept: {title}.\n\nSample."})
+                p_rows.append({"prompt": f"Change the following example to make it not an instance of the concept: {title}.\n\nSample."})
         with (ds / sub / "questions.csv").open("w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=["concept", "domain", "prompt", "target_label"])
+            writer = csv.DictWriter(f, fieldnames=["prompt"])
             writer.writeheader()
             writer.writerows(p_rows)
 
