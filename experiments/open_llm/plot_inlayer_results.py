@@ -124,11 +124,12 @@ def main() -> None:
     off_psy_m = [_m_se(k, "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_uncond")[0] for k, _ in order]
     off_psy_se = [_m_se(k, "official_potemkin_benchmark.classify_by_domain.psychology.potemkin_rate_uncond")[1] for k, _ in order]
 
-    ax2.bar(x - 1.5 * w2, off_all_m, width=w2, yerr=off_all_se, capsize=2.5, label="Official All-31 PR", color="#4e79a7", alpha=0.92)
-    ax2.bar(x - 0.5 * w2, off_uns_m, width=w2, yerr=off_uns_se, capsize=2.5, label="Zero-Shot Unseen (n=216) PR", color="#f28e2b", alpha=0.92)
-    ax2.bar(x + 0.5 * w2, off_gt_m, width=w2, yerr=off_gt_se, capsize=2.5, label="Game Theory (n=90) PR", color="#9c755f", alpha=0.92)
-    ax2.bar(x + 1.5 * w2, off_psy_m, width=w2, yerr=off_psy_se, capsize=2.5, label="Psychology (n=74) PR", color="#59a14f", alpha=0.92)
+    ax2.bar(x - 1.5 * w2, off_all_m, width=w2, yerr=off_all_se, capsize=2.5, label="Official All-31 PR_uncond", color="#4e79a7", alpha=0.92)
+    ax2.bar(x - 0.5 * w2, off_uns_m, width=w2, yerr=off_uns_se, capsize=2.5, label="Zero-Shot Unseen (n=216) PR_uncond", color="#f28e2b", alpha=0.92)
+    ax2.bar(x + 0.5 * w2, off_gt_m, width=w2, yerr=off_gt_se, capsize=2.5, label="Game Theory (n=90) PR_uncond", color="#9c755f", alpha=0.92)
+    ax2.bar(x + 1.5 * w2, off_psy_m, width=w2, yerr=off_psy_se, capsize=2.5, label="Psychology (n=74) PR_uncond", color="#59a14f", alpha=0.92)
     ax2.axhline(1.0, color="#888888", linestyle="--", linewidth=1.0, label="Chance Baseline (PR = 1.0)")
+    ax2.axhline(0.9562, color="#1f4e78", linestyle=":", linewidth=1.2, label="Pretrained Zero-Shot All-31 (0.956)")
 
     ymin2 = min(min(off_all_m), min(off_uns_m), min(off_gt_m), min(off_psy_m))
     ymax2 = max(max(off_all_m), max(off_uns_m), max(off_gt_m), max(off_psy_m))

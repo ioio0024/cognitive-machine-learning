@@ -259,14 +259,29 @@ class CFACAConceptSystem(nn.Module):
 
 
 class ActiveForgettingFastWeightMemory(nn.Module):
-    """Tier-2 Surprise-Segmented Fast-Weight Memory with Retention Decay (Theorem 4.2)."""
+    """Two-Timescale Surprise-Segmented Synaptic Memory with Active Forgetting (Theorem 4.2).
 
-    def __init__(self, dim: int, alpha_forget: float = 0.015, beta_write: float = 0.85, tau_event: float = 1.6) -> None:
+    Processes a single unlabeled stream `(k_t, v_t, F_t)` without any oracle target mask:
+    - High-surprise novel schema bindings (`F_t > tau_consolidate`) consolidate via Delta projection
+      into slow cortical weights `S_cons`.
+    - Moderate-surprise episodic events (`tau_event < F_t <= tau_consolidate`) enter fast weights
+      `S_fast` and decay homeostatically at rate `alpha_forget > 0`.
+    """
+
+    def __init__(
+        self,
+        dim: int,
+        alpha_forget: float = 0.025,
+        beta_write: float = 0.40,
+        tau_event: float = 2.20,
+        tau_consolidate: float = 4.00,
+    ) -> None:
         super().__init__()
         self.dim = dim
         self.alpha_forget = alpha_forget
         self.beta_write = beta_write
         self.tau_event = tau_event
+        self.tau_consolidate = tau_consolidate
 
     @torch.no_grad()
     def run_stream(
@@ -274,22 +289,21 @@ class ActiveForgettingFastWeightMemory(nn.Module):
         keys: torch.Tensor,
         values: torch.Tensor,
         surprises: torch.Tensor,
-        consolidated_mask: torch.Tensor,
     ) -> Tuple[torch.Tensor, float]:
         device = keys.device
-        s_mem = torch.zeros(self.dim, self.dim, device=device)
+        s_fast = torch.zeros(self.dim, self.dim, device=device)
         s_cons = torch.zeros(self.dim, self.dim, device=device)
         eye = torch.eye(self.dim, device=device)
 
         for t in range(keys.shape[0]):
             k = F.normalize(keys[t], dim=-1).unsqueeze(-1)
             v = values[t].unsqueeze(-1)
-            if consolidated_mask[t]:
-                s_cons = s_cons * (eye - k @ k.T) + (v @ k.T)
-            else:
-                s_mem = (1.0 - self.alpha_forget) * s_mem
-                if surprises[t].item() > self.tau_event:
-                    s_mem = s_mem @ (eye - self.beta_write * (k @ k.T)) + self.beta_write * (v @ k.T)
+            ft = surprises[t].item()
+            s_fast = (1.0 - self.alpha_forget) * s_fast
+            if ft > self.tau_consolidate:
+                s_cons = s_cons @ (eye - (k @ k.T)) + (v @ k.T)
+            elif ft > self.tau_event:
+                s_fast = s_fast @ (eye - self.beta_write * (k @ k.T)) + self.beta_write * (v @ k.T)
 
-        total_mem = s_cons + s_mem
-        return total_mem, float(torch.norm(s_mem, p="fro").item())
+        total_mem = s_cons + s_fast
+        return total_mem, float(torch.norm(s_fast, p="fro").item())

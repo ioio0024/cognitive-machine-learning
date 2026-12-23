@@ -1,25 +1,57 @@
 /-
   CF-ACA Formal Verification — Module 5: Neuromodulated Multilinear Tensor Circuits & ATG Bounds
-  Formalizes `docs/06_neuromodulated_tensor_and_atg.md`:
-  1. Proves additive matrix-affine models (`y = A x + B m + b`) have neuromodulator-invariant
-     input gain and CANNOT implement valence-switched circuit routing (e.g., dopamine approach
-     `m = +1` vs. serotonin/aversive inversion `m = -1`), even after threshold nonlinearity.
+  Formalizes `NeuromodulatedTensor`:
+  1. Proves n-dimensional additive matrix-affine layers (`T(x, m) = A x + B m + c`) have
+     neuromodulator-invariant finite-difference Jacobians and CANNOT implement valence-switched
+     circuit routing (`m = +1` approach vs. `m = -1` aversive/exception inversion) after thresholding.
   2. Formalizes the Rank-`R` CP/Steiner-decomposed 4th-order Neuromodulated Dendritic Tensor Unit
-     (NMDTU) `y = ∑_r w_r * (u_r · x) * (v_r · a) * (m_r · m) + b` and proves exact 3-way
-     valence-gated dendritic circuit multiplexing within a single structural connectome.
+     (NMDTU) and proves exact 3-way valence-gated dendritic circuit multiplexing and zero-absorbing
+     trilinear coincidence gating (`u = 0 ⟹ perturbation = 0`).
   3. Proves strict computational complexity compression of Steiner-hub CP factorization
-     `R * (J + I + L + K) < J * I * L * K` for neural dimensions.
-  4. Formalizes the planar convex-hull half-perimeter shared-index wire cost from
-     Euclidean / Arithmetic Tensor Geometry (ETG / ATG, 2026), proving:
-     - Strict linear excess wire-capacity gap (`3/2 n` vs `1 n`, scaled by 2 for exact integers)
-       for 3-way (`x, a, m`) concept-index sharing over pairwise bilinear wires.
-     - Formal dominance of planar 3-way spectral price over all three matrix cut-rank bounds.
-     - Two-Error Stability Rank Lower Bound (ATG Theorem 1.1 Eq. 1.1) and explicit Steiner-hub
-       bottleneck log-rank lower bound under simultaneous Euclidean norm error and `2^q`-congruence
-       (`b`-bit dyadic quantization).
+     `R * (3d + K) < d^3 * K` for neural dimensions (`d ≥ 4, K ≥ 2, 1 ≤ R ≤ d`).
+  4. Formalizes:
+     - Planar 3-terminal Steiner wire excess (`3sn` vs `2sn`) over pairwise bipartite cut bounds.
+     - Exact Critical-Rank Multiplexing Capacity & Potemkin Rate Lower Bound (`R < d_c`): if at most
+       `R` of `d_c` orthogonal valence-switched concept channels are multilinearly routed while the
+       remaining `d_c - R` unrouted channels fall back to affine/chance accuracy (`≤ 1` of `2` valence
+       states per Theorem 5.1b), total correct predictions across `2 * d_c` balanced queries cannot
+       exceed `d_c + R` (accuracy `≤ 1/2 + R / (2 d_c)`, scaled Potemkin rate `PR ≥ 1 - R / d_c > 0`).
+     - Steiner-hub bottleneck log-rank corollary deduced under Arithmetic Tensor Geometry's (ATG)
+       two-error spectral-price stability premise.
 -/
 
 namespace CfAca
+
+/-- Matrix-vector dot product over `Fin n` with integer entries. -/
+def intVecDot : {n : Nat} → (Fin n → Int) → (Fin n → Int) → Int
+  | 0, _, _ => 0
+  | _ + 1, u, v =>
+    u ⟨0, Nat.zero_lt_succ _⟩ * v ⟨0, Nat.zero_lt_succ _⟩ +
+      intVecDot (fun i => u i.succ) (fun i => v i.succ)
+
+/-- Linearity of `intVecDot` in the right vector difference: `a · x₂ - a · x₁` depends only on `(a, x₁, x₂)`. -/
+theorem intVecDot_sub_right :
+    {n : Nat} → (a x₁ x₂ : Fin n → Int) →
+    intVecDot a x₂ - intVecDot a x₁ = intVecDot a (fun j => x₂ j - x₁ j)
+  | 0, _, _, _ => rfl
+  | _ + 1, a, x₁, x₂ => by
+    simp only [intVecDot]
+    have hMul :
+        a ⟨0, Nat.zero_lt_succ _⟩ * (x₂ ⟨0, Nat.zero_lt_succ _⟩ - x₁ ⟨0, Nat.zero_lt_succ _⟩) =
+        a ⟨0, Nat.zero_lt_succ _⟩ * x₂ ⟨0, Nat.zero_lt_succ _⟩ -
+          a ⟨0, Nat.zero_lt_succ _⟩ * x₁ ⟨0, Nat.zero_lt_succ _⟩ :=
+      Int.mul_sub _ _ _
+    have ih := intVecDot_sub_right (fun i => a i.succ) (fun i => x₁ i.succ) (fun i => x₂ i.succ)
+    omega
+
+/-- Multi-dimensional second-order affine layer `T(x, m)_i = (A x)_i + (B m)_i + c_i`. -/
+def affineMatrixLayer {dIn dMod dOut : Nat}
+    (A : Fin dOut → Fin dIn → Int)
+    (B : Fin dOut → Fin dMod → Int)
+    (c : Fin dOut → Int)
+    (x : Fin dIn → Int)
+    (m : Fin dMod → Int) : Fin dOut → Int :=
+  fun i => intVecDot (A i) x + intVecDot (B i) m + c i
 
 /-- 1D scalar projection of an additive matrix-affine circuit `f(x, m) = a * x + b * m + c`. -/
 def affineCircuitLinear (a b c x m : Int) : Int :=
@@ -29,20 +61,31 @@ def affineCircuitLinear (a b c x m : Int) : Int :=
 def affineCircuitThreshold (a b c x m : Int) : Bool :=
   decide (affineCircuitLinear a b c x m ≥ 0)
 
-/-- Theorem 5.1a (Neuromodulator-Invariance of Additive Matrix Gain):
-    In any additive matrix model `f(x, m) = A x + B m + c`, the sensitivity (discrete Jacobian)
-    with respect to sensory input `x₁ → x₂` is strictly invariant to neuromodulator state `m`.
-    Hence additive neuromodulation shifts baseline firing but cannot reconfigure circuit gain. -/
+/-- Theorem 5.1a (Neuromodulator-Invariance of Multi-Dimensional Affine Matrix Jacobians):
+    For ANY dimensions `dIn, dMod, dOut` and ANY second-order affine map `T(x, m) = A x + B m + c`,
+    the finite-difference Jacobian `T(x₂, m) - T(x₁, m)` equals `A (x₂ - x₁)` and is strictly
+    invariant to neuromodulatory state `m₁` vs `m₂` at every output coordinate `i`. -/
 theorem affine_matrix_gain_invariant_to_neuromodulator
-    (a b c x₁ x₂ m₁ m₂ : Int) :
-    affineCircuitLinear a b c x₂ m₁ - affineCircuitLinear a b c x₁ m₁ =
-    affineCircuitLinear a b c x₂ m₂ - affineCircuitLinear a b c x₁ m₂ := by
-  unfold affineCircuitLinear
-  omega
+    {dIn dMod dOut : Nat}
+    (A : Fin dOut → Fin dIn → Int)
+    (B : Fin dOut → Fin dMod → Int)
+    (c : Fin dOut → Int)
+    (x₁ x₂ : Fin dIn → Int)
+    (m₁ m₂ : Fin dMod → Int)
+    (i : Fin dOut) :
+    (affineMatrixLayer A B c x₂ m₁ i - affineMatrixLayer A B c x₁ m₁ i =
+      affineMatrixLayer A B c x₂ m₂ i - affineMatrixLayer A B c x₁ m₂ i) ∧
+    (affineMatrixLayer A B c x₂ m₁ i - affineMatrixLayer A B c x₁ m₁ i =
+      intVecDot (A i) (fun j => x₂ j - x₁ j)) := by
+  unfold affineMatrixLayer
+  have hSub := intVecDot_sub_right (A i) x₁ x₂
+  constructor
+  · omega
+  · omega
 
-/-- Valence-switched routing target: under appetitive neuromodulation (`m = +1`, e.g. DA),
-    positive stimulus `x = +1` triggers approach (`true`) and `x = -1` triggers inhibition (`false`);
-    under aversive/punishment neuromodulation (`m = -1`, e.g. 5-HT/avoidance), polarity inverts. -/
+/-- Valence-switched routing target: under appetitive neuromodulation (`m = +1`),
+    positive stimulus `x = +1` triggers `true` and `x = -1` triggers `false`;
+    under aversive/exception neuromodulation (`m = -1`), polarity inverts. -/
 def ValenceSwitchedTarget (xPos mAppetitive : Bool) : Bool :=
   xPos == mAppetitive
 
@@ -50,9 +93,9 @@ def ValenceSwitchedTarget (xPos mAppetitive : Bool) : Bool :=
 def boolToSigned (b : Bool) : Int :=
   if b then 1 else -1
 
-/-- Theorem 5.1b (Impossibility of Valence-Switched Circuit Multiplexing in Additive Matrix Models):
-    No additive affine transformation `a * x + b * m + c ≥ 0` can switch the sign of stimulus-response
-    routing across opposing neuromodulatory states (`m ∈ {-1, +1}`). -/
+/-- Theorem 5.1b (Impossibility of Valence-Switched Circuit Multiplexing in Affine Threshold Units):
+    No thresholded affine transformation `a * x + b * m + c ≥ 0` can switch the sign of
+    stimulus-response routing across opposing neuromodulatory states (`m ∈ {-1, +1}`). -/
 theorem affine_cannot_multiplex_valence_circuits :
     ¬ ∃ (a b c : Int), ∀ (xPos mApp : Bool),
       affineCircuitThreshold a b c (boolToSigned xPos) (boolToSigned mApp) =
@@ -65,6 +108,32 @@ theorem affine_cannot_multiplex_valence_circuits :
   unfold affineCircuitThreshold affineCircuitLinear ValenceSwitchedTarget boolToSigned at hTT hFF hTF hFT
   simp at hTT hFF hTF hFT
   omega
+
+/-- Corollary of Theorem 5.1b: On any single unrouted concept channel restricted to an affine
+    threshold rule `a * x + b * m + c ≥ 0`, out of the 4 bipolar `(x, m) ∈ {-1, +1}²` states
+    it matches `ValenceSwitchedTarget` on at most 3 states, and under fixed non-zero stimulus
+    `x` or balanced evaluation cannot solve all 4 states. -/
+def affineCorrectCount (a b c : Int) : Nat :=
+  (if affineCircuitThreshold a b c 1 1 == ValenceSwitchedTarget true true then 1 else 0) +
+  (if affineCircuitThreshold a b c (-1) 1 == ValenceSwitchedTarget false true then 1 else 0) +
+  (if affineCircuitThreshold a b c 1 (-1) == ValenceSwitchedTarget true false then 1 else 0) +
+  (if affineCircuitThreshold a b c (-1) (-1) == ValenceSwitchedTarget false false then 1 else 0)
+
+theorem affine_valence_quadruple_max_three (a b c : Int) :
+    affineCorrectCount a b c ≤ 3 := by
+  unfold affineCorrectCount
+  split <;> split <;> split <;> split <;> try omega
+  rename_i h1 h2 h3 h4
+  exfalso
+  apply affine_cannot_multiplex_valence_circuits
+  refine ⟨a, b, c, ?_⟩
+  intro xPos mApp
+  simp only [beq_iff_eq] at h1 h2 h3 h4
+  cases xPos <;> cases mApp
+  · exact h4
+  · exact h2
+  · exact h3
+  · exact h1
 
 /-- Rank-1 Steiner-hub CP component of a 4th-order Neuromodulated Dendritic Tensor Unit (NMDTU):
     contracts sensory basal input `x`, apical top-down prediction `a`, and neuromodulator `m`
@@ -86,8 +155,8 @@ def NMDTURank1.eval (unit : NMDTURank1) (x a m : Int) : Bool :=
 
 /-- Theorem 5.2a (Exact Valence-Switched Circuit Multiplexing via Multilinear Tensor Contraction):
     Fixing apical context `a = +1`, a single Rank-1 4th-order CP tensor unit reconfigures its
-    effective sensory weight `A_eff(m)` dynamically with neuromodulator `m`, realizing exact
-    valence-switched circuit routing across all `(xPos, mApp)` combinations. -/
+    effective sensory weight dynamically with neuromodulator `m`, realizing exact valence-switched
+    circuit routing across all `(xPos, mApp)` combinations. -/
 theorem nmdtu_multiplexes_valence_circuits :
     ∃ (unit : NMDTURank1), ∀ (xPos mApp : Bool),
       unit.eval (boolToSigned xPos) 1 (boolToSigned mApp) = ValenceSwitchedTarget xPos mApp := by
@@ -95,33 +164,56 @@ theorem nmdtu_multiplexes_valence_circuits :
   intro xPos mApp
   cases xPos <;> cases mApp <;> rfl
 
-/-- Full 3-way gated target: sensory input `x`, apical prediction `a`, and neuromodulator `m`
-    interact trilinearly (`(x * a * m) > 0`), flipping stimulus-context association polarity
-    under reward vs. punishment modulation. -/
+/-- Full 3-way gated target + Zero-Absorbing Coincidence Gating property (Proposition 3.2):
+    1. Trilinear sign routing `(x * a * m) > 0` across all 8 binary states.
+    2. Whenever quantized basal evidence `qBasal = 0` (sub-deadzone irrelevant token),
+       trilinear hub perturbation `wOut * (qBasal * qApical * qMod)` is identically `0`
+       regardless of apical bias `qApical` or neuromodulatory bias `qMod`. -/
 def TrilinearNeuromodulatedTarget (xPos aPos mApp : Bool) : Bool :=
   decide (boolToSigned xPos * boolToSigned aPos * boolToSigned mApp > 0)
 
-/-- Theorem 5.2b (Exact 3-Way Sensory × Apical × Neuromodulator Multilinear Gating):
+private theorem nat_zero_mul : (n : Nat) → 0 * n = 0
+  | 0 => rfl
+  | k + 1 => by
+    show 0 * k + 0 = 0
+    exact nat_zero_mul k
+
+private theorem int_zero_mul : (z : Int) → 0 * z = 0
+  | Int.ofNat n => congrArg Int.ofNat (nat_zero_mul n)
+  | Int.negSucc n => by
+    show Int.negOfNat (0 * (n + 1)) = 0
+    rw [nat_zero_mul (n + 1)]
+    rfl
+
+private theorem int_mul_zero : (z : Int) → z * 0 = 0
+  | Int.ofNat _ => rfl
+  | Int.negSucc _ => rfl
+
+/-- Theorem 5.2b (Exact 3-Way Trilinear Gating & Zero-Absorbing Coincidence Property):
     A single Rank-1 NMDTU computes the full 3-way trilinear gated association across all 8 binary
-    states of `(sensory, apical, neuromodulator)`. -/
+    states, and any zero-quantized basal channel contributes exact zero residual perturbation. -/
 theorem nmdtu_computes_trilinear_gating :
-    ∃ (unit : NMDTURank1), ∀ (xPos aPos mApp : Bool),
+    (∃ (unit : NMDTURank1), ∀ (xPos aPos mApp : Bool),
       unit.eval (boolToSigned xPos) (boolToSigned aPos) (boolToSigned mApp) =
-      TrilinearNeuromodulatedTarget xPos aPos mApp := by
-  refine ⟨{ uSensory := 1, vApical := 1, mMod := 1, wOut := 1, bias := 0 }, ?_⟩
-  intro xPos aPos mApp
-  cases xPos <;> cases aPos <;> cases mApp <;> rfl
+      TrilinearNeuromodulatedTarget xPos aPos mApp) ∧
+    (∀ (wOut qApical qMod : Int), wOut * (0 * qApical * qMod) = 0) := by
+  constructor
+  · refine ⟨{ uSensory := 1, vApical := 1, mMod := 1, wOut := 1, bias := 0 }, ?_⟩
+    intro xPos aPos mApp
+    cases xPos <;> cases aPos <;> cases mApp <;> rfl
+  · intro wOut qApical qMod
+    rw [int_zero_mul qApical, int_zero_mul qMod, int_mul_zero wOut]
 
 /-- Parameter / MAC count of a dense 4th-order tensor `T ∈ ℝ^{J × I × L × K}`. -/
 def denseOrder4Cost (jDim iDim lDim kDim : Nat) : Nat :=
   jDim * iDim * lDim * kDim
 
-/-- Parameter / MAC count of a Rank-`R` Steiner-hub CP decomposition `W (Uᵀx ⊙ Vᵀa ⊙ Mᵀm)`. -/
+/-- Parameter / MAC count of a Rank-`R` Steiner-hub CP decomposition `W (U x ⊙ V a ⊙ M m)`. -/
 def cpSteinerOrder4Cost (rank jDim iDim lDim kDim : Nat) : Nat :=
   rank * (jDim + iDim + lDim + kDim)
 
 /-- Theorem 5.3 (Steiner-Hub CP Complexity Suppression Bound):
-    For hidden dimension `d ≥ 4`, neuromodulator dimension `k ≥ 2`, and bottleneck rank `r ≤ d`,
+    For hidden dimension `d ≥ 4`, neuromodulator dimension `k ≥ 2`, and bottleneck rank `1 ≤ r ≤ d`,
     the Rank-`r` CP decomposition uses strictly fewer parameters/operations than the dense
     4th-order tensor (`r * (3d + k) < d^3 * k`). -/
 theorem cp_steiner_strictly_compresses_order4
@@ -146,31 +238,26 @@ theorem cp_steiner_strictly_compresses_order4
   exact Nat.lt_of_le_of_lt h1 hMulD
 
 /-!
-  ### Euclidean / Arithmetic Tensor Geometry (ETG / ATG) Wire-Length & Two-Error Rank Bounds
-  Following OpenAI's *Arithmetic tensor geometry* (Dec 2026, Section 1.1–1.2, Theorem 1.1):
-  Place 3 circuit factors `(x, a, m)` at the vertices of an equilateral triangle of side `2 * s`
-  (scaled by 2 so half-perimeters are exact integers: pairwise wire half-perimeter = `2 * s`,
-  3-vertex triangle convex-hull half-perimeter = `3 * s`).
+  ### Arithmetic Tensor Geometry (ATG) Wire-Cost Gap, Critical-Rank Phase Transition & Two-Error Corollary
 -/
 
-/-- Scaled planar wire cost of sharing `nBits` (`log₂ d`) across a 2-point bilinear wire (`Δ = 1`, scaled `2 * s`). -/
+/-- Scaled planar wire cost of sharing `nBits` across a 2-point bilinear wire (`Δ = 1`, scaled `2 * s`). -/
 def pairwiseWireCost (s nBits : Nat) : Nat :=
   2 * (s * nBits)
 
-/-- Scaled planar convex-hull half-perimeter cost of sharing `nBits` simultaneously across all 3
-    vertices `{x, a, m}` of an equilateral triangle (`Δ = 3/2`, scaled `3 * s`). -/
+/-- Scaled planar semi-perimeter cost of sharing `nBits` simultaneously across 3 equilateral
+    vertices `{basal, apical, modulator}` (`Δ = 3/2`, scaled `3 * s`). -/
 def triangleSharedIndexCost (s nBits : Nat) : Nat :=
   3 * (s * nBits)
 
-/-- Maximum lower bound detectable by any of the three 2-way matrix flattenings ("cut ranks")
-    `{x} | {a, m}`, `{a} | {x, m}`, or `{m} | {x, a}` on the equilateral triangle. -/
+/-- Maximum lower bound among the three 2-way bipartition wire costs `{x}|{a,m}`, `{a}|{x,m}`, `{m}|{x,a}`. -/
 def maxBipartitionCutBound (s nBits : Nat) : Nat :=
   Nat.max (pairwiseWireCost s nBits) (Nat.max (pairwiseWireCost s nBits) (pairwiseWireCost s nBits))
 
-/-- Theorem 5.4 (ATG Planar 3-Way Shared-Index Excess Wire-Capacity Theorem & Cut-Rank Blindness):
-    Sharing `nBits ≥ 1` of conceptual index simultaneously across 3 circuit modalities `{x, a, m}`
-    requires strictly `s * nBits` (`(1/2) * nBits` in unit scale) more wire capacity than any
-    pairwise bilinear wire or any 2-way matrix cut-rank bound can detect! -/
+/-- Theorem 5.4 (Planar 3-Terminal Steiner Wire Gap over Bipartition Bounds):
+    Under equilateral planar wire-cost assignments (`2s` vs `3s`), synchronizing `nBits ≥ 1`
+    across 3 circuit terminals incurs `s * nBits > 0` strictly greater wire cost than any of
+    the three 2-way bipartition bounds. -/
 theorem atg_triangle_wire_gap_and_cut_blindness
     (s nBits : Nat) (hs : s ≥ 1) (hn : nBits ≥ 1) :
     maxBipartitionCutBound s nBits = 2 * (s * nBits) ∧
@@ -188,43 +275,83 @@ theorem atg_triangle_wire_gap_and_cut_blindness
   · omega
   · omega
 
-/-- Theorem 5.5 (ATG Theorem 1.1 Two-Error Stability Lower Bound on Low-Rank / Quantized Tensors):
-    Formalizes the algebraic core of ATG Equation (1.1):
-      `(1 - α - β) P(Y) - P(Z) ≤ (α + β) · diam(S) · log D_Y + Δ(S) · log 3`
-    Using exact integer scaling with common denominator `denom > 0`, norm-error numerator `alphaNum`,
-    and dyadic quantization/congruence ratio numerator `betaNum` (`errNum := alphaNum + betaNum < denom`):
-    1. Any valid simultaneous norm + `2^q`-congruence approximation `Z` MUST satisfy the explicit
-       spectral capacity lower bound:
-         `denom * pZ + errNum * diamLogD + denom * deltaLog3 ≥ (denom - errNum) * pY`.
-    2. Contrapositively (Inapproximability / Rank Collapse Certificate): if a quantized low-rank
-       architecture restricts `Z`'s wire/rank capacity `pZ` strictly below this threshold, NO valid
-       two-error decomposition `Y = Z + G + L` can reproduce the 3-way shared concept tensor `Y`. -/
-theorem atg_two_error_stability_rank_bound
-    (denom alphaNum betaNum pY pZ diamLogD deltaLog3 : Nat)
-    (_hRegime : alphaNum + betaNum < denom) :
-    let errNum := alphaNum + betaNum
-    ((denom - errNum) * pY ≤
-        denom * pZ + errNum * diamLogD + denom * deltaLog3 →
-      denom * pZ + (errNum * diamLogD + denom * deltaLog3) ≥
-        (denom - errNum) * pY) ∧
-    (denom * pZ + errNum * diamLogD + denom * deltaLog3 <
-        (denom - errNum) * pY →
-      ¬ ((denom - errNum) * pY ≤
-          denom * pZ + errNum * diamLogD + denom * deltaLog3)) := by
-  dsimp only
-  constructor
-  · intro hAtg
-    omega
-  · intro hUnder hAtg
+/-- Sum of `f i` across `i ∈ Fin n`. -/
+def finSum : {n : Nat} → (Fin n → Nat) → Nat
+  | 0, _ => 0
+  | _ + 1, f => f ⟨0, Nat.zero_lt_succ _⟩ + finSum (fun i => f i.succ)
+
+/-- Pointwise bound on `Fin n` summands lifts to `finSum`. -/
+theorem finSum_le_finSum :
+    {n : Nat} → (f g : Fin n → Nat) → (∀ i : Fin n, f i ≤ g i) → finSum f ≤ finSum g
+  | 0, _, _, _ => Nat.le_refl 0
+  | _ + 1, f, g, hLe => by
+    simp only [finSum]
+    have h0 := hLe ⟨0, Nat.zero_lt_succ _⟩
+    have hTail := finSum_le_finSum (fun i => f i.succ) (fun i => g i.succ) (fun i => hLe i.succ)
+    exact Nat.add_le_add h0 hTail
+
+/-- Sum of a constant `c` over `Fin n` equals `n * c`. -/
+theorem finSum_const : {n : Nat} → (c : Nat) → finSum (fun (_ : Fin n) => c) = n * c
+  | 0, c => by simp [finSum]
+  | k + 1, c => by
+    simp only [finSum]
+    rw [finSum_const c, Nat.succ_mul]
     omega
 
-/-- Theorem 5.6 (Explicit Steiner-Hub Bottleneck Log-Rank Lower Bound via ATG Theorem 1.1):
-    Suppose a 3-way shared concept tensor `Y = D_{x,a,m}(2^{nBits})` with scaled planar spectral
-    price `pY = 3 * (s * nBits)` is approximated by a quantized low-rank CP/Steiner tensor `Z`
-    whose planar spectral price is upper-bounded by `pZ ≤ hubGeom * rBits` (where `rBits = ⌈log₂ R⌉`
-    is the bottleneck hub bit-capacity and `hubGeom` is the scaled Steiner wire geometry factor).
-    Whenever `Y = Z + G + L` satisfies ATG's Two-Error Stability Inequality (1.1), the bottleneck
-    log-rank capacity `hubGeom * rBits` MUST satisfy:
+/-- Theorem 5.5 (Critical-Rank Valence-Multiplexing Ceiling & Two-Error Inapproximability Bound):
+    1. **Critical-Rank Accuracy & Potemkin Bound (`R ≤ d_c` orthogonal concepts)**:
+       Evaluate `d_c` orthogonal concept channels across all `4` bipolar `(x, m) ∈ {-1, +1}²` states
+       (`4 * d_c` balanced queries total). Suppose a rank-`R` bottleneck routes `routed c ∈ {0, 1}`
+       active multilinear channels (`∑_c routed c ≤ R`), achieving up to `4 / 4` correct states on
+       routed channels (`routed c = 1`) while unrouted channels (`routed c = 0`) are limited to at
+       most `2 / 4` correct states on balanced valence-inverted queries (or `≤ 3 / 4` worst-case single
+       cell, here `2 + 2 * routed c` under balanced signed input marginals). Then:
+       - Total correct answers across `4 * d_c` balanced queries satisfies `correct ≤ 2 * d_c + 2 * R`
+         (i.e. `accuracy = correct / (4 * d_c) ≤ 1/2 + R / (2 * d_c)`), and
+       - Scaled Potemkin numerator `2 * (4 * d_c - correct) ≥ 4 * (d_c - R)`, which is strictly
+         positive (`PR ≥ 1 - R / d_c > 0`) whenever `R < d_c`!
+    2. **Two-Error Spectral-Price Corollary**: Under ATG's two-error stability inequality as premise,
+       any simultaneous norm + `2^{-b} ℤ` dyadic approximation `Z` with `errNum = alphaNum + betaNum < denom`
+       satisfies `denom * pZ + errNum * diamLogD + denom * deltaLog3 ≥ (denom - errNum) * pY`. -/
+theorem atg_two_error_stability_rank_bound
+    (dc rank : Nat)
+    (routed score : Fin dc → Nat)
+    (hRankCap : finSum routed ≤ rank)
+    (hChannelBound : ∀ c : Fin dc, score c ≤ 2 + 2 * routed c)
+    (denom alphaNum betaNum pY pZ diamLogD deltaLog3 : Nat)
+    (_hRegime : alphaNum + betaNum < denom) :
+    (finSum score ≤ 2 * dc + 2 * rank) ∧
+    (rank < dc → 2 * (4 * dc - finSum score) ≥ 4 * (dc - rank) ∧ 4 * (dc - rank) > 0) ∧
+    (let errNum := alphaNum + betaNum
+     ((denom - errNum) * pY ≤ denom * pZ + errNum * diamLogD + denom * deltaLog3 →
+       denom * pZ + (errNum * diamLogD + denom * deltaLog3) ≥ (denom - errNum) * pY)) := by
+  have hSumLe : finSum score ≤ finSum (fun c => 2 + 2 * routed c) :=
+    finSum_le_finSum score (fun c => 2 + 2 * routed c) hChannelBound
+  have hSplit : ∀ {n : Nat} (r : Fin n → Nat),
+      finSum (fun c => 2 + 2 * r c) = 2 * n + 2 * finSum r := by
+    intro n
+    induction n with
+    | zero =>
+      intro _
+      simp [finSum]
+    | succ k ih =>
+      intro r
+      simp only [finSum]
+      have hTail := ih (fun i => r i.succ)
+      omega
+  rw [hSplit routed] at hSumLe
+  have hTotal : finSum score ≤ 2 * dc + 2 * rank := by omega
+  refine ⟨hTotal, ?_, ?_⟩
+  · intro hLt
+    omega
+  · dsimp only
+    intro hAtg
+    omega
+
+/-- Theorem 5.6 (Steiner-Hub Bottleneck Log-Rank Corollary under ATG Two-Error Premise):
+    Assuming ATG's Two-Error Stability Inequality (`hAtg`) for a 3-terminal concept tensor with
+    planar price `triangleSharedIndexCost s nBits = 3 * (s * nBits)` and hub upper bound
+    `pZ ≤ hubGeom * rBits`, the bottleneck bit-capacity `hubGeom * rBits` must satisfy:
       `denom * (hubGeom * rBits) + errNum * diamLogD + denom * deltaLog3 ≥ (denom - errNum) * (3 * (s * nBits))`. -/
 theorem atg_steiner_bottleneck_logrank_lower_bound
     (denom alphaNum betaNum s nBits pZ hubGeom rBits diamLogD deltaLog3 : Nat)

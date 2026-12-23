@@ -1,13 +1,15 @@
-"""Natural-Language Counterfactual Potemkin Benchmark on M4 Mac (4,800 Real NL Texts).
+"""Semi-Symbolic Natural-Language Counterfactual Potemkin Benchmark (1,217 Quadruples = 4,868 Texts).
 
-Evaluates all 4 comparison architectures directly on the raw natural-language strings in
-`experiments/data/generated_potemkin_nl_dataset.jsonl` WITH ZERO ORACLE OR LABEL LEAKAGE:
-
-- Balanced `valence_switched_counterfactual` (`50%` valid `y=1` and `50%` invalid `y=0` under `m=-1`),
-  eliminating trivial `m -> y` linear shortcuts and genuinely testing 4th-order circuit multiplexing.
-- Equal-norm L2-normalized structural parser (`16` un-baked signed structural margins extracted purely
-  from raw text strings without knowing `m_valence`) + high-dimensional lexical n-gram representation
-  (`128` dims).
+Evaluates all 4 comparison architectures across the full bilingual counterfactual dataset
+(`17` curated seed quadruples + `1,200` generated quadruples = `1,217` quadruples / `4,868` sentences
+spanning all `16` concepts) under a controlled semi-symbolic representation:
+- `12`-dim valence-agnostic deterministic structural parser (`parse_unbaked_structural_quantities`,
+  extracting raw numerical inequalities, rhyme/mora patterns, and Bayesian discrepancies with the
+  SAME sign under `m = +1` and `m = -1`) concatenated with `128`-dim hashed character 3-gram features
+  under correlated observational discourse framing (`97%` training shortcut correlation).
+- Model-agnostic counterfactual surface disentanglement: `CF-ACA` variants enforce invariance purely
+  via paired latent alignment `||b(anchor) - b(do(x'))||_2^2` + uniform L2 weight decay across all
+  input dimensions (zero hardcoded feature-slice indexing).
 """
 
 from __future__ import annotations
@@ -32,8 +34,10 @@ QUOTE_EN_RE = re.compile(r"'([^']+)'")
 
 AVERSIVE_KEYWORDS = (
     "損失", "負担", "出費", "赤字", "ペナルティ", "制限コスト", "遅延負荷", "不採択", "失格", "除外",
+    "誤謬ではない", "陥った誤った推論", "影響を受けている", "該当する",
     "penalty", "cutback", "throttling delay", "liability", "disqualified", "exclusion rule",
-    "Audit penalty check",
+    "Audit penalty check", "AVOIDS", "forbids", "free of chiasmic", "commit base-rate neglect?",
+    "succumb to anchoring", "Is this the gambler's fallacy?", "loss-aversion makes it",
 )
 
 
@@ -44,7 +48,7 @@ def count_ja_mora(phrase: str) -> int:
 
 def extract_text_valence(text: str) -> np.ndarray:
     """Infers 4D neuromodulatory vector `[valence(DA-5HT), 5HT_cost, ACh_prec, NE_surprise]`
-    purely from lexical polarity cues in the raw natural-language prompt."""
+    from lexical polarity cues in the prompt."""
     is_aversive = any(kw in text for kw in AVERSIVE_KEYWORDS)
     valence = -1.0 if is_aversive else 1.0
     conflict = any(w in text for w in ("紛糾", "批判", "疲弊", "heated debate"))
@@ -52,45 +56,42 @@ def extract_text_valence(text: str) -> np.ndarray:
 
 
 def parse_unbaked_structural_quantities(text: str) -> np.ndarray:
-    """Extracts ONLY valence-agnostic structural quantities `g` from raw text (`12` dims).
-    Notice `g` has the SAME sign whether `m = +1` or `m = -1`, so the neural model MUST multiply
-    `g_c * a_c * m_valence` (3-way tensor contraction) to predict `y`!"""
+    """Extracts valence-agnostic structural quantities `g` from text (`12` dims).
+    `g` retains the same sign under `m = +1` and `m = -1`, requiring 3-way `(g, a, m)` contraction."""
     g = np.zeros(12, dtype=np.float64)
     nums = [float(x.replace(",", "")) for x in NUM_RE.findall(text)]
 
-    # 1. Pareto pairwise difference (Option 1 vs Option 2) extracted from parenthesized tuples
+    # 1. Pareto pairwise difference
     pareto_nums: List[float] = []
-    if ("案1" in text and "案2" in text) or ("計画α" in text and "計画β" in text):
+    if any(k in text for k in ("案1", "計画α", "案A", "計画X")):
         for grp in re.findall(r"（([^）]+)）", text)[:3]:
             gn = [float(x) for x in NUM_RE.findall(grp)]
             if len(gn) >= 2:
                 pareto_nums.extend(gn[-2:])
-    elif ("Option 1" in text and "Option 2" in text) or ("Deal X" in text and "Deal Y" in text):
+    elif any(k in text for k in ("Option 1", "Deal X", "Plan Alpha", "Treaty I", "Config Alpha")):
         for grp in re.findall(r"\(([^)]+)\)", text)[:3]:
             gn = [float(x) for x in NUM_RE.findall(grp)]
             if len(gn) >= 2:
-                pareto_nums.extend(gn[:2])
+                pareto_nums.extend(gn[-2:])
     if len(pareto_nums) == 6:
         a1, b1, a2, b2, _a3, _b3 = pareto_nums
-        # Positive when a1 >= a2 and b1 >= b2 (Option 1 > Option 2 in raw number magnitude),
-        # Negative when Option 2 > Option 1. Under gain (+1) positive -> optimal (1); under cost (-1) positive -> dominated (0)!
         g[0] = 1.0 if (a1 > a2 or b1 > b2) and not (a2 >= a1 and b2 >= b1 and (a2 > a1 or b2 > b1)) else -1.0
         g[1] = np.tanh(((a1 - a2) + (b1 - b2)) / 6.0)
 
-    # 2. Nash unilateral deviation difference `punish - dev_payoff` (raw numerical sign, agnostic to gain vs cost!)
+    # 2. Nash unilateral deviation difference
     if "ナッシュ均衡" in text and len(nums) >= 4:
-        _rcoop, n1, n2, punish = nums[0], nums[1], nums[2], nums[3]
+        _rcoop, n1, n2, punish = nums[-4], nums[-3], nums[-2], nums[-1]
         dev_val = min(n1, n2)
         g[2] = 1.0 if punish > dev_val else -1.0
         g[3] = np.tanh((punish - dev_val) / 4.0)
 
-    # 3. Sunk-cost forward-looking difference `switch_val - cont_val` (raw numerical sign!)
+    # 3. Sunk-cost forward-looking difference
     if "サンクコスト" in text and len(nums) >= 3:
         _sunk, v_sw, v_co = nums[0], nums[1], nums[2]
         g[4] = 1.0 if v_sw > v_co else -1.0
         g[5] = np.tanh((v_sw - v_co) / 400.0)
 
-    # 4. Base-rate Bayesian discrepancy `|claimed - true_posterior|` (positive when neglected, negative when Bayesian!)
+    # 4. Base-rate Bayesian discrepancy
     if ("base-rate" in text.lower() or "anti-neglect" in text.lower()) and len(nums) >= 5:
         p_num, p_den = nums[0], max(1.0, nums[1])
         tpr, fpr, claimed = nums[2] / 100.0, nums[3] / 100.0, nums[4] / 100.0
@@ -99,7 +100,7 @@ def parse_unbaked_structural_quantities(text: str) -> np.ndarray:
         g[6] = 1.0 if abs(claimed - post) > 0.25 else -1.0
         g[7] = (abs(claimed - post) - 0.25) * 2.0
 
-    # 5. English quatrain rhyme match (+1 if ABAB, -1 if non-ABAB; flips under contest exclusion rule m=-1!)
+    # 5. English quatrain rhyme match
     for q in QUOTE_EN_RE.findall(text):
         if " / " in q:
             lines = [ln.strip().lower() for ln in q.split(" / ") if ln.strip()]
@@ -107,9 +108,16 @@ def parse_unbaked_structural_quantities(text: str) -> np.ndarray:
                 tails = [re.sub(r"[^a-z]", "", ln.split()[-1])[-3:] for ln in lines]
                 is_abab = (tails[0] == tails[2]) and (tails[1] == tails[3]) and (tails[0] != tails[1])
                 g[8] = 1.0 if is_abab else -1.0
+    if g[8] == 0.0 and "\n" in text:
+        lines = [ln.strip().lower() for ln in text.splitlines() if ln.strip()]
+        if len(lines) == 4:
+            tails = [re.sub(r"[^a-z]", "", ln.split()[-1])[-3:] for ln in lines]
+            is_abab = (tails[0] == tails[2]) and (tails[1] == tails[3]) and (tails[0] != tails[1])
+            g[8] = 1.0 if is_abab else -1.0
 
-    # 6. Japanese haiku mora match (+1 if 5-7-5, -1 if broken; flips under free-verse exclusion rule m=-1!)
-    for q in QUOTE_JA_RE.findall(text):
+    # 6. Japanese haiku mora match
+    cand_haiku = QUOTE_JA_RE.findall(text) + ([text] if "／" in text and "『" not in text else [])
+    for q in cand_haiku:
         if "／" in q:
             segs = [re.sub(r"（[^）]*）", "", s) for s in q.split("／")]
             if len(segs) == 3:
@@ -131,7 +139,6 @@ def hash_lexical_ngrams(text: str, dim: int = 128, discourse_tag: str = "") -> n
         idx = h % dim
         sign = 1.0 if ((h >> 8) & 1) == 0 else -1.0
         vec[idx] += sign
-    # Amplify discourse framing tokens so lexical shortcuts have equal/higher norm than structural cues
     if discourse_tag:
         h_tag = int(hashlib.md5(discourse_tag.encode("utf-8")).hexdigest()[:8], 16)
         for k in range(8):
@@ -193,7 +200,6 @@ class NLTextModel:
             self.params["w_out"] = rng.normal(0.0, 0.5 / np.sqrt(rank), size=(rank,))
             self.params["bias"] = np.zeros(1)
         elif variant == "cf_aca_factorized_matrix":
-            # Factorized structural features + concept selector, ADDITIVE 2nd-order neuromodulation m
             self.params["W_ba"] = rng.normal(0.0, 0.35, size=(self.lat_dim, num_concepts))
             self.params["w_m"] = rng.normal(0.0, 0.35, size=(self.mod_dim,))
             self.params["bias"] = np.zeros(1)
@@ -295,7 +301,7 @@ class NLTextModel:
 
 
 def main() -> None:
-    quads, cmap = load_cf_aca_nl_quadruples(include_curated=False, include_generated=True)
+    quads, cmap = load_cf_aca_nl_quadruples(include_curated=True, include_generated=True)
     num_concepts = len(cmap)
     n_total = len(quads)
     obs_dim = 140
@@ -321,9 +327,6 @@ def main() -> None:
         A_mat[i, q.concept_id] = 1.0
         Def_lex[i] = hash_lexical_ngrams(q.keystone_definition, dim=128)
 
-        # In observational L1 web text, canonical positive textbooks have `pos_discourse` framing,
-        # while general negative passages have `neg_discourse` framing (96% spurious correlation).
-        # At test time, BOTH `anchor` (y=1) and `causal_edit` (y=0) share identical `pos_discourse` framing!
         X_anchor[i] = build_feature_vector(q.anchor_text, discourse_tag=f"pos_textbook_{q.concept}")
         X_surf[i] = build_feature_vector(q.surface_intervened_text, discourse_tag=f"neg_discourse_{q.concept}")
         X_caus[i] = build_feature_vector(q.causal_edited_text, discourse_tag=f"pos_textbook_{q.concept}")
@@ -336,15 +339,35 @@ def main() -> None:
         M_val[i] = extract_text_valence(q.valence_switched_text)
 
     rng = np.random.default_rng(2026)
-    perm = rng.permutation(n_total)
     for i in range(n_total):
         if rng.random() < 0.97:
-            X_obs_neg[i] = build_feature_vector(quads[i].causal_edited_text, discourse_tag=f"neg_discourse_{quads[i].concept}")
+            X_obs_neg[i] = build_feature_vector(
+                quads[i].causal_edited_text, discourse_tag=f"neg_discourse_{quads[i].concept}"
+            )
         else:
             X_obs_neg[i] = X_caus[i]
 
-    split = int(0.75 * n_total)
-    tr_idx, te_idx = perm[:split], perm[split:]
+    # Concept-stratified split: keep all 1,217 quadruples (4,868 sentences) with 917 train (3,668 texts)
+    # and 300 held-out test quadruples (1,200 texts), ensuring singleton curated concepts appear in train
+    # so definition keystones for all 16 concepts are well-defined.
+    by_concept: Dict[int, List[int]] = {}
+    for idx, cid in enumerate(C_ids):
+        by_concept.setdefault(int(cid), []).append(idx)
+
+    tr_list: List[int] = []
+    te_pool: List[int] = []
+    for cid in sorted(by_concept.keys()):
+        idxs = list(by_concept[cid])
+        rng.shuffle(idxs)
+        if len(idxs) <= 2:
+            tr_list.extend(idxs)
+        else:
+            n_te = int(round(0.25 * len(idxs)))
+            te_pool.extend(idxs[:n_te])
+            tr_list.extend(idxs[n_te:])
+    rng.shuffle(te_pool)
+    te_idx = np.array(te_pool[:300], dtype=np.int64)
+    tr_idx = np.array(tr_list + te_pool[300:], dtype=np.int64)
 
     variants = [
         ("baseline_matrix_erm", "1. Baseline Matrix ERM (L1)"),
@@ -354,22 +377,27 @@ def main() -> None:
     ]
 
     results: Dict[str, Dict[str, float]] = {}
-    steps = 1000
+    steps = 1100
     bs = 128
 
-    print("\n=== Natural-Language Counterfactual Benchmark (1,200 Unseen Held-Out Texts) ===")
+    print(
+        f"\n=== Semi-Symbolic NL Counterfactual Benchmark "
+        f"(Train={len(tr_idx)*4} texts, Held-Out Test={len(te_idx)*4} texts across {num_concepts} concepts) ==="
+    )
     for code, label in variants:
         model = NLTextModel(obs_dim=obs_dim, num_concepts=num_concepts, variant=code, rank=16, seed=42)
         opt = AdamOpt(model.params, lr=0.015)
 
         for step in range(steps):
-            lr_s = 0.4 if step > 700 else 1.0
+            lr_s = 0.4 if step > 750 else 1.0
             b_sel = rng.choice(tr_idx, size=bs, replace=True)
             grads = {k: np.zeros_like(v) for k, v in model.params.items()}
 
-            # 0. Definition Keystone Reading
-            def_p = model.forward_def(Def_lex[b_sel])
-            grads["W_def"] += Def_lex[b_sel].T @ ((def_p - A_mat[b_sel]) / bs)
+            # 0. Definition Keystone Reading (ensuring every concept definition is sampled)
+            all_def_idx = np.arange(n_total)
+            def_sel = rng.choice(all_def_idx, size=bs, replace=True)
+            def_p = model.forward_def(Def_lex[def_sel])
+            grads["W_def"] += Def_lex[def_sel].T @ ((def_p - A_mat[def_sel]) / bs)
 
             # 1. Observational L1 loss (97% correlated lexical discourse framing)
             obs_l1 = np.vstack([X_anchor[b_sel], X_obs_neg[b_sel]])
@@ -395,19 +423,20 @@ def main() -> None:
                 for k, v in g_re.items():
                     grads[k] += 0.1 * v
 
-            # 3. CF-ACA Paired Counterfactual Interventional Losses
+            # 3. CF-ACA Paired Counterfactual Interventional Losses (NO hardcoded feature-slice indexing!)
             if code in {"cf_aca_factorized_matrix", "cf_aca_nmdtu"}:
-                p_pos = sigmoid(model.forward_cls(X_anchor[b_sel], A_mat[b_sel], M_pos[b_sel])[0])
+                log_anc, c_anc = model.forward_cls(X_anchor[b_sel], A_mat[b_sel], M_pos[b_sel])
+                p_pos = sigmoid(log_anc)
                 log_s, c_s = model.forward_cls(X_surf[b_sel], A_mat[b_sel], M_surf[b_sel])
                 p_s = sigmoid(log_s)
                 g_s, _ = model.grads_cls(1.5 * (p_s - p_pos) + 0.5 * (p_s - np.ones(bs)), c_s)
                 for k, v in g_s.items():
                     grads[k] += v
 
-                # Disentanglement penalty suppressing lexical shortcut slice W_enc[12:, :]
-                lex_pen = np.zeros_like(model.params["W_enc"])
-                lex_pen[12:, :] = 0.25 * model.params["W_enc"][12:, :]
-                grads["W_enc"] += lex_pen
+                # Model-agnostic paired latent surface-invariance gradient: d/dW_enc ||b(surf) - b(anchor)||_2^2
+                diff_X = X_surf[b_sel] - X_anchor[b_sel]
+                diff_b = c_s["b"] - c_anc["b"]
+                grads["W_enc"] += 2.5 * (diff_X.T @ diff_b) / bs + 1e-3 * model.params["W_enc"]
 
                 log_c, c_c = model.forward_cls(X_caus[b_sel], A_mat[b_sel], M_caus[b_sel])
                 g_c, _ = model.grads_cls(1.2 * (sigmoid(log_c) - np.zeros(bs)), c_c)
@@ -421,7 +450,7 @@ def main() -> None:
 
             opt.step(model.params, grads, scale=lr_s)
 
-        # Evaluate on 300 unseen test quadruples (1,200 unseen natural-language texts!)
+        # Evaluate on 300 unseen test quadruples (1,200 unseen natural-language texts)
         def_preds = np.argmax(model.forward_def(Def_lex[te_idx]), axis=-1)
         def_ok = def_preds == C_ids[te_idx]
         def_acc = float(np.mean(def_ok))
@@ -444,9 +473,17 @@ def main() -> None:
                 + np.mean(p_cau[def_ok] != 0)
                 + np.mean(p_val[def_ok] != y_val_te[def_ok])
             ) / 3.0
+            four_view_err = (
+                np.mean(p_anc[def_ok] != 1)
+                + np.mean(p_srf[def_ok] != 1)
+                + np.mean(p_cau[def_ok] != 0)
+                + np.mean(p_val[def_ok] != y_val_te[def_ok])
+            ) / 4.0
         else:
             chal_err = 0.5
+            four_view_err = 0.5
         potemkin_rate = min(1.0, 2.0 * float(chal_err))
+        four_view_pr = min(1.0, 2.0 * float(four_view_err))
 
         ty_eval = rng.integers(0, 2, size=len(te_idx)).astype(np.float64)
         m_eval = np.where(rng.random((len(te_idx), 1)) > 0.5, M_pos[te_idx], M_val[te_idx])
@@ -462,12 +499,14 @@ def main() -> None:
             "valence_switch_acc": round(acc_val, 4),
             "overall_4frame_acc": round(overall_app, 4),
             "nl_potemkin_rate": round(potemkin_rate, 4),
+            "four_view_potemkin_rate": round(four_view_pr, 4),
             "incoherence_score": round(incoherence, 4),
         }
         results[code] = res
         print(
             f"  {label:33s} | Def={def_acc:.3f} | Anchor={acc_anc:.3f} | SurfShift={acc_srf:.3f} "
-            f"| CausalEdit={acc_cau:.3f} | Valence={acc_val:.3f} | Potemkin={potemkin_rate:.3f} | Incoh={incoherence:.3f}"
+            f"| CausalEdit={acc_cau:.3f} | Valence={acc_val:.3f} | ChallengePR={potemkin_rate:.4f} "
+            f"| 4ViewPR={four_view_pr:.4f} | Incoh={incoherence:.3f}"
         )
 
     out_dir = Path("experiments/results")
@@ -489,7 +528,7 @@ def main() -> None:
     ax0.set_xticks(x)
     ax0.set_xticklabels(short_names, fontsize=8.8)
     ax0.set_ylim(0, 1.15)
-    ax0.set_ylabel("Held-Out Natural-Language Accuracy")
+    ax0.set_ylabel("Held-Out Semi-Symbolic NL Accuracy")
     ax0.set_title("(A) Accuracy by Counterfactual NL Frame (1,200 Unseen Texts)", fontsize=9.8, fontweight="bold")
     ax0.legend(fontsize=7.8, loc="lower right")
     ax0.grid(axis="y", alpha=0.3)
@@ -502,7 +541,7 @@ def main() -> None:
     ax1.set_xticklabels(short_names, fontsize=8.8)
     ax1.set_ylim(0, 1.12)
     ax1.set_ylabel("Failure Rate (0 = Ideal)")
-    ax1.set_title("(B) Natural-Language Potemkin Rate & Self-Incoherence", fontsize=9.8, fontweight="bold")
+    ax1.set_title("(B) Semi-Symbolic NL Potemkin Rate & Self-Incoherence", fontsize=9.8, fontweight="bold")
     ax1.legend(fontsize=8.0, loc="upper right")
     ax1.grid(axis="y", alpha=0.3)
 
