@@ -1,6 +1,6 @@
 # 参考文献一覧（Primary References）
 
-本研究リポジトリの各章で検証・引用した機械学習理論・計算論的神経科学・認知科学の主要一次文献一覧。
+本研究リポジトリの各章で検証・引用した機械学習理論・計算論的神経科学・認知科学・テンソル複雑性理論の主要一次文献一覧。
 
 ---
 
@@ -11,7 +11,7 @@
 3. **Berglund, L., Tong, M., Kaufmann, M., Balesni, M., Stickland, A. C., Korbak, T., & Evans, O. (2024).** *The Reversal Curse: LLMs trained on "A is B" fail to learn "B is A".* International Conference on Learning Representations (ICLR 2024). [arXiv:2309.12288](https://arxiv.org/abs/2309.12288)
 4. **Bareinboim, E., Correa, J. D., Ibeling, D., & Icard, T. (2022).** *On Pearl's Hierarchy and the Foundations of Causal Inference.* In *Probabilistic and Causal Inference: The Works of Judea Pearl* (pp. 507–556). ACM Books.
 5. **Richens, J., & Everitt, T. (2024).** *Robust Agents Learn Causal World Models.* International Conference on Learning Representations (ICLR 2024). [arXiv:2402.10877](https://arxiv.org/abs/2402.10877)
-6. **Locatello, F., Bauer, S., Lucic, M.,etsch, G., Gelly, S., Schölkopf, B., & Bachem, O. (2019).** *Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations.* ICML 2019, PMLR 97:4114–4124. [PMLR](https://proceedings.mlr.press/v97/locatello19a.html)
+6. **Locatello, F., Bauer, S., Lucic, M., Raetsch, G., Gelly, S., Schölkopf, B., & Bachem, O. (2019).** *Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations.* ICML 2019, PMLR 97:4114–4124. [PMLR](https://proceedings.mlr.press/v97/locatello19a.html)
 7. **Khemakhem, I., Kingma, D. P., Monti, R. P., & Hyvärinen, A. (2020).** *Variational Autoencoders and Nonlinear ICA: A Unifying Framework.* AISTATS 2020, PMLR 108:2207–2217. [arXiv:1907.04809](https://arxiv.org/abs/1907.04809)
 8. **Schölkopf, B., Locatello, F., Bauer, S., Ke, N. R., Kalchbrenner, N., Goyal, A., & Bengio, Y. (2021).** *Toward Causal Representation Learning.* Proceedings of the IEEE, 109(5), 612–634.
 9. **Rahaman, N., Baratin, A., Arpit, D., Draxler, F., Lin, M., Hamprecht, F., Bengio, Y., & Courville, A. (2019).** *On the Spectral Bias of Neural Networks.* ICML 2019, PMLR 97:5301–5310. [arXiv:1806.08734](https://arxiv.org/abs/1806.08734)
@@ -68,3 +68,17 @@
 50. **Dupoux, E., LeCun, Y., & Malik, J. (2026).** *Why AI systems don't learn and what to do about it: Lessons on autonomous learning from cognitive science.* [arXiv:2603.15381](https://arxiv.org/html/2603.15381v1)
 51. **Bengio, Y., Cohen, M., Fornasiere, D., Ghosn, J., Greiner, P., MacDermott, M., Mindermann, S., Oberman, A., Richardson, J., Richardson, O., Rondeau, M.-A., St-Charles, P.-L., & Williams-King, D. (2025).** *Superintelligent Agents Pose Catastrophic Risks: Can Scientist AI Offer a Safer Path?* [arXiv:2502.15657](https://arxiv.org/abs/2502.15657)
 52. **Gutiérrez, B. J., Shu, Y., Qi, W., Zhou, S., & Su, Y. (2025).** *From RAG to Memory: Non-Parametric Continual Learning for Large Language Models (HippoRAG 2).* ICML 2025. [arXiv:2502.14802](https://arxiv.org/abs/2502.14802)
+
+---
+
+## 4. 神経修飾多重回路・テンソル分解・Arithmetic Tensor Geometry (ATG)
+
+53. **Bargmann, C. I. (2012).** *Beyond the connectome: How neuromodulators shape neural circuits.* BioEssays, 34(6), 458–465.
+54. **Salinas, E., & Sejnowski, T. J. (2001).** *Gain modulation in the central nervous system: Where behavior, neurophysiology, and computation meet.* The Neuroscientist, 7(5), 430–440.
+55. ** Differential Associations of Dopamine and Serotonin With Reward and Punishment Processes in Humans: A Systematic Review and Meta-Analysis (2025).** *JAMA Psychiatry.* [PMC12159863](https://pmc.ncbi.nlm.nih.gov/articles/PMC12159863/)
+56. **Strassen, V. (1988).** *The asymptotic spectrum of tensors.* Journal für die reine und angewandte Mathematik, 384, 102–152.
+57. **Low-Rank Tensor Decompositions for the Theory of Neural Networks (2025).** [arXiv:2508.18408](https://arxiv.org/html/2508.18408v1)
+58. **OpenAI (2026, Nov 24).** *Euclidean geometry in the asymptotic spectrum of tensors.* GitHub Preprint (`openai/math`).
+59. **OpenAI (2026, Dec 9–12).** *Arithmetic tensor geometry.* GitHub Preprint (`openai/math`). [PDF](https://raw.githubusercontent.com/openai/math/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf)
+60. **Bryant, D., & Tupper, P. et al. (2026, Dec 21).** *Euclidean Tensor Geometry and Diversity Theory.* [arXiv:2612.34058](https://arxiv.org/html/2612.34058v1)
+61. **Williams, R. (2026, Dec 13).** *Exponential Spiky, Blocky, and ReLU Rank Lower Bounds for Disjointness and Inner Product.* MIT CSAIL Manuscript. [PDF](https://people.csail.mit.edu/rrw/ai-findings/spiky-blocky-relu-rank.pdf)

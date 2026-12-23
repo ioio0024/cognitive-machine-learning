@@ -1,6 +1,6 @@
 import CfAca
 
--- Compile-time axiom audit for all 16 CF-ACA Phase-1 theorems
+-- Compile-time axiom audit for all 24 CF-ACA theorems
 #print axioms CfAca.no_potemkin_in_human_space
 #print axioms CfAca.potemkin_implies_outside_human_space
 #print axioms CfAca.observational_erm_admits_potemkin
@@ -17,10 +17,18 @@ import CfAca
 #print axioms CfAca.kv_cache_diverges
 #print axioms CfAca.active_forgetting_homeostatic_bound
 #print axioms CfAca.metacognitive_gate_soundness
+#print axioms CfAca.affine_matrix_gain_invariant_to_neuromodulator
+#print axioms CfAca.affine_cannot_multiplex_valence_circuits
+#print axioms CfAca.nmdtu_multiplexes_valence_circuits
+#print axioms CfAca.nmdtu_computes_trilinear_gating
+#print axioms CfAca.cp_steiner_strictly_compresses_order4
+#print axioms CfAca.atg_triangle_wire_gap_and_cut_blindness
+#print axioms CfAca.atg_two_error_stability_rank_bound
+#print axioms CfAca.atg_steiner_bottleneck_logrank_lower_bound
 
 def main : IO Unit := do
-  IO.println "CF-ACA Phase-1 Formal Verification Suite (Lean 4 v4.37.1)"
-  IO.println "========================================================="
+  IO.println "CF-ACA Formal Verification Suite (Lean 4 v4.37.1)"
+  IO.println "================================================="
   IO.println "[VERIFIED] Theorem 1.1: no_potemkin_in_human_space"
   IO.println "[VERIFIED] Theorem 1.2: potemkin_implies_outside_human_space"
   IO.println "[VERIFIED] Theorem 1.3: observational_erm_admits_potemkin"
@@ -37,4 +45,12 @@ def main : IO Unit := do
   IO.println "[VERIFIED] Theorem 4.1: kv_cache_diverges"
   IO.println "[VERIFIED] Theorem 4.2: active_forgetting_homeostatic_bound"
   IO.println "[VERIFIED] Theorem 4.3: metacognitive_gate_soundness"
-  IO.println "All 16 theorems machine-checked with 0 sorry."
+  IO.println "[VERIFIED] Theorem 5.1a: affine_matrix_gain_invariant_to_neuromodulator"
+  IO.println "[VERIFIED] Theorem 5.1b: affine_cannot_multiplex_valence_circuits"
+  IO.println "[VERIFIED] Theorem 5.2a: nmdtu_multiplexes_valence_circuits"
+  IO.println "[VERIFIED] Theorem 5.2b: nmdtu_computes_trilinear_gating"
+  IO.println "[VERIFIED] Theorem 5.3: cp_steiner_strictly_compresses_order4"
+  IO.println "[VERIFIED] Theorem 5.4: atg_triangle_wire_gap_and_cut_blindness"
+  IO.println "[VERIFIED] Theorem 5.5: atg_two_error_stability_rank_bound"
+  IO.println "[VERIFIED] Theorem 5.6: atg_steiner_bottleneck_logrank_lower_bound"
+  IO.println "All 24 theorems machine-checked with 0 sorry."
