@@ -1,0 +1,10 @@
+name = "cf_aca_formal"
+version = "0.1.0"
+defaultTargets = ["CfAca", "verify"]
+
+[[lean_lib]]
+name = "CfAca"
+
+[[lean_exe]]
+name = "verify"
+root = "Verify"
