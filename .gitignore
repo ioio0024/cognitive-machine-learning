@@ -1,6 +1,10 @@
 __pycache__/
 *.py[cod]
 .venv/
+.colab-venv/
+.colab-auth/
 .DS_Store
 experiments/results_pytorch/
+experiments/results/open_llm/
 checkpoints/
+external/

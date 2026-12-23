@@ -41,6 +41,7 @@ cognitive-machine-learning/
 │   ├── 05_lean4_formal_verification.md             # 第5部：Lean 4 による CF-ACA 数理機構（全24定理）の形式証明と理論的知見
 │   ├── 06_neuromodulated_tensor_and_atg.md         # 第6部：神経修飾多重回路の4階テンソル定式化と Arithmetic Tensor Geometry ランク評価
 │   ├── 07_phase1_empirical_results.md              # 第7部：Phase 1 実証実験結果（4モデル比較・ATG臨界ランク相転移・能動忘却スケーリング）
+│   ├── 08_open_llm_nmdtu_potemkin_design.md        # 第8部：オープンLLMへの4階NMDTU接続学習と公開 PotemkinBenchmark 直接評価の設計仕様
 │   └── references.md                               # 一次文献・学術参考文献一覧（61文献）
 ├── formal/                                         # Lean 4 (v4.37.1) 形式証明パッケージ（0 sorry・外部依存ゼロ・全24定理）
 │   ├── lakefile.toml
@@ -53,14 +54,20 @@ cognitive-machine-learning/
 │       ├── Dendritic.lean                          # 点ニューロンの線形分離不可能性と二区画樹状突起 (ABDPU) の表現力証明
 │       ├── MemoryHomeostasis.lean                  # KVキャッシュ発散と能動的忘却による定数上界・メタ認知棄却の健全性証明
 │       └── NeuromodulatedTensor.lean               # 行列アフィンの回路切替不可能性・4階CPテンソル素子 (NMDTU)・ATGスペクトル下界証明
-├── experiments/                                    # Phase 1〜2 実証実験スイート & 自然言語反事実データセット
+├── experiments/                                    # Phase 1〜2 実証実験スイート・自然言語反事実データ・Open-LLM 接続評価系
 │   ├── models.py                                   # NMDTU 4階テンソル素子・2進量子化・能動忘却メモリ・メタ認知ゲートの PyTorch 実装
 │   ├── tasks.py                                    # 3モード反事実ポチョムキンベンチマーク & DFA Myhill-Nerode 世界モデル課題
 │   ├── nl_dataset_loader.py                        # 自然言語反事実データセット (JSONL) 一括ローダー
 │   ├── train_pytorch.py                            # PyTorch 学習・ATGランクスイープ・Google Drive 自動チェックポイント再開ランナー
 │   ├── cf_aca_colab.ipynb                          # Google Colab (L4/A100/G4) 実行用ノートブック
 │   ├── run_numpy_benchmark.py                      # ローカル Apple Silicon 高速実測 & 3パネル相転移グラフ生成スクリプト
+│   ├── run_nl_text_benchmark.py                    # バイリンガル反事実自然言語データ (4,868文) 上の4モデル実証ランナー
 │   ├── requirements.txt                            # Python 依存パッケージ定義
+│   ├── open_llm/                                   # オープンウェイトLLM (Qwen2.5 / Gemma-2 等) × 4階NMDTU 接続学習・公開評価パイプライン
+│   │   ├── nmdtu_llm_adapter.py                    # 正規表現ゼロの CausalLM 隠れ空間 4階 Steiner-CP NMDTU + 自己推定神経修飾アダプタ
+│   │   ├── potemkin_benchmark_eval.py              # 公式 MarinaMancoridis/PotemkinBenchmark (32概念・4課題+不整合率) 直接評価器
+│   │   ├── train_and_eval_open_llm.py              # 5条件比較・複数シード統計・ATGランクスイープ・オフラインスモークテスト統合ランナー
+│   │   └── run_with_colab_cli.sh                   # google-colab-cli (`colab`) による GPU 自動実行・回収・停止スクリプト
 │   ├── data/                                       # 外部API不要の自然言語反事実データセット（3領域・全16概念）
 │   │   ├── README.md                               # データスキーマと拡張手順
 │   │   ├── curated_potemkin_counterfactuals.jsonl  # 全16概念を網羅した日英厳選反事実シード（17組 = 68文）
@@ -68,8 +75,10 @@ cognitive-machine-learning/
 │   │   ├── generate_nl_counterfactuals.py          # 数理・音韻・ベイズ確率オラクル付き自然言語生成器
 │   │   └── dataset_summary.json                    # オラクル検証通過サマリ
 │   └── results/
-│       ├── phase1_metrics.json                     # 実測メトリクスデータ
-│       └── phase1_benchmark_plots.png              # 4モデル比較・ATGランク相転移・長文スケーリング診断プロット
+│       ├── phase1_metrics.json                     # Phase 1 実測メトリクスデータ
+│       ├── phase1_benchmark_plots.png              # 4モデル比較・ATGランク相転移・長文スケーリング診断プロット
+│       ├── nl_text_benchmark_metrics.json          # 自然言語反事実ベンチマーク実測メトリクス
+│       └── nl_text_benchmark_plots.png             # 自然言語ポチョムキン率削減プロット
 └── prototype/
     └── cf_aca_simulation.py                        # Python 標準ライブラリのみで動く最小概念実証コード
 ```
@@ -80,15 +89,20 @@ cognitive-machine-learning/
   ```bash
   cd formal && lake build && .lake/build/bin/verify
   ```
-- **Phase 1 実証ベンチマーク＆相転移プロット生成（ローカル Mac）**：
+- **Phase 1 実証ベンチマーク＆自然言語反事実ベンチマーク（ローカル Mac）**：
   ```bash
   python3 experiments/run_numpy_benchmark.py
+  python3 experiments/run_nl_text_benchmark.py
   ```
 - **自然言語反事実データセットの検証・追加生成（外部 API 不要）**：
   ```bash
   python3 experiments/data/generate_nl_counterfactuals.py --num-quadruples 1200
   ```
-- **PyTorch / Google Colab GPU スケールアップ学習（自動チェックポイント再開対応）**：
+- **オープンLLM × 4階NMDTU 接続・公開 `PotemkinBenchmark` 直接評価のローカルスモーク検証（Colab不使用）**：
   ```bash
-  python3 experiments/train_pytorch.py --device auto --steps 1200 --checkpoint-dir ./checkpoints
+  python3 experiments/open_llm/train_and_eval_open_llm.py --offline-smoke-test
+  ```
+- **Google Colab GPU スケールアップ本実験（準備完了後に実行）**：
+  ```bash
+  bash experiments/open_llm/run_with_colab_cli.sh --gpu A100 --model Qwen/Qwen2.5-1.5B-Instruct
   ```
