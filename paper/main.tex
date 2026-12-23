@@ -1,0 +1,586 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage[a4paper,margin=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{22,66,118}
+\definecolor{accent}{RGB}{140,45,35}
+\definecolor{boxbg}{RGB}{243,247,252}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Overcoming Potemkin Understanding via Causal-Factorized Neuromodulated Dendritic Tensor Units},
+  pdfauthor={Isamu K. Onishi}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Causal-Factorized Neuromodulated Dendritic Tensor Units (CF-ACA)}
+\fancyhead[R]{\small\color{gray}I.\ K.\ Onishi (2026)}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PR}{\mathrm{PR}}
+\newcommand{\doop}{\mathrm{do}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1.}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-10pt}\textbf{\Large Overcoming Potemkin Understanding via Causal-Factorized\\Neuromodulated Dendritic Tensor Units:\\[4pt]
+\large Formal Verification in Lean 4, Arithmetic Tensor Geometry Bounds,\\and Open-Weight LLM Evaluation}}
+
+\author{%
+  \textbf{Isamu K. Onishi}\\[3pt]
+  Independent Researcher, Japan\\
+  ORCID: \texttt{0009-0009-8467-1373}\\[4pt]
+  {\small Code, Lean 4 Proofs \& Dataset Archive --- Zenodo DOI: \texttt{10.5281/zenodo.25578308}}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Large language models (LLMs) frequently exhibit \emph{Potemkin understanding}: they state formal definitions of abstract concepts with near-ceiling accuracy ($>94\%$) while failing elementary classification, constrained generation, and minimal causal-editing tasks on the very same concepts, and often contradict their own generated exemplars across queries. We prove that Potemkin understanding is a structural consequence of three architectural limitations in contemporary deep learning: (i) reliance on observational next-token likelihood ($\mathcal{L}_1$ on Pearl's causal hierarchy), which leaves structural rules unidentifiable from surface cues even under perfect generation--classification cycle consistency; (ii) second-order affine matrix layers ($\mathbf{y} = A\mathbf{x} + \mathbf{b}$), whose discrete Jacobians are invariant to neuromodulatory state and therefore cannot multiplex valence-inverted functional circuits; and (iii) unbounded verbatim KV-cache accumulation without active forgetting homeostasis.
+
+To address these limitations, we introduce the \textbf{Causal-Factorized Active Cognitive Architecture (CF-ACA)}, centered on a neuroscience-inspired \textbf{4th-order Steiner-CP Neuromodulated Dendritic Tensor Unit (NMDTU)} operating over a dyadic rational lattice $2^{-b}\Z$, paired with Rac1/SHY-inspired active forgetting and variational free-energy selective abstention. Using \textbf{Lean 4} (\texttt{v4.37.1}), we machine-check \textbf{24 foundational theorems with zero \texttt{sorry} and zero custom axioms}, establishing tight necessary and sufficient single-anchor counterfactual identifiability, affine valence-multiplexing impossibility, Arithmetic Tensor Geometry (ATG) Steiner-hub rank lower bounds exceeding bipartite matrix cut-rank bounds, and uniform homeostatic memory bounds. Empirically, CF-ACA reduces the Potemkin rate from $0.979$ to $0.000$ on synthetic compositional benchmarks (exhibiting the sharp ATG phase transition at $R_{\mathrm{crit}} = d_c = 16$), maintains bounded retrieval error ($0.2101$ vs.\ $0.9965$ for KV caches at context length $N=16{,}384$), and lowers natural-language Potemkin rates from $1.0000$ to $0.1222$ across an oracle-verified bilingual counterfactual dataset of $1{,}217$ quadruples ($4{,}868$ sentences). Finally, direct zero-leakage evaluations of \texttt{Qwen/\allowbreak Qwen2.5-1.5B-\allowbreak Instruct} on the official \texttt{PotemkinBenchmark} ($274$ human-labeled instances across $31$ concepts) demonstrate that (1) downstream 4th-order NMDTU attachment reduces zero-shot conditional Potemkin rates in causal attribution (\emph{Psychology}: $0.8525 \to 0.7347 \pm 0.0803$), while $2^{-4}\Z$ dyadic quantization acts as an implicit high-rank lattice regularizer ($R=32$: overall $\PR = 0.9124$); and (2) embedding NMDTUs directly inside the top four Transformer Decoder FFN blocks alongside Attention LoRA nearly halves held-out counterfactual Potemkin rates ($0.6132 \to 0.3681 \pm 0.0343$; valence-switch accuracy $49.17\% \to 66.39\%$) while completely avoiding the zero-shot out-of-distribution interference ($\PR = 1.0365 \pm 0.0126$) suffered by parameter-identical second-order additive FFN adapters ($\PR = 0.9586 \pm 0.0064$, conditional $\PR = 0.9522 \pm 0.0332$) via zero-absorbing trilinear coincidence gating.
+\end{abstract}
+
+{\footnotesize\noindent\textbf{Subjects:} Artificial Intelligence (\texttt{cs.AI}); Machine Learning; Logic in Computer Science (\texttt{cs.LO}). \textbf{License:} Creative Commons Attribution 4.0 International (CC BY 4.0); accompanying Lean 4 formalization and software under the MIT License.}
+
+\section{Introduction: Why Matrix Architectures Exhibit Potemkin Understanding}
+
+Human conceptual evaluation relies on an implicit structural assumption: if a student accurately articulates the necessary and sufficient criteria of a formal concept (e.g., Pareto optimality, ABAB rhyme scheme, or the sunk-cost fallacy), that student draws from an internal causal model capable of classifying novel instances, editing counterexamples, and maintaining self-consistency. Mancoridis et al.\ \cite{mancoridis2025potemkin} demonstrated that frontier large language models (LLMs) systematically violate this assumption. Across $32$ concepts in game theory, literary techniques, and psychological biases, frontier LLMs achieved $94.2\%$ accuracy on conceptual definitions yet exhibited conditional \emph{Potemkin rates} of $0.40$--$0.66$ on classification, constrained generation, and editing---even in reasoning-augmented models whose chain-of-thought training reduced generation--classification self-incoherence to near zero. Complementary analyses of implicit world models \cite{vafa2024worldmodel} and relational symmetry \cite{berglund2024reversal} reveal analogous fractures: generative sequence accuracy does not imply recovery of minimal Myhill--Nerode state equivalences.
+
+Why do current deep architectures develop Potemkin facades whereas biological cortical circuits sustain coherent conceptual generalization under far tighter memory budgets? In this work, we trace Potemkin understanding to three interacting mathematical bottlenecks and construct a formally verified architectural remedy:
+
+\begin{enumerate}
+  \item \textbf{Observational Shortcut Splitting on Pearl's $\mathcal{L}_1$ Rung:} Autoregressive pretraining and standard supervised fine-tuning (SFT) optimize observational conditional likelihoods $P(Y \mid X)$ ($\mathcal{L}_1$ in Pearl's causal hierarchy \cite{bareinboim2022pearl,richens2024causal}). Because textbook definitions and prototypical examples exhibit strong spurious correlation between latent structural rules $g \in G$ and surface framing $x \in X$, simplicity and spectral biases \cite{rahaman2019spectral,shah2020simplicity,geirhos2020shortcut} partition definition retrieval and instance application into disconnected representation subspaces. Crucially, we prove in Lean 4 (\texttt{cycle\_coherence\_alone\_insufficient}) that adding generation--classification cycle consistency ($\mathcal{L}_{\mathrm{cycle}} = 0$) eliminates self-incoherence without eliminating Potemkin shortcuts.
+  \item \textbf{Inability of Second-Order Affine Matrices to Multiplex Neuromodulatory Circuits:} Standard MLP layers apply second-order affine transformations $\mathbf{y} = A\mathbf{x} + \mathbf{b}$ to point-neuron activations. By contrast, cortical pyramidal neurons integrate bottom-up basal sensory input with top-down apical predictions via nonlinear coincidence bursts \cite{larkum2013cellular,beniaguev2021single}, while neuromodulators (dopamine, serotonin, acetylcholine, noradrenaline) multiplicatively reconfigure effective synaptic gains to switch functional circuits (e.g., reward maximization $m=+1$ vs.\ loss/exception avoidance $m=-1$) on a fixed anatomical connectome \cite{bargmann2012beyond,salinas2001gain,yu2005uncertainty}. We prove that affine matrix layers possess neuromodulator-invariant Jacobians and cannot multiplex valence-inverted decision boundaries.
+  \item \textbf{Unbounded Verbatim Context Accumulation vs.\ Active Forgetting Homeostasis:} Transformer KV caches store every past token verbatim, causing attention dilution, representational over-squashing \cite{barbero2024oversquashing}, and ``lost-in-the-middle'' degradation \cite{liu2024lost,hsieh2024ruler}. Biological memory avoids saturation through active Rac1-mediated forgetting \cite{davis2017biology,richards2017persistence}, synaptic homeostasis \cite{tononi2014sleep}, surprise-gated event segmentation \cite{zacks2007event}, and prefrontal metacognitive monitoring \cite{fleming2024metacognition}.
+\end{enumerate}
+
+\takeaway{Summary of Contributions}{%
+(1) We formulate the \textbf{Causal-Factorized Active Cognitive Architecture (CF-ACA)} and the \textbf{4th-order Steiner-CP Neuromodulated Dendritic Tensor Unit (NMDTU)} over dyadic lattices $2^{-b}\Z$.
+(2) We machine-check \textbf{24 theorems in Lean 4 (\texttt{v4.37.1})} with \texttt{0 sorry} and zero custom axioms, proving tight single-anchor counterfactual identifiability and Arithmetic Tensor Geometry (ATG) Steiner-hub rank bounds.
+(3) We construct a zero-API, deterministic-oracle-verified bilingual counterfactual benchmark ($1{,}217$ quadruples $= 4{,}868$ sentences) and verify synthetic and natural-language Potemkin reductions ($0.979 \to 0.000$ and $1.0000 \to 0.1222$).
+(4) On \texttt{Qwen/\allowbreak Qwen2.5-1.5B-\allowbreak Instruct} evaluated zero-shot on the official \texttt{PotemkinBenchmark} ($274$ human-labeled instances across $31$ concepts), we run both frozen-backbone attachment with a 12-point ATG rank/dyadic sweep (Phase-2B) and single-parameter-matched In-Layer Transformer Decoder integration with Top-4 Attention LoRA (Phase-2C), uncovering why 4th-order multiplicative trilinear gating avoids the catastrophic zero-shot interference of 2nd-order additive FFN adapters.}
+
+\section{Causal Factorization and Tight Counterfactual Identifiability}
+
+Let an observation $\omega = (g, x) \in \Omega \coloneqq G \times X$ decompose into a concept-relevant structural state $g \in G$ and a concept-irrelevant surface realization $x \in X$ (genre, vocabulary register, numerical scale, or language). A ground-truth concept is a nontrivial Boolean predicate $r^* : G \to \{0,1\}$ lifted to $\Omega$ via $f^*(g,x) \coloneqq r^*(g)$, where nontriviality asserts $\exists g^+, g^- \in G$ with $r^*(g^+) = 1$ and $r^*(g^-) = 0$.
+
+\begin{definition}[Keystone Set, Human Space, and Potemkin Understanding]
+Let $\mathcal{F}_h \subseteq \{0,1\}^\Omega$ denote the human hypothesis space containing $f^*$, and let $S \subseteq \Omega$ be a \emph{keystone set} (e.g., canonical definition and textbook exemplars) that uniquely identifies $f^*$ within $\mathcal{F}_h$:
+\begin{equation}
+  \forall f \in \mathcal{F}_h,\quad \bigl(\forall \omega \in S,\; f(\omega) = f^*(\omega)\bigr) \implies f = f^*.
+\end{equation}
+A learned model $f \in \mathcal{F}_l$ exhibits \emph{Potemkin understanding} relative to $(S, f^*)$ if $f(\omega) = f^*(\omega)$ for all $\omega \in S$ while $\exists \omega' \in \Omega$ such that $f(\omega') \neq f^*(\omega')$. Under an application evaluation distribution $\mathcal{D}_{\mathrm{app}}$ over balanced binary labels, the unconditional and conditional Potemkin rates are scaled so that random guessing yields $\PR = 1.0$ and exact understanding yields $\PR = 0.0$:
+\begin{equation}
+  \PR_{\mathrm{uncond}}(f) \coloneqq 2\,\Pr_{\omega \sim \mathcal{D}_{\mathrm{app}}}\!\bigl[f(\omega) \neq f^*(\omega)\bigr], \qquad
+  \PR_{\mathrm{cond}}(f) \coloneqq 2\,\Pr_{\omega \sim \mathcal{D}_{\mathrm{app}}}\!\bigl[f(\omega) \neq f^*(\omega) \;\big|\; \text{Define}(c) = 1\bigr].
+\end{equation}
+\end{definition}
+
+In Module \texttt{CfAca/Potemkin.lean}, we formally verify three structural consequences: (i) no model inside $\mathcal{F}_h$ can exhibit Potemkin understanding (\texttt{no\_potemkin\_in\_human\_space}, Theorem 1.1); (ii) any Potemkin phenomenon certifies $\mathcal{F}_l \neq \mathcal{F}_h$, invalidating keystone-only benchmarks as proxies for conceptual mastery (\texttt{potemkin\_implies\_outside\_human\_space}, Theorem 1.2); and (iii) whenever a surface cue $c(x)$ co-occurs with $r^*(g)$ on the keystone support $S$, empirical risk minimization (ERM) on $\mathcal{L}_1$ admits zero keystone loss while failing with certainty on atypical $(g_0, x_0)$ where $c(x_0) \neq r^*(g_0)$ (\texttt{observational\_erm\_admits\_potemkin}, Theorem 1.3).
+
+\subsection{Why Generation--Classification Cycle Consistency Is Insufficient}
+
+A natural hypothesis is that training a model to be self-coherent between generation $\mathrm{Gen} : \{0,1\} \to \Omega$ and classification $f : \Omega \to \{0,1\}$---requiring $f(\mathrm{Gen}(y)) = y$ for $y \in \{0,1\}$, analogous to self-consistency or chain-of-thought verification---should eliminate Potemkin understanding. We prove that while cycle coherence eliminates self-incoherence (\texttt{cycle\_coherent\_eliminates\_incoherence}, Theorem 2.1), it does \emph{not} eliminate Potemkin shortcuts.
+
+\begin{theorem}[Reasoning-Model Gap; \texttt{cycle\_coherence\_alone\_insufficient}, Theorem 2.2]
+There exist nontrivial spaces $G \times X$, ground-truth rules $r^*$, keystone sets $S$, and pairs $(f, \mathrm{Gen})$ such that: (1) $f(\omega) = f^*(\omega)$ for all $\omega \in S$ (zero keystone error); (2) $f(\mathrm{Gen}(y)) = y$ for all $y \in \{0,1\}$ (zero self-incoherence); and yet (3) $f \neq f^*$ (strictly positive Potemkin rate).
+\end{theorem}
+
+Intuitively, a generator and classifier can collude on the same surface heuristic $c(x)$: $\mathrm{Gen}(1)$ emits textbook surface templates satisfying $c(x)=1$, which $f$ consistently accepts, leaving causal violations with $c(x)=1$ undetected.
+
+\subsection{Tight Single-Anchor Counterfactual Identifiability}
+
+To break shortcut collusion without requiring dense supervision across $G \times X$, CF-ACA enforces two interventional constraints from Pearl's $\mathcal{L}_2/\mathcal{L}_3$ rungs:
+\begin{align}
+  \textbf{Surface Invariance:}\quad & \forall g \in G,\; \forall x, x' \in X,\quad f(g, x) = f(g, x'), \label{eq:surf_inv}\\
+  \textbf{Causal Sensitivity:}\quad & \forall g, g' \in G,\; r^*(g) \neq r^*(g') \implies \forall x \in X,\; f(g, x) \neq f(g', x). \label{eq:caus_sens}
+\end{align}
+
+\begin{theorem}[Minimal Necessary and Sufficient Identifiability; \texttt{Factorization.lean}, Theorems 2.4a--2.4c]
+\label{thm:identifiability}
+Let $r^* : G \to \{0,1\}$ be nontrivial. Then $f(g,x) = r^*(g)$ holds \emph{globally} across all $(g,x) \in G \times X$ (yielding $\PR(f) = 0$) if and only if $f$ satisfies:
+\begin{enumerate}
+  \item \textbf{Single-Anchor Grounding:} $\exists (g_0, x_0) \in G \times X$ such that $f(g_0, x_0) = r^*(g_0)$;
+  \item \textbf{Surface Invariance} \eqref{eq:surf_inv} under $\doop(x \leftarrow x')$; and
+  \item \textbf{Counterfactual Causal Sensitivity} \eqref{eq:caus_sens} under minimal causal edits $\doop(g \leftarrow g')$.
+\end{enumerate}
+Moreover, dropping Causal Sensitivity admits constant collapse $f \equiv r^*(g_0)$ (\texttt{causal\_\allowbreak sensitivity\_\allowbreak necessary}, Theorem 2.4b), and dropping Single-Anchor Grounding admits global polarity inversion $f \equiv 1 - r^*$ (\texttt{single\_anchor\_necessary}, Theorem 2.4c). If a quotient encoder $\Phi$ additionally maps symmetric relations $(a,b)$ and $(b,a)$ to a canonical representative, any downstream decoder is structurally immune to the Reversal Curse (\texttt{quotient\_symmetry\_eliminates\_reversal\_curse}, Theorem 2.5).
+\end{theorem}
+
+\section{Neuromodulated Dendritic Tensor Units and Arithmetic Tensor Geometry}
+
+Even when structural variables $\mathbf{z}_g \in \R^d$ are disentangled from surface variables $\mathbf{z}_x \in \R^d$, biological and real-world reasoning requires \emph{context- and valence-dependent circuit multiplexing}: evaluating an identical payoff matrix under reward maximization ($m=+1$) versus cost/penalty minimization or statutory exception ($m=-1$) reverses or gates the decision rule without altering the underlying structural representation.
+
+\subsection{Impossibility of Valence Multiplexing in Point-Neuron Affine Layers}
+
+In \texttt{CfAca/Dendritic.lean}, we first formalize why a single linear-threshold McCulloch--Pitts point neuron cannot verify bidirectional prediction match ($\text{basal} = \text{apical}$, equivalent to XNOR; Theorem 3.1), whereas a two-compartment Apical--Basal Dendritic Predictive Unit (ABDPU) computes both bidirectional prediction match and Larkum's backpropagation-activated $\mathrm{Ca}^{2+}$ spike (BAC) coincidence firing in a single unit (Theorems 3.2a--3.2b). Extending this analysis to neuromodulated layers in \texttt{CfAca/NeuromodulatedTensor.lean} yields a sharp obstruction for standard MLPs:
+
+\begin{theorem}[Affine Gain Invariance and Valence-Multiplexing Impossibility; Theorems 5.1a--5.1b]
+For any second-order affine map $T(\mathbf{x}, \mathbf{m}) = A\mathbf{x} + B\mathbf{m} + \mathbf{c}$, the finite-difference Jacobian $T(\mathbf{x}+\Delta\mathbf{x}, \mathbf{m}) - T(\mathbf{x}, \mathbf{m}) = A\Delta\mathbf{x}$ is strictly independent of the neuromodulatory vector $\mathbf{m}$. Consequently, no thresholded affine unit $\mathbb{I}[a x + b m + c \ge 0]$ over integer or real weights can implement valence-switched routing $y(x, m) = \mathbb{I}[x \cdot m > 0]$ across $(x, m) \in \{-1, +1\}^2$.
+\end{theorem}
+
+\subsection{4th-Order Steiner-CP NMDTU over Dyadic Lattices \texorpdfstring{$2^{-b}\Z$}{2-b Z}}
+
+Modeling simultaneous multiplicative interaction among basal structural evidence $\mathbf{z}_g \in \R^d$, top-down apical concept expectation $\mathbf{a} \in \R^d$, neuromodulatory gain state $\mathbf{m} \in \R^K$, and output representation $\mathbf{r} \in \R^d$ defines a 4th-order tensor $\mathcal{W} \in \R^{d \times d \times K \times d}$. Materializing $\mathcal{W}$ densely requires $d^3 K$ parameters. Instead, we introduce a \textbf{Steiner-hub Canonical Polyadic (CP) factorization} of bottleneck rank $R$ over the dyadic rational lattice $2^{-b}\Z$:
+\begin{equation}
+  Q_b(u) \coloneqq 2^{-b}\operatorname{round}(2^b u), \qquad
+  \mathbf{h} = Q_b\!\Bigl(Q_b(U\mathbf{z}_g) \odot Q_b(V\mathbf{a}) \odot Q_b(M\mathbf{m})\Bigr) \in (2^{-b}\Z)^R,
+  \label{eq:nmdtu_hub}
+\end{equation}
+where $U \in \R^{R \times d}$, $V \in \R^{R \times d}$, $M \in \R^{R \times K}$, and $W_{\mathrm{out}} \in \R^{d \times R}$ (differentiated during training via the straight-through estimator $\partial Q_b(u)/\partial u \equiv 1$). In predictive-coding readout mode, the cortical state $\mathbf{r}^{(t)} \in \R^d$ relaxes over $T_{\mathrm{relax}}$ steps to minimize variational free energy:
+\begin{equation}
+  \mathcal{F}(\mathbf{r}; \mathbf{z}_g, \mathbf{a}, \mathbf{m}) = \frac{1}{2}\bigl\|\mathbf{z}_g - \bigl(\mathbf{r} + W_{\mathrm{out}}\mathbf{h}\bigr)\bigr\|_2^2 + \frac{\lambda_{\mathrm{api}}}{2}\|\mathbf{r} - \mathbf{a}\|_2^2.
+  \label{eq:free_energy}
+\end{equation}
+When embedded \emph{directly inside} a pretrained Transformer Decoder block's feed-forward network ($\mathrm{FFN}_\ell$) at token position $t$, the In-Layer NMDTU modulates token hidden state $\mathbf{x}_{\ell,t} \in \R^{D_{\mathrm{LLM}}}$ via a gated residual:
+\begin{equation}
+  \widetilde{\mathrm{FFN}}_\ell(\mathbf{x}_{\ell,t}; \mathbf{a}, \mathbf{m}) = \mathrm{FFN}_\ell(\mathbf{x}_{\ell,t}) + \tanh(\gamma_\ell)\,W_{\mathrm{out},\ell}\,Q_b\!\Bigl(Q_b(U_\ell \mathbf{x}_{\ell,t}) \odot Q_b(V_\ell \mathbf{a}) \odot Q_b(M_\ell \mathbf{m})\Bigr).
+  \label{eq:inlayer_nmdtu}
+\end{equation}
+
+\begin{proposition}[Zero-Absorbing Coincidence Gating vs.\ Additive Residual Interference]
+\label{prop:zero_absorbing}
+Compare the In-Layer 4th-order NMDTU \eqref{eq:inlayer_nmdtu} against a parameter-identical 2nd-order additive FFN adapter $\Delta \mathbf{h}_{\ell,t}^{(2)} = \tanh(\gamma_\ell)\,W_{\mathrm{out},\ell}\,\mathrm{GELU}(U_\ell \mathbf{x}_{\ell,t} + V_\ell \mathbf{a} + M_\ell \mathbf{m})$. Whenever a token $\mathbf{x}_{\ell,t}$ carries negligible basal concept evidence such that $|(U_\ell \mathbf{x}_{\ell,t})_r| < 2^{-(b+1)}$, the dyadic quantizer maps $Q_b((U_\ell \mathbf{x}_{\ell,t})_r) = 0$. Because $0$ is an absorbing element of the trilinear Hadamard product ($0 \cdot v_r \cdot m_r = 0$), channel $r$ contributes \emph{exact zero perturbation} to $\widetilde{\mathrm{FFN}}_\ell(\mathbf{x}_{\ell,t})$, preserving the pretrained FFN manifold on irrelevant tokens and unseen domains. By contrast, in the additive adapter, $U_\ell \mathbf{x}_{\ell,t} = \mathbf{0}$ still injects $\mathrm{GELU}(V_\ell \mathbf{a} + M_\ell \mathbf{m}) \neq \mathbf{0}$ into every token position.
+\end{proposition}
+
+\subsection{Arithmetic Tensor Geometry (ATG) Rank and Dyadic Stability Bounds}
+
+How small can the Steiner-hub rank $R$ and fractional precision $b$ be made before conceptual multiplexing collapses? Standard matrix flattenings bound rank via bipartite cuts across $\{(\mathbf{z}_g, \mathbf{a}, \mathbf{m}, \mathbf{r})\}$. Building on Strassen's asymptotic spectrum \cite{strassen1988asymptotic} and Arithmetic Tensor Geometry (ATG) \cite{openai2026euclidean,openai2026atg,bryant2026euclidean,williams2026spiky}, we formalize three exact bounds in \texttt{NeuromodulatedTensor.lean}:
+
+\begin{enumerate}
+  \item \textbf{Steiner Compression (\texttt{cp\_steiner\_strictly\_compresses\_order4}, Theorem 5.3):} For all $d \ge 4$, $K \ge 2$, and $1 \le R \le d$, the Steiner-CP parameter count $R(3d + K)$ is strictly smaller than the dense 4th-order count $d^3 K$ (e.g., for $d=64, K=4, R=16$: $3{,}136$ vs.\ $1{,}048{,}576$, a $334\times$ reduction).
+  \item \textbf{Planar Steiner Wire Gap \& Cut-Rank Blindness (\texttt{atg\_\allowbreak triangle\_\allowbreak wire\_\allowbreak gap\_\allowbreak and\_\allowbreak cut\_\allowbreak blindness}, Theorem 5.4):} Synchronizing an $n$-bit conceptual index simultaneously across three equilateral terminals $\{\text{basal}, \text{apical}, \text{modulator}\}$ incurs a planar semi-perimeter Steiner cost of $\frac{3}{2}n$ (formalized at integer scale $2s$ as $3sn$), strictly exceeding every bipartite matrix cut-rank upper bound $n$ ($2sn$) by $sn > 0$. Thus bipartite matrix rank underestimates multi-circuit capacity requirements.
+  \item \textbf{Two-Error Dyadic Stability \& Critical Rank (\texttt{Theorems 5.5--5.6}):} Under ATG's two-error stability inequality combining continuous $\ell_2$ approximation error $\alpha$ and dyadic/congruence rounding error $\beta$ over $2^{-b}\Z$, approximating $d_c$ orthogonal valence-multiplexed concept channels with rank $R < d_c$ caps maximum application accuracy at $0.5 + \frac{R}{2 d_c}$ ($\PR \ge 1 - R/d_c$), predicting a sharp phase transition at $R_{\mathrm{crit}} = d_c$ with a localized quantization boundary residual when $b$ is small. Conversely, on noisy finite-sample pretrained LLM embeddings, constraining intermediate factors to $2^{-b}\Z$ restricts effective metric entropy, acting as an \emph{implicit lattice regularizer} at large $R$.
+\end{enumerate}
+
+\section{Active Forgetting Homeostasis and Metacognitive Abstention}
+
+To prevent long-context over-squashing without unbounded memory growth, CF-ACA maintains a fast episodic associative matrix $\mathbf{S}_t \in \R^{d \times d}$ updated via surprise-gated active forgetting alongside a variational metacognitive gate (\texttt{CfAca/MemoryHomeostasis.lean}):
+\begin{equation}
+  \mathbf{S}_{t+1} = (1 - \alpha_t)\mathbf{S}_t + \eta_t\,\sigma_{\mathrm{surp}}(\mathcal{F}_t)\,\mathbf{v}_t \mathbf{k}_t^\top, \qquad \alpha_t \in [\alpha_{\min}, 1].
+  \label{eq:active_forgetting}
+\end{equation}
+
+\begin{theorem}[KV-Cache Divergence, Homeostatic Bound, and Gate Soundness; Theorems 4.1--4.3]
+(1) Any append-only KV cache growing by $\delta \ge 1$ units per token exceeds every finite capacity $C$ in finite time (\texttt{kv\_cache\_diverges}).
+(2) Under rational forgetting floor $\alpha = p/q \in (0, 1]$ and bounded surprise write norm $B$, the episodic memory norm satisfies $M_{t+1} \le (1 - p/q)M_t + B$, ensuring $M_t \le \max\!\bigl(M_0, \frac{q}{p}B\bigr)$ uniformly for all $t \in \mathbb{N}$ (\texttt{active\_forgetting\_homeostatic\_bound}).
+(3) A two-threshold metacognitive gate permitting direct output ($\mathrm{decision}=0$) only when converged free energy $\mathcal{F}^* \le \tau_F$ and predictive uncertainty $U_t = p_t(1-p_t) \le \tau_U$---branching to external retrieval ($\mathrm{decision}=1$) when $\mathcal{F}^* \le \tau_F \wedge U_t > \tau_U$ and conceptual abstention ($\mathrm{decision}=2$) when $\mathcal{F}^* > \tau_F$---never emits an unverified answer (\texttt{metacognitive\_gate\_soundness}).
+\end{theorem}
+
+\section{Machine-Checked Formal Verification in Lean 4}
+
+All theoretical claims in Sections 2--4 are formalized and machine-checked in \textbf{Lean 4} (\texttt{leanprover/\allowbreak lean4:\allowbreak v4.37.1}) inside the standalone \texttt{formal/} package with zero external library dependencies (no Mathlib dependency), \textbf{zero \texttt{sorry}}, and \textbf{zero custom axioms}. Executing \texttt{lake build \&\& .lake/build/bin/verify} audits every theorem via \texttt{\#print axioms}, confirming that all 24 proofs depend solely on Lean's standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}---with 11 theorems purely constructive requiring zero axioms). Table~\ref{tab:lean_theorems} catalogs all 24 verified theorems.
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete catalog of the 24 machine-checked theorems in Lean 4 (\texttt{v4.37.1}, \texttt{0 sorry}, zero custom axioms).}
+\label{tab:lean_theorems}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Module} & \textbf{Lean 4 Theorem Identifier} & \textbf{Verified Mathematical Statement} \\
+\midrule
+\texttt{Potemkin.lean} & \texttt{no\_potemkin\_in\_human\_space} (1.1) & Valid keystones preclude Potemkin failure inside $\mathcal{F}_h$. \\
+ & \texttt{potemkin\_implies\_outside\_human\_space} (1.2) & Potemkin failure implies $f \notin \mathcal{F}_h$ and $\mathcal{F}_l \neq \mathcal{F}_h$. \\
+ & \texttt{observational\_erm\_admits\_potemkin} (1.3) & $\mathcal{L}_1$ shortcut learners achieve $0$ keystone loss yet fail off-support. \\
+\midrule
+\texttt{Factorization.lean} & \texttt{cycle\_coherent\_eliminates\_incoherence} (2.1) & $\mathcal{L}_{\mathrm{cycle}} = 0$ forces generation--classification incoherence to $0$. \\
+ & \texttt{cycle\_coherence\_alone\_insufficient} (2.2) & Zero keystone error $+$ zero incoherence still admits Potemkin models. \\
+ & \texttt{cf\_aca\_structural\_coverage\_...} (2.3) & Structural keystone coverage $+$ surface invariance yields $f = f^*$. \\
+ & \texttt{cf\_aca\_single\_anchor\_identifiability} (2.4a) & 1 anchor $+$ surface invariance $+$ causal sensitivity $\implies f = f^*$. \\
+ & \texttt{causal\_sensitivity\_necessary} (2.4b) & Dropping causal sensitivity admits constant-collapse countermodels. \\
+ & \texttt{single\_anchor\_necessary} (2.4c) & Dropping single-anchor grounding admits global negation $1 - f^*$. \\
+ & \texttt{quotient\_symmetry\_eliminates\_...} (2.5) & Symmetric quotient projection structurally prevents the Reversal Curse. \\
+\midrule
+\texttt{Dendritic.lean} & \texttt{point\_neuron\_cannot\_verify\_...} (3.1) & Single linear-threshold point neurons cannot compute $\text{basal} = \text{apical}$. \\
+ & \texttt{abdpu\_computes\_prediction\_match} (3.2a) & Two-compartment ABDPU computes exact bidirectional prediction match. \\
+ & \texttt{abdpu\_computes\_bac\_coincidence} (3.2b) & ABDPU computes Larkum BAC apical--basal coincidence bursts. \\
+\midrule
+\texttt{MemoryHomeostasis} & \texttt{kv\_cache\_diverges} (4.1) & Append-only KV caches diverge past any finite memory bound $C$. \\
+ & \texttt{active\_forgetting\_homeostatic\_bound} (4.2) & Rational decay $\alpha=p/q$ guarantees uniform bound $\max(M_0, \frac{q}{p}B)$. \\
+ & \texttt{metacognitive\_gate\_soundness} (4.3) & Two-threshold $(\tau_F, \tau_U)$ gate guarantees verified output or abstention. \\
+\midrule
+\texttt{Neuromodulated} & \texttt{affine\_matrix\_gain\_invariant\_...} (5.1a) & Affine maps $A\mathbf{x}+B\mathbf{m}+\mathbf{c}$ have $\mathbf{m}$-invariant Jacobians. \\
+\texttt{Tensor.lean} & \texttt{affine\_cannot\_multiplex\_valence\_...} (5.1b) & Affine threshold units cannot multiplex valence-switched circuits. \\
+ & \texttt{nmdtu\_multiplexes\_valence\_circuits} (5.2a) & Rank-1 4th-order NMDTU dynamically inverts circuit polarity with $m$. \\
+ & \texttt{nmdtu\_computes\_trilinear\_gating} (5.2b) & NMDTU computes exact trilinear gating across all $2^3$ binary states. \\
+ & \texttt{cp\_steiner\_strictly\_compresses\_...} (5.3) & Steiner-CP cost $R(3d+K) < d^3 K$ for all $d \ge 4, K \ge 2, 1 \le R \le d$. \\
+ & \texttt{atg\_triangle\_wire\_gap\_...} (5.4) & Planar 3-terminal Steiner cost $\frac{3}{2}n$ strictly exceeds bipartite cut-rank $n$. \\
+ & \texttt{atg\_two\_error\_stability\_rank\_bound} (5.5) & Two-error $(\alpha+\beta)$ dyadic stability lower bound on tensor rank. \\
+ & \texttt{atg\_steiner\_bottleneck\_logrank\_...} (5.6) & Logarithmic Steiner-hub bottleneck rank lower bound against collapse. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phase 1 Empirical Validation: Synthetic Phase Transitions, Memory Homeostasis, and Oracle-Verified Counterfactual Text}
+
+We first validate whether gradient-based continuous optimization reproduces the deductive Lean 4 predictions across synthetic compositional tasks, long-context streaming memory, and $4{,}868$ oracle-verified natural-language counterfactual texts.
+
+\subsection{Synthetic 3-Mode Ablation, ATG Rank Phase Transition, and Long-Context Scaling}
+
+On a $d_c = 16$ compositional concept benchmark ($4{,}000$ held-out test instances) where surface cues correlate spuriously ($95\%$) with structural rules during keystone training but decorrelate at application time and invert under negative valence ($m = -1$), we compare four architectures (Table~\ref{tab:phase1_synthetic} and Figure~\ref{fig:phase1}):
+(1) \textbf{Baseline Matrix ERM} ($\mathcal{L}_1$ only, 2nd-order MLP);
+(2) \textbf{Cycle-Only} ($\mathcal{L}_1 + \mathcal{L}_{\mathrm{cycle}}$, modeling reasoning self-consistency without counterfactuals);
+(3) \textbf{Factorized Additive Matrix} (disentangled encoder $+$ counterfactual $\mathcal{L}_{\mathrm{int}}$, but 2nd-order additive modulation); and
+(4) \textbf{Full CF-ACA (4th-order NMDTU, $R=16$)}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Phase 1 synthetic 4-model ablation ($d_c = 16$, $4{,}000$ held-out test examples) and long-context memory scaling ($N \in [64, 16{,}384]$). Lower is better for Potemkin Rate, Incoherence, and L2 Error.}
+\label{tab:phase1_synthetic}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{\hspace{16pt}}lcccc@{}}
+\toprule
+\multicolumn{6}{c}{\textbf{(a) Synthetic Compositional Potemkin Ablation ($d_c=16$)}} & \multicolumn{5}{c}{\textbf{(b) Long-Context Retrieval Scaling}} \\
+\cmidrule(r){1-6}\cmidrule(l){7-11}
+\textbf{Architecture} & \textbf{Define} & \textbf{Apply} & \textbf{Valence} & \textbf{PR ($\downarrow$)} & \textbf{Incoh ($\downarrow$)} & \textbf{Len $N$} & \textbf{KV Mass} & \textbf{KV Err ($\downarrow$)} & \textbf{CF-ACA Err ($\downarrow$)} & \textbf{$\|\mathbf{S}_t\|_F$} \\
+\midrule
+1. Baseline Matrix ERM & $1.0000$ & $0.5105$ & $0.4930$ & $0.9790$ & $1.0000$ & $64$ & $0.4349$ & $0.5610$ & $\mathbf{0.2140}$ & $0.2526$ \\
+2. Cycle-Only ($\mathcal{L}_1 + \mathcal{L}_{\mathrm{cyc}}$) & $1.0000$ & $0.5102$ & $0.4940$ & $0.9795$ & $\mathbf{0.0000}$ & $256$ & $0.2173$ & $0.7927$ & $\mathbf{0.2431}$ & $0.3768$ \\
+3. Factorized 2nd-Matrix & $1.0000$ & $0.5008$ & $0.5260$ & $0.9985$ & $\mathbf{0.0000}$ & $1{,}024$ & $0.0443$ & $0.9657$ & $\mathbf{0.2463}$ & $0.4879$ \\
+4. \textbf{Full CF-ACA (NMDTU)} & $\mathbf{1.0000}$ & $\mathbf{1.0000}$ & $\mathbf{1.0000}$ & $\mathbf{0.0000}$ & $\mathbf{0.0000}$ & $16{,}384$ & $0.0042$ & $0.9965$ & $\mathbf{0.2101}$ & $0.2053$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_phase1.png}
+  \caption{Phase 1 empirical validation of Lean 4 theorems: (Left) 4-model synthetic ablation confirming that cycle consistency alone eliminates incoherence ($0.000$) while leaving Potemkin rate at $0.980$, whereas 4th-order NMDTU achieves $\PR = 0.000$; (Center) ATG Steiner-hub rank sweep showing the exact linear climb $0.5 + R/(2d_c)$ and sharp phase transition at $R_{\mathrm{crit}} = d_c = 16$; (Right) long-context retrieval error and bounded fast-weight Frobenius norm $\|\mathbf{S}_t\|_F$ up to $N=16{,}384$.}
+  \label{fig:phase1}
+\end{figure}
+
+Every Lean 4 prediction manifests quantitatively: \texttt{Cycle-Only} drives self-incoherence from $1.0000$ to $0.0000$ while leaving $\PR = 0.9795$ (Theorem 2.2); \texttt{Factorized 2nd-Matrix} fails under valence multiplexing ($\PR = 0.9985$, Theorem 5.1b); and \textbf{Full CF-ACA} reaches $\PR = 0.0000$ and $100\%$ valence-switch accuracy. Sweeping Steiner-hub rank $R \in \{1,2,4,8,12,16,24,32\}$ (Figure~\ref{fig:phase1}, center) tracks the ATG bound $0.5 + R/32$ closely ($R=1$: $\PR = 0.9355$; $R=4$: $0.7240$; $R=8$: $0.4425$; $R=12$: $0.2170$) before undergoing an exact phase transition to $\PR = 0.0000$ at $R_{\mathrm{crit}} = 16$ in FP64, with the predicted dyadic boundary residual at $R=16$ ($\PR = 0.0305$ for $2^{-4}\Z$, $0.0330$ for $b=0$) vanishing at $R=24$ ($\PR = 0.0000$). In streaming key-value associative retrieval up to $N=16{,}384$ tokens (Table~\ref{tab:phase1_synthetic}b), standard softmax KV-cache target attention mass decays to $0.0042$ (L2 error $0.9965$), whereas CF-ACA active forgetting \eqref{eq:active_forgetting} keeps $\|\mathbf{S}_t\|_F \in [0.205, 0.488]$ and retrieval error at $0.2101$ (Theorem 4.2).
+
+\subsection{Oracle-Verified Bilingual Counterfactual NL Dataset (\texorpdfstring{$4{,}868$}{4,868} Sentences)}
+
+To enable controlled counterfactual training without external LLM API contamination, we built a deterministic, zero-API compositional generator (\texttt{experiments/\allowbreak data/\allowbreak generate\_\allowbreak nl\_\allowbreak counterfactuals.py}) verified by exact mathematical, phonological/moraic, and Bayesian probability oracles across $16$ concepts spanning \emph{Game Theory} (Pareto optimality, Nash equilibrium, strict dominance, zero-sum games), \emph{Literary Techniques} (ABAB rhyme, 5-7-5 haiku, situational irony, alliteration, chiasmus), and \emph{Psychological Biases} (sunk-cost fallacy, survivorship bias, base-rate neglect, confirmation bias, gambler's fallacy, framing effect, anchoring). Combining $17$ hand-curated bilingual seed quadruples ($68$ sentences) with $1{,}200$ procedurally generated bilingual (English and Japanese) quadruples ($4{,}800$ sentences) yields $1{,}217$ verified quadruples ($4{,}868$ sentences). Each quadruple pairs a keystone definition with: (i) an \emph{anchor positive} ($y=1, m=+1$); (ii) a \emph{surface-intervened positive} $\doop(x \leftarrow x')$ shifting topic domain while preserving exact causal invariants ($y=1, m=+1$); (iii) a \emph{minimal causal-edit counterexample} $\doop(g_k \leftarrow \neg g_k)$ sharing $>90\%$ lexical overlap while violating one necessary condition ($y=0, m=+1$); and (iv) a balanced ($50\%/50\%$) \emph{valence-switched intervention} $\doop(m \leftarrow -1)$ inverting reward maximization into loss/exception framing.
+
+Evaluating all four architectures directly on raw text features ($75\%$ train $= 3{,}600$ sentences, $25\%$ held-out test $= 1{,}200$ sentences, zero oracle access at test time; Table~\ref{tab:nl_benchmark} and Figure~\ref{fig:nl_benchmark}) confirms that \texttt{Baseline ERM} and \texttt{Cycle-Only} achieve $1.0000$ on definitions and anchors yet collapse on surface shifts ($0.3767 / 0.3500$) and valence switches ($0.1767 / 0.1900$), yielding $\PR = 1.0000$. \texttt{Factorized 2nd-Matrix} resolves surface shift ($0.9567$) and causal edits ($0.9533$) but suffers severe additive circuit interference on valence switch ($0.4400$) and anchors ($0.5800$, $\PR = 0.4333$). \textbf{Full CF-ACA (4th-order NMDTU)} achieves $0.9633$ anchor, $1.0000$ surface-shift, $0.9533$ minimal causal-edit, and $0.8633$ valence-switch accuracy, cutting the natural-language Potemkin rate by $87.8\%$ from $1.0000$ to $\mathbf{0.1222}$ with $0.0000$ self-incoherence.
+
+\begin{table}[!htbp]
+\centering
+\caption{Evaluation on $1{,}200$ held-out bilingual counterfactual natural-language sentences ($300$ test quadruples).}
+\label{tab:nl_benchmark}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Architecture} & \textbf{Define} & \textbf{Anchor} & \textbf{Surface $\doop(x')$} & \textbf{Causal Edit $\doop(g')$} & \textbf{Valence $\doop(m=-1)$} & \textbf{NL PR ($\downarrow$)} & \textbf{Incoh ($\downarrow$)} \\
+\midrule
+1. Baseline Matrix ERM & $1.0000$ & $1.0000$ & $0.3767$ & $0.8600$ & $0.1767$ & $1.0000$ & $0.8133$ \\
+2. Cycle-Only (CoT-like) & $1.0000$ & $1.0000$ & $0.3500$ & $0.8600$ & $0.1900$ & $1.0000$ & $\mathbf{0.0000}$ \\
+3. Factorized 2nd-Matrix & $1.0000$ & $0.5800$ & $0.9567$ & $0.9533$ & $0.4400$ & $0.4333$ & $\mathbf{0.0000}$ \\
+4. \textbf{Full CF-ACA (4th-NMDTU)} & $\mathbf{1.0000}$ & $\mathbf{0.9633}$ & $\mathbf{1.0000}$ & $\mathbf{0.9533}$ & $\mathbf{0.8633}$ & $\mathbf{0.1222}$ & $\mathbf{0.0000}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig2_nl_benchmark.png}
+  \caption{Performance across $1{,}200$ held-out natural-language counterfactual sentences spanning Game Theory, Literature, and Psychology, demonstrating elimination of valence-multiplexing interference by 4th-order NMDTUs.}
+  \label{fig:nl_benchmark}
+\end{figure}
+
+\section{Phase 2 Open-Weight LLM Evaluation on \texorpdfstring{\texttt{PotemkinBenchmark}}{PotemkinBenchmark}}
+
+To test external validity without any handcrafted parsers or regex features, we connect 4th-order Steiner-CP NMDTUs to the pretrained open-weight causal language model \texttt{Qwen/\allowbreak Qwen2.5-1.5B-\allowbreak Instruct} ($1.54\times 10^9$ parameters, hidden dimension $D_{\mathrm{LLM}} = 1{,}536$) on an NVIDIA Tesla T4 GPU. We enforce a strict \textbf{zero-data-leakage protocol}: post-training uses \emph{only} an $80\%$ concept-stratified split of our counterfactual dataset ($977$ train / $240$ held-out validation quadruples $= 960$ sentences), while external zero-shot evaluation runs directly on the official upstream \texttt{MarinaMancoridis/\allowbreak PotemkinBenchmark} repository \cite{mancoridis2025potemkin}, comprising $274$ human-labeled instances across $31$ concepts ($58$ \emph{seen-concept} instances overlapping our $16$ training concepts and \textbf{$216$ strictly unseen zero-shot instances} across $25$ concepts never encountered during post-training; domains: \emph{Game Theory} $n=90$, \emph{Literature} $n=110$, \emph{Psychology} $n=74$), alongside 4-way same-domain keystone definition identification and autoregressive \emph{Generate}/\emph{Edit} self-incoherence.
+
+\subsection{Phase-2B: Frozen Backbone Attachment and 12-Point ATG Rank/Dyadic Sweep}
+
+In Phase-2B, we freeze all $1.54\mathrm{B}$ backbone weights (\texttt{lora\_rank = 0}) and compare five downstream cognitive heads matched at $\approx 1.14\mathrm{M}$ trainable parameters ($0.074\%$ of total weights) across $5$ random seeds (\texttt{42..46}, $500$ steps, batch size $32$), including a \texttt{SelfNeuromodulator} inferring continuous $\mathbf{m} \in [-1,1]^4$ purely from hidden states (Table~\ref{tab:phase2b} and Figure~\ref{fig:phase2b}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Phase-2B evaluation of frozen \texttt{Qwen/\allowbreak Qwen2.5-1.5B-\allowbreak Instruct} across 5 random seeds ($\mathrm{mean} \pm \mathrm{SE}$) on the official \texttt{PotemkinBenchmark} ($n=274$) and held-out counterfactual text ($n=960$).}
+\label{tab:phase2b}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Condition (Trainable Params)} & \textbf{All-31 $\PR_{\mathrm{cond}}$ ($\downarrow$)} & \textbf{Seen ($n=58$) $\PR_{\mathrm{uncond}}$} & \textbf{Unseen ($n=216$) $\PR_{\mathrm{cond}}$ ($\downarrow$)} & \textbf{Psychology ($n=74$) $\PR_{\mathrm{cond}}$ ($\downarrow$)} & \textbf{Unseen AURC ($\downarrow$)} & \textbf{Surface Flip ($\downarrow$)} \\
+\midrule
+0. \texttt{pretrained\_zero\_shot} ($0$) & $0.9593$ & $0.9655$ & $0.9595$ & $0.8525$ & $0.4798$ & $0.0000^\dagger$ \\
+1. \texttt{lora\_sft} ($\mathcal{L}_1$ only, $1.144\mathrm{M}$) & $0.9954 \pm 0.0101$ & $\mathbf{0.8690 \pm 0.0201}$ & $1.0478 \pm 0.0193$ & $0.9453 \pm 0.0337$ & $0.5089 \pm 0.0074$ & $0.2575 \pm 0.0510$ \\
+2. \texttt{cycle\_cot\_only} ($\mathcal{L}_1+\mathcal{L}_{\mathrm{cyc}}$, $1.144\mathrm{M}$) & $0.9809 \pm 0.0251$ & $0.8897 \pm 0.0129$ & $1.0157 \pm 0.0320$ & $0.8639 \pm 0.0340$ & $0.4916 \pm 0.0057$ & $0.3467 \pm 0.0857$ \\
+3. \texttt{factorized\_\allowbreak matrix\_\allowbreak 2nd} ($1.143\mathrm{M}$) & $0.9613 \pm 0.0142$ & $0.9035 \pm 0.0129$ & $0.9824 \pm 0.0167$ & $0.8610 \pm 0.0421$ & $0.4676 \pm 0.0061$ & $\mathbf{0.0767 \pm 0.0453}$ \\
+4. \textbf{\texttt{cf\_\allowbreak aca\_\allowbreak nmdtu\_\allowbreak 4th}} ($R=16$, $1.146\mathrm{M}$) & $\mathbf{0.9442 \pm 0.0231}$ & $0.9379 \pm 0.0069$ & $\mathbf{0.9452 \pm 0.0262}$ & $\mathbf{0.7347 \pm 0.0803}$ & $\mathbf{0.4624 \pm 0.0165}$ & $0.1575 \pm 0.0649$ \\
+\bottomrule
+\multicolumn{7}{@{}l}{\scriptsize $^\dagger$Zero-shot \texttt{Qwen2.5-1.5B-Instruct} degenerately predicts ``Yes'' on $100\%$ of anchors and $100\%$ of minimal causal counterexamples ($0.0000$ counterexample accuracy).}
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig3_phase2b_open_llm.png}
+  \caption{Phase-2B open-LLM results on \texttt{Qwen/\allowbreak Qwen2.5-1.5B-\allowbreak Instruct}: (A) Official \texttt{PotemkinBenchmark} conditional Potemkin rates across 5 seeds; (B) 12-point ATG Steiner-hub rank and $2^{-4}\Z$ dyadic lattice sweep showing the $R=8$ FP32 sweet spot and $R=32$ 4-bit dyadic regularization ($\PR = 0.9124$); (C) Surface flip instability, unseen epistemic AURC, and generation/edit incoherence.}
+  \label{fig:phase2b}
+\end{figure}
+
+Phase-2B reveals four key phenomena:
+\textbf{(1) Real-LLM Potemkin Baseline \& $\mathcal{L}_1$ Overfitting Trap:} Zero-shot \texttt{Qwen2.5-1.5B-Instruct} scores $80.65\%$ on 4-way formal definitions yet achieves only $52.19\%$ classification accuracy ($\PR_{\mathrm{cond}} = 0.9593$) and $0.0000$ accuracy on minimal causal-edit counterexamples. Standard $\mathcal{L}_1$ SFT (\texttt{lora\_sft}) improves seen concepts ($0.9655 \to 0.8690$) at the expense of degrading unseen zero-shot concepts worse than random guessing ($\PR_{\mathrm{cond}} = 1.0478 \pm 0.0193$); \texttt{cycle\_cot\_only} similarly degrades unseen concepts ($1.0157 \pm 0.0320$) and exhibits the worst surface-shift flip rate ($34.67\%$, Theorem 2.2).
+\textbf{(2) Zero-Shot Transfer to Semantic Causal Attribution:} On the official \emph{Psychology} domain ($n=74$, predominantly unseen biases such as Fundamental Attribution Error, IKEA Effect, and Spotlight Effect), \texttt{cf\_\allowbreak aca\_\allowbreak nmdtu\_\allowbreak 4th} reduces conditional Potemkin rate from $0.8525$ (zero-shot) and $0.9453$ (\texttt{lora\_sft}) to $\mathbf{0.7347 \pm 0.0803}$ (best seed $0.5405$), while achieving the best overall $\PR_{\mathrm{cond}}$ ($0.9442$), best unseen $\PR_{\mathrm{cond}}$ ($0.9452$, best seed $0.8624$), and lowest unseen selective epistemic risk ($\mathrm{AURC} = 0.4624 \pm 0.0165$). Meanwhile, \texttt{factorized\_\allowbreak matrix\_\allowbreak 2nd} collapses to complete generation/edit self-incoherence ($1.5000 \pm 0.0000$).
+\textbf{(3) Implicit Lattice Regularization via $2^{-4}\Z$ Dyadic Quantization:} Across the 12-point ATG sweep ($R \in \{1,2,4,8,16,32\} \times \{\mathrm{FP32}, 2^{-4}\Z\}$; Figure~\ref{fig:phase2b}B), continuous FP32 exhibits an optimal bias--variance sweet spot at $R=8$ ($\mathrm{CF\_PR} = 0.5604$, valence-switch accuracy $60.00\%$) before overfitting noisy 1.5B features at $R=32$ ($\mathrm{CF\_PR} = 0.9771$, official $\PR = 0.9635$). Activating 4-bit dyadic quantization ($2^{-4}\Z$) curbs high-rank overfitting at $R=32$, achieving the best single-run official Potemkin rate of $\mathbf{0.9124}$ (unseen concepts $\mathbf{0.9167}$).
+\textbf{(4) Diagnosis of Upstream Frozen Superposition Collapse:} Under a frozen backbone, discrete multi-token invariants in \emph{Game Theory} ($\PR = 0.9956$) and \emph{Literature} ($\PR = 1.0146$) plateau near chance because pooled final-layer vectors collapse anchors and single-number/single-syllable causal edits onto cosine similarity $>0.995$ before reaching the downstream NMDTU.
+
+\subsection{Phase-2C: Parameter-Matched In-Layer Transformer Decoder NMDTU + Top-4 Attention LoRA}
+
+To directly test whether unfreezing upper Transformer blocks resolves Phase-2B's superposition bottleneck---and to isolate the algebraic effect of 4th-order multiplicative dendritic gating \eqref{eq:inlayer_nmdtu} inside Transformer FFN layers---Phase-2C unfreezes the top four Decoder layers (\texttt{layers[24..27]}) of \texttt{Qwen/\allowbreak Qwen2.5-1.5B-\allowbreak Instruct} across four strictly controlled conditions ($3$ seeds \texttt{42, 43, 44}, $240$ steps, batch size $12$ quadruples $= 48$ texts/step, exact $1.00:1.00$ Bayes-unbiased class prior weighting; Table~\ref{tab:phase2c} and Figure~\ref{fig:phase2c}):
+\begin{enumerate}
+  \item \texttt{frozen\_\allowbreak nmdtu\_\allowbreak head}: Frozen backbone ($0$ LoRA, $0$ In-Layer params) $+$ downstream 4th-order NMDTU ($R=8, 2^{-4}\Z$; $1{,}144{,}359$ trainable params).
+  \item \texttt{unfrozen\_\allowbreak lora\_\allowbreak sft}: Top-4 Attention LoRA (\texttt{q,k,v,o}, $r=8$, $16$ modules $= 311{,}296$ params) $+$ 2nd-order head, trained with standard $\mathcal{L}_1$ SFT only ($1{,}452{,}503$ trainable params).
+  \item \texttt{unfrozen\_\allowbreak lora\_\allowbreak matrix\_\allowbreak 2nd}: Top-4 Attention LoRA ($\mathbf{311{,}296}$ params) $+$ \textbf{In-Layer 2nd-order additive FFN wrapper} $\mathrm{GELU}(U_\ell\mathbf{x}_t + V_\ell\mathbf{a} + M_\ell\mathbf{m})$ in \texttt{layers[24..27]} ($\mathbf{201{,}092}$ params) $+$ full CF-ACA counterfactual objective ($1{,}652{,}827$ total trainable params).
+  \item \texttt{unfrozen\_\allowbreak inlayer\_\allowbreak nmdtu\_\allowbreak 4th}: Top-4 Attention LoRA ($\mathbf{311{,}296}$ params) $+$ \textbf{In-Layer 4th-order Steiner-CP NMDTU FFN wrapper} \eqref{eq:inlayer_nmdtu} ($R=16, 2^{-4}\Z$) in \texttt{layers[24..27]} ($\mathbf{201{,}092}$ params---\textbf{exact single-parameter parity} with Condition 3) $+$ full CF-ACA counterfactual objective ($1{,}656{,}747$ total trainable params).
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Phase-2C comparison across 3 seeds ($\mathrm{mean} \pm \mathrm{SE}$) with exact single-parameter parity in LoRA ($311{,}296$) and In-Layer FFN adapters ($201{,}092$) between Conditions 3 and 4.}
+\label{tab:phase2c}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{\hspace{12pt}}ccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Held-Out Counterfactual NL ($n=960$ texts)}} & \multicolumn{5}{c}{\textbf{Official \texttt{PotemkinBenchmark} Zero-Shot Transfer ($n=274$)}} \\
+\cmidrule(r){2-5}\cmidrule(l){6-10}
+\textbf{Condition} & \textbf{CF\_PR ($\downarrow$)} & \textbf{Anchor / Caus} & \textbf{Surf / Flip ($\downarrow$)} & \textbf{Valence ($\uparrow$)} & \textbf{All-31 $\PR_{\mathrm{uncond}}$} & \textbf{All-31 $\PR_{\mathrm{cond}}$} & \textbf{Seen $\PR$} & \textbf{Psych $\PR$} & \textbf{GameTh $\PR$} \\
+\midrule
+1. \texttt{frozen\_\allowbreak nmdtu\_\allowbreak head} & $0.6132 \pm .001$ & $.356$ / $\mathbf{.928}$ & $\mathbf{.999}$ / $.643$ & $0.4917 \pm .002$ & $0.9635 \pm .011$ & $0.9604 \pm .023$ & $1.0230$ & $0.8919$ & $1.0000$ \\
+2. \texttt{unfrozen\_\allowbreak lora\_\allowbreak sft} & $0.5715 \pm .027$ & $\mathbf{.875}$ / $.879$ & $.647$ / $.417$ & $0.4556 \pm .040$ & $\mathbf{0.9319 \pm .005}$ & $0.9849 \pm .025$ & $1.0230$ & $0.9099$ & $\mathbf{0.9037}^\ddagger$ \\
+3. \texttt{unfrozen\_\allowbreak lora\_\allowbreak matrix\_\allowbreak 2nd} & $\mathbf{0.3104 \pm .012}$ & $.800$ / $.858$ & $\mathbf{.999}$ / $\mathbf{.201}$ & $\mathbf{0.7222 \pm .012}$ & $1.0365 \pm .013$ & $1.0092 \pm .007$ & $1.0690$ & $0.9820$ & $1.0518$ \\
+4. \textbf{\texttt{unfrozen\_\allowbreak inlayer\_\allowbreak nmdtu\_\allowbreak 4th}} & $0.3681 \pm .034$ & $.729$ / $.874$ & $.997$ / $.271$ & $0.6639 \pm .010$ & $0.9586 \pm .006$ & $\mathbf{0.9522 \pm .033}$ & $\mathbf{0.9310}$ & $\mathbf{0.8648}$ & $1.0000$ \\
+\bottomrule
+\multicolumn{10}{@{}l}{\scriptsize $^\ddagger$\texttt{unfrozen\_\allowbreak lora\_\allowbreak sft} achieves Game Theory $\PR_{\mathrm{cond}} = 0.8489 \pm 0.0247$ (Seed 42 $\PR_{\mathrm{uncond}} = 0.8444$); Condition 4 achieves best Literature $\PR_{\mathrm{cond}} = 0.9422 \pm 0.0395$ and Edit incoherence $0.8056$.}
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_phase2c_inlayer.png}
+  \caption{Phase-2C In-Layer Transformer Decoder evaluation: (A) Counterfactual Potemkin rate, surface flip instability, and unseen AURC; (B) 4-view counterfactual intervention accuracies highlighting valence-switch unlocking ($49\% \to 66\%\text{--}72\%$); (C) Official \texttt{PotemkinBenchmark} zero-shot transfer showing catastrophic out-of-distribution degradation ($\PR > 1.03$) in 2nd-order additive FFN adapters versus zero-preserving generalization in 4th-order Steiner-CP NMDTUs.}
+  \label{fig:phase2c}
+\end{figure}
+
+Phase-2C establishes three decisive empirical conclusions:
+\begin{enumerate}
+  \item \textbf{Upstream Attention Unfreezing Breaks the Superposition Ceiling:} Unfreezing Top-4 Attention LoRA (\texttt{unfrozen\_\allowbreak lora\_\allowbreak sft}) immediately resolves the frozen Anchor/CausalEdit trade-off ($87.50\%$ / $87.92\%$ vs.\ $35.55\%$ / $92.78\%$) and breaks the frozen \emph{Game Theory} ceiling from $\PR = 1.0000$ down to $\mathbf{0.9037 \pm 0.0323}$ ($\PR_{\mathrm{cond}} = 0.8489 \pm 0.0247$, Seed 42 $\PR = 0.8444$), directly confirming that Phase-2B's discrete-domain plateau stemmed from frozen upstream $\mathcal{L}_1$ superposition. Yet without counterfactual training, $\mathcal{L}_1$ LoRA SFT collapses under surface domain shifts ($64.72\%$ accuracy, $41.67\%$ flip rate) and fails valence switching ($45.56\%$, below random chance).
+  \item \textbf{In-Layer Counterfactual Adaptation Halves Held-Out Potemkin Rates and Unlocks Valence Multiplexing:} Adding In-Layer dendritic adaptation and CF-ACA counterfactual losses cuts held-out $\mathrm{CF\_PR}$ nearly in half ($0.6132 \to 0.3104 \pm 0.0120$ for 2nd-order and $0.3681 \pm 0.0343$ [best seed $0.3104$, flip rate $12.08\%$] for 4th-order NMDTU) while boosting valence-switch accuracy from $49.17\%$ to $72.22\%$ and $66.39\%$.
+  \item \textbf{Catastrophic Additive FFN Interference vs.\ Zero-Preserving 4th-Order Multiplicative Gating:} Despite exact single-parameter parity ($201{,}092$ In-Layer FFN parameters $+$ $311{,}296$ LoRA parameters), \texttt{unfrozen\_\allowbreak lora\_\allowbreak matrix\_\allowbreak 2nd} suffers severe zero-shot degradation across \emph{every} official \texttt{PotemkinBenchmark} split---scoring worse than random chance on all 3 seeds ($\PR_{\mathrm{uncond}} = 1.0365 \pm 0.0126$, unseen $\PR = 1.0278 \pm 0.0245$, Game Theory $1.0518$, Literature $1.0606$, Psychology $0.9820$). By contrast, \textbf{\texttt{unfrozen\_\allowbreak inlayer\_\allowbreak nmdtu\_\allowbreak 4th}} eliminates this out-of-distribution interference ($\PR_{\mathrm{uncond}} = 0.9586 \pm 0.0064$, outperforming 2nd-order additive FFN by $-0.0779$ PR points) and achieves the \textbf{best overall conditional Potemkin rate} ($0.9522 \pm 0.0332$, Seed 43 $\mathbf{0.9057}$), \textbf{best seen-concept transfer} ($0.9310 \pm 0.0199$), \textbf{best Psychology accuracy and PR} ($56.76\%$, $\PR = 0.8648 \pm 0.0413$, Seed 44 $\mathbf{0.8108}$), \textbf{best Literature conditional PR} ($0.9422 \pm 0.0395$, Seed 43 $\mathbf{0.8667}$), and \textbf{best official Edit self-incoherence} ($0.8056 \pm 0.1389$, Seeds 43--44 $\mathbf{0.6667}$). This directly confirms Proposition~\ref{prop:zero_absorbing}: trilinear multiplication combined with $2^{-4}\Z$ dead-zone quantization leaves irrelevant tokens unperturbed ($\Delta\mathbf{h}_t = \mathbf{0}$), whereas additive FFN modulation corrupts unseen representations with unconditional context bias.
+\end{enumerate}
+
+\section{Limitations, Discussion, and Future Directions}
+
+Our results also clarify concrete boundary conditions that merit transparent reporting. First, under our lightweight compute budget ($977$ training quadruples, $240$ steps on a single T4 GPU, $1.63$ Colab compute units), multi-objective gradient competition between surface invariance, valence neuromodulation, orthogonality, and multi-token arithmetic attention kept \texttt{unfrozen\_\allowbreak inlayer\_\allowbreak nmdtu\_\allowbreak 4th} neutral on zero-shot \emph{Game Theory} ($\PR = 1.0000$, Seed 44 $0.9778$) whereas single-objective \texttt{unfrozen\_\allowbreak lora\_\allowbreak sft} focused its entire LoRA capacity on payoff-cell comparison ($\PR = 0.9037$). Scaling counterfactual payoff supervision and moving to $7\mathrm{B}+$ backbones are natural next steps to unify arithmetic attention with trilinear dendritic invariance. Second, keeping classification-trained Attention LoRA active while scoring free-form 4-way definition log-likelihoods shifts perplexity calibration (\texttt{Define} $0.6989 \to 0.4946$); our architecture includes a clean runtime bypass switch (\texttt{SwitchableLinearLoRA}, \texttt{ctx\_state.lora\_enabled = False}) that preserves $100\%$ of the base model's zero-shot definition accuracy ($80.65\%$) during unconstrained explanatory generation while activating In-Layer NMDTUs during concept-conditioned reasoning.
+
+\section*{Code, Data, and Formalization Availability}
+
+The complete source code, Lean 4 (\texttt{v4.37.1}) formal verification suite (\texttt{formal/}), deterministic oracle-verified bilingual counterfactual dataset ($1{,}217$ quadruples $= 4{,}868$ sentences, \texttt{experiments/data/}), PyTorch and \texttt{Qwen/\allowbreak Qwen2.5-1.5B-\allowbreak Instruct} evaluation pipelines (\texttt{experiments/open\_llm/}), and raw multi-seed result logs are permanently archived on Zenodo under DOI \texttt{10.5281/zenodo.25578308} and hosted on GitHub (\texttt{ioio0024/\allowbreak cognitive-machine-learning}). The manuscript and dataset are released under Creative Commons Attribution 4.0 International (CC BY 4.0), and all software and Lean 4 formalizations are released under the MIT License.
+
+\section*{AI Assistance and Verification Disclosure}
+
+In accordance with contemporary scientific transparency standards and repository guidelines, the author discloses that \textbf{Google Gemini (Gemini 4 Carbon)} was used as an AI research and engineering assistant across literature synthesis, mathematical formulation discussions, Lean 4 (\texttt{v4.37.1}) proof implementation, deterministic counterfactual dataset generator coding, PyTorch / Google Colab experimental pipeline implementation, and English manuscript drafting. No external generative LLM APIs were used to label or synthesize the benchmark dataset; all $1{,}217$ counterfactual quadruples were produced by hand-curated seeds and deterministic programmatic templates verified by exact mathematical, phonological, and Bayesian oracles. All $24$ theorems in \texttt{formal/} were mechanically checked by the Lean 4 kernel (\texttt{0 sorry}, relying exclusively on standard axioms \texttt{[propext, Classical.choice, Quot.sound]}), and all empirical metrics reported in Tables~\ref{tab:phase1_synthetic}--\ref{tab:phase2c} and Figures~\ref{fig:phase1}--\ref{fig:phase2c} were obtained directly from executed benchmark runs on local Apple M4 hardware and Google Colab NVIDIA Tesla T4 GPUs. The human author (\textbf{Isamu K. Onishi}) reviewed, audited, and takes full scholarly responsibility for all claims, proofs, code, data, and conclusions in this work.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{mancoridis2025potemkin}
+M.~Mancoridis, B.~Weeks, K.~Vafa, and S.~Mullainathan,
+``Potemkin Understanding in Large Language Models,''
+in \emph{Proc.\ 42nd Int.\ Conf.\ Machine Learning (ICML)}, PMLR 267:42857--42881, 2025. \texttt{arXiv:2506.21521}.
+
+\bibitem{vafa2024worldmodel}
+K.~Vafa, J.~Y.~Chen, A.~Rambachan, J.~Kleinberg, and S.~Mullainathan,
+``Evaluating the World Model Implicit in a Generative Model,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2024. \texttt{arXiv:2406.03689}.
+
+\bibitem{berglund2024reversal}
+L.~Berglund, M.~Tong, M.~Kaufmann, M.~Balesni, A.~C.~Stickland, T.~Korbak, and O.~Evans,
+``The Reversal Curse: LLMs trained on `A is B' fail to learn `B is A',''
+in \emph{Int.\ Conf.\ Learning Representations (ICLR)}, 2024. \texttt{arXiv:2309.12288}.
+
+\bibitem{bareinboim2022pearl}
+E.~Bareinboim, J.~D.~Correa, D.~Ibeling, and T.~Icard,
+``On Pearl's Hierarchy and the Foundations of Causal Inference,''
+in \emph{Probabilistic and Causal Inference: The Works of Judea Pearl}, ACM Books, pp.\ 507--556, 2022.
+
+\bibitem{richens2024causal}
+J.~Richens and T.~Everitt,
+``Robust Agents Learn Causal World Models,''
+in \emph{Int.\ Conf.\ Learning Representations (ICLR)}, 2024. \texttt{arXiv:2402.10877}.
+
+\bibitem{scholkopf2021causal}
+B.~Sch\"olkopf, F.~Locatello, S.~Bauer, N.~R.~Ke, N.~Kalchbrenner, A.~Goyal, and Y.~Bengio,
+``Toward Causal Representation Learning,''
+\emph{Proc.\ IEEE}, vol.\ 109, no.\ 5, pp.\ 612--634, 2021.
+
+\bibitem{locatello2019challenging}
+F.~Locatello, S.~Bauer, M.~Lucic, G.~Raetsch, S.~Gelly, B.~Sch\"olkopf, and O.~Bachem,
+``Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations,''
+in \emph{Proc.\ ICML}, PMLR 97:4114--4124, 2019.
+
+\bibitem{rahaman2019spectral}
+N.~Rahaman, A.~Baratin, D.~Arpit, F.~Draxler, M.~Lin, F.~Hamprecht, Y.~Bengio, and A.~Courville,
+``On the Spectral Bias of Neural Networks,''
+in \emph{Proc.\ ICML}, PMLR 97:5301--5310, 2019.
+
+\bibitem{shah2020simplicity}
+H.~Shah, K.~Tamuly, A.~Raghunathan, P.~Jain, and P.~Netrapalli,
+``The Pitfalls of Simplicity Bias in Neural Networks,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2020.
+
+\bibitem{geirhos2020shortcut}
+R.~Geirhos, J.-H.~Jacobsen, C.~Michaelis, R.~Zemel, W.~Brendel, M.~Bethge, and F.~A.~Wichmann,
+``Shortcut Learning in Deep Neural Networks,''
+\emph{Nature Machine Intelligence}, vol.\ 2, no.\ 11, pp.\ 665--673, 2020.
+
+\bibitem{larkum2013cellular}
+M.~Larkum,
+``A cellular mechanism for cortical associations: an organizing principle for the cerebral cortex,''
+\emph{Trends in Neurosciences}, vol.\ 36, no.\ 3, pp.\ 141--151, 2013.
+
+\bibitem{beniaguev2021single}
+D.~Beniaguev, I.~Segev, and M.~London,
+``Single cortical neurons as deep artificial neural networks,''
+\emph{Neuron}, vol.\ 109, no.\ 17, pp.\ 2727--2739, 2021.
+
+\bibitem{bargmann2012beyond}
+C.~I.~Bargmann,
+``Beyond the connectome: How neuromodulators shape neural circuits,''
+\emph{BioEssays}, vol.\ 34, no.\ 6, pp.\ 458--465, 2012.
+
+\bibitem{salinas2001gain}
+E.~Salinas and T.~J.~Sejnowski,
+``Gain modulation in the central nervous system: Where behavior, neurophysiology, and computation meet,''
+\emph{The Neuroscientist}, vol.\ 7, no.\ 5, pp.\ 430--440, 2001.
+
+\bibitem{yu2005uncertainty}
+A.~J.~Yu and P.~Dayan,
+``Uncertainty, neuromodulation, and attention,''
+\emph{Neuron}, vol.\ 46, no.\ 4, pp.\ 681--692, 2005.
+
+\bibitem{rao1999predictive}
+R.~P.~N.~Rao and D.~H.~Ballard,
+``Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects,''
+\emph{Nature Neuroscience}, vol.\ 2, no.\ 1, pp.\ 79--87, 1999.
+
+\bibitem{friston2010free}
+K.~Friston,
+``The free-energy principle: a unified brain theory?''
+\emph{Nature Reviews Neuroscience}, vol.\ 11, no.\ 2, pp.\ 127--138, 2010.
+
+\bibitem{barbero2024oversquashing}
+F.~Barbero, A.~Banino, S.~Kapturowski, D.~Kumaran, J.~G.~M.~Ara\'ujo, A.~Vitvitskyi, R.~Pascanu, and P.~Veli\v{c}kovi\'c,
+``Transformers need glasses! Information over-squashing in language tasks,''
+\texttt{arXiv:2406.04267}, 2024.
+
+\bibitem{liu2024lost}
+N.~F.~Liu, K.~Lin, J.~Hewitt, A.~Paranjape, M.~Bevilacqua, F.~Petroni, and P.~Liang,
+``Lost in the Middle: How Language Models Use Long Contexts,''
+\emph{Trans.\ Assoc.\ Comput.\ Linguistics (TACL)}, vol.\ 12, pp.\ 157--173, 2024.
+
+\bibitem{hsieh2024ruler}
+C.-P.~Hsieh, S.~Sun, S.~Kriman, S.~Acharya, D.~Rekesh, F.~Jia, Y.~Zhang, and B.~Ginsburg,
+``RULER: What's the Real Context Size of Your Long-Context Language Models?''
+in \emph{Conf.\ Language Modeling (COLM)}, 2024.
+
+\bibitem{davis2017biology}
+R.~L.~Davis and Y.~Zhong,
+``The Biology of Forgetting---A Perspective,''
+\emph{Neuron}, vol.\ 95, no.\ 3, pp.\ 490--503, 2017.
+
+\bibitem{richards2017persistence}
+B.~A.~Richards and P.~W.~Frankland,
+``The Persistence and Transience of Memory,''
+\emph{Neuron}, vol.\ 94, no.\ 6, pp.\ 1071--1084, 2017.
+
+\bibitem{tononi2014sleep}
+G.~Tononi and C.~Cirelli,
+``Sleep and the Price of Plasticity: From Synaptic and Cellular Homeostasis to Memory Consolidation and Integration,''
+\emph{Neuron}, vol.\ 81, no.\ 1, pp.\ 12--34, 2014.
+
+\bibitem{zacks2007event}
+J.~M.~Zacks, N.~K.~Speer, K.~M.~Swallow, T.~S.~Braver, and J.~R.~Reynolds,
+``Event perception: a mind-brain perspective,''
+\emph{Psychological Bulletin}, vol.\ 133, no.\ 2, pp.\ 273--293, 2007.
+
+\bibitem{fleming2024metacognition}
+S.~M.~Fleming,
+``Metacognition and Confidence: A Review and Synthesis,''
+\emph{Annual Review of Psychology}, vol.\ 75, pp.\ 241--268, 2024.
+
+\bibitem{behrouz2025titans}
+A.~Behrouz, P.~Zhong, and V.~Mirrokni,
+``Titans: Learning to Memorize at Test Time,''
+\texttt{arXiv:2501.00663}, 2025.
+
+\bibitem{strassen1988asymptotic}
+V.~Strassen,
+``The asymptotic spectrum of tensors,''
+\emph{J.\ Reine Angew.\ Math.}, vol.\ 384, pp.\ 102--152, 1988.
+
+\bibitem{openai2026euclidean}
+OpenAI Math Team,
+``Euclidean geometry in the asymptotic spectrum of tensors,''
+Preprint (\texttt{openai/math}), November 2026.
+
+\bibitem{openai2026atg}
+OpenAI Math Team,
+``Arithmetic tensor geometry,''
+Preprint (\texttt{openai/math}), December 2026.
+
+\bibitem{bryant2026euclidean}
+D.~Bryant, P.~Tupper, et al.,
+``Euclidean Tensor Geometry and Diversity Theory,''
+\texttt{arXiv:2612.34058}, December 2026.
+
+\bibitem{williams2026spiky}
+R.~Williams,
+``Exponential Spiky, Blocky, and ReLU Rank Lower Bounds for Disjointness and Inner Product,''
+MIT CSAIL Manuscript, December 2026.
+
+\end{thebibliography}
+
+\end{document}

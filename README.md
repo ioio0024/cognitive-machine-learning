@@ -1,123 +1,140 @@
-# Cognitive Machine Learning (認知機械学習理論)
+# Causal-Factorized Active Cognitive Architecture (CF-ACA)
 
-**― ポチョムキン理解とコンテキスト制限を克服するための数理・神経科学的調査、新AI理論 CF-ACA、神経修飾テンソル代数（ATG評価）、Lean 4 形式証明、および実証実験・自然言語反事実データセット・オープンLLM公開ベンチマーク検証 ―**
+**Overcoming Potemkin Understanding via 4th-Order Steiner-CP Neuromodulated Dendritic Tensor Units: Formal Verification in Lean 4, Arithmetic Tensor Geometry Bounds, and Open-Weight LLM Evaluation**
 
-## 1. 背景と問題意識
+- **Author:** Isamu K. Onishi (Independent Researcher, Japan; ORCID: `0009-0009-8467-1373`)
+- **Zenodo Archive DOI:** `10.5281/zenodo.25578308`
+- **Primary Subject:** Artificial Intelligence (`cs.AI`)
+- **License:** Software & Lean 4 Formalization under **MIT License**; Paper Manuscript, Figures & Counterfactual Dataset under **CC BY 4.0** (see [`LICENSE`](LICENSE))
 
-現在の深層学習および大規模言語モデル（LLM）は、高度な言語運用能力を示す一方で、人間の認知とは本質的に異なる構造的欠陥を抱えている。
+## Overview
 
-1. **ポチョムキン理解（Potemkin Understanding）**
-   人間に対してはある概念の定義や核心的設問（キーストーン）に正解すれば、その概念の応用・分類・編集も一貫して行えることが期待できる。しかしLLMは、概念の定義を94%以上の精度で正確に説明できるにもかかわらず、具体的な分類・制約付き生成・編集タスクで高い確率で破綻し、さらには自らが生成した例を別クエリで自ら否定する自己不整合（Incoherence）を起こす（[Mancoridis et al., ICML 2025](https://arxiv.org/abs/2506.21521)）。
-2. **単一回路の行列代数（$\mathbf{y}=A\mathbf{x}+\mathbf{b}$）の限界と神経修飾多重回路の不在**
-   人間の脳ではドーパミン（報酬接近）・セロトニン（罰・不快回避）・アセチルコリン（感覚精度）・ノルアドレナリン（予期せぬ不確実性）などの神経修飾物質が乗算的に作用し、同一の解剖学的配線から複数の機能的回路を動的に切り替えている（Circuit Multiplexing）。加法的な2階行列モデルではこの回路ゲイン切り替えを原理的に表現できない。
-3. **コンテキストサイズの制限と長文ハルシネーション**
-   現在のTransformer系LLMは過去のやり取りや膨大な資料をそのままコンテキスト（KVキャッシュ）に逐語蓄積するため、公称ウィンドウ長よりはるかに短い長さで情報過剰圧縮（Over-squashing）・表現崩壊（Representational Collapse）・中間情報の喪失（Lost in the Middle）を起こす。対して人間は能動的忘却と構造的抽象化・メタ認知によって少ない記憶容量で整合性を維持している。
+Large language models (LLMs) frequently exhibit **Potemkin understanding**: they articulate formal definitions of abstract concepts with $>94\%$ accuracy while failing basic classification, constrained generation, and minimal causal-editing tasks on the same concepts, and often contradict their own generated exemplars across queries (Mancoridis et al., ICML 2025).
 
-本研究リポジトリでは、**現行機械学習の数理的限界**と**脳神経科学・多重線形テンソル幾何学（Arithmetic Tensor Geometry: ATG）**を統合した新理論 **CF-ACA（Causal-Factorized Active Cognitive Architecture：因果因数分解型・能動認知アーキテクチャ）** を構築し、**全24定理の Lean 4 形式証明（`0 sorry`）**、**Phase 1 勾配降下実証実験**、**オラクル検証付き自然言語反事実データセット（計1,217組・4,868文）**、および**オープンウェイトLLM（`Qwen/Qwen2.5-1.5B-Instruct`）× 4階NMDTU 下流接続（Phase-2B）・デコーダ層内埋め込み（Phase-2C）による公式 `PotemkinBenchmark` 直接評価**を一貫して収録している。
+This repository provides a complete, self-contained theoretical, formal, and empirical framework addressing Potemkin understanding through **Causal-Factorized Active Cognitive Architecture (CF-ACA)** and **4th-Order Steiner-CP Neuromodulated Dendritic Tensor Units (NMDTUs)** operating over dyadic rational lattices $2^{-b}\mathbb{Z}$:
 
----
+1. **Preprint Manuscript (`paper/`)**: Full `pdfLaTeX` source (`paper/main.tex`, `paper/figures/`) and compiled PDF (`paper/cf_aca_paper.pdf`).
+2. **Machine-Checked Formal Verification (`formal/`)**: **24 theorems** proved in **Lean 4 (`v4.37.1`)** with **zero `sorry`**, **zero custom axioms** (relying solely on standard Lean kernel axioms `[propext, Classical.choice, Quot.sound]`), and zero external dependencies.
+3. **Zero-API Oracle-Verified Counterfactual Dataset (`experiments/data/`)**: **1,217 counterfactual quadruples (4,868 bilingual sentences)** spanning 16 concepts across Game Theory, Literary Techniques, and Psychological Biases, verified by deterministic mathematical, phonological/moraic, and Bayesian probability oracles.
+4. **Phase 1 Synthetic, ATG & Long-Context Benchmarks (`experiments/`)**: Gradient-based validation of synthetic Potemkin elimination (`0.979 -> 0.000`), exact Arithmetic Tensor Geometry (ATG) Steiner-hub rank phase transition at $R_{\mathrm{crit}} = d_c = 16$, active forgetting memory homeostasis up to $N = 16,384$ tokens (`L2 error 0.2101` vs. KV-cache `0.9965`), and natural-language Potemkin rate reduction (`1.0000 -> 0.1222`).
+5. **Phase 2 Open-Weight LLM Evaluation on Official `PotemkinBenchmark` (`experiments/open_llm/`)**: Strict zero-leakage post-training and direct zero-shot evaluation of `Qwen/Qwen2.5-1.5B-Instruct` on the upstream `MarinaMancoridis/PotemkinBenchmark` (`274` human-labeled instances across `31` concepts; `216` strictly unseen zero-shot instances), covering both frozen-backbone downstream NMDTU attachment with a 12-point ATG rank/dyadic sweep (Phase-2B) and single-parameter-matched In-Layer Transformer Decoder integration (`layers[24..27]`) with Top-4 Attention LoRA (Phase-2C).
 
-## 2. 核心的結論の要約
+## Key Empirical Summary
 
-| 問い | 調査・形式証明・実証実験から導かれた核心的結論 |
-| :--- | :--- |
-| **なぜLLMはポチョムキン理解を起こし、人は起こさないのか？** | LLMは観測テキストの次トークン尤度最大化（Pearlの因果階層 第1層 $\mathcal{L}_1$）に依拠しており、適用・編集に必要な介入・反事実（$\mathcal{L}_2/\mathcal{L}_3$）やタスク横断同値性を拘束しないため、SGDの単純性バイアスにより定義用と適用用の表層ショートカットが別部分空間に分裂する。人間は感覚運動ループと能動的推論で内部モデルを検証しており、理解が浅い場合は段階的説明時に予測誤差が生じて無知を自覚する。 |
-| **複数種類の神経修飾回路はテンソル代数と ATG でどう扱えるか？** | 現行MLP層の演算子は2階行列アフィン写像であり神経修飾による回路極性反転を表現できない（実測でも適用精度 `0.501` に崩壊）。基底感覚 $\mathbf{x}$・尖端予測 $\mathbf{a}$・神経修飾 $\mathbf{m}$ を結ぶ**4階テンソル素子（NMDTU）**を共通ハブ（Steiner点）を介したランク $R$ の CP 分解で実装することで計算量を $O(R(3d+K))$ へ圧縮しつつポチョムキン率 `0.000` を達成でき、さらに **Arithmetic Tensor Geometry (ATG)** が予測する臨界ランク相転移および 4-bit 2進有理格子（$2^{-4}\mathbb{Z}$）の正則化効果を実測確認した。 |
-| **なぜ人は記憶容量が小さいのに長文・長期対話で破綻しないのか？** | すべてを逐語保持しない**能動的忘却（Rac1経路・睡眠中シナプス恒常性SHYによる過学習防止の正則化）**、予測誤差スパイクによるイベント分節化、海馬と新皮質の相補的学習システム（CLS）、および前頭前野（rlPFC）のメタ認知的不確実性監視が協調しているためである（$N=16{,}384$ 長文実験でも一時重みノルムが定数範囲に収まり検索誤差 `0.2101` を維持）。 |
-| **実オープンLLM・公開ベンチマーク評価（凍結接続 vs. デコーダ層内埋め込み）での到達点と限界は？** | Google Colab `Tesla T4` 上での `Qwen2.5-1.5B-Instruct` 実証（Phase-2B 凍結5条件×5シード＋ATG 12点スイープ、および Phase-2C 上位4層 Attention LoRA＋デコーダ層内 FFN 埋め込み4条件×3シード）により、(1) 凍結バックボーン接続でも4階 NMDTU が `Psychology` 条件付きポチョムキン率を `0.8525 → 0.7347`（最良 `0.5405`）、4-bit量子化 $R=32$ で全体 `0.9124` へ改善すること、(2) 上位4層 LoRA 解凍によって離散領域 `Game Theory` の天井が実際に打破（`1.0000 → 0.9037`）され、ホールドアウト反事実ポチョムキン率がほぼ半減（`0.6132 → 0.3104 / 0.3681`、極性反転 `49.17% → 66.39%〜72.22%`）すること、(3) 単一パラメータ同数（層内 `201,092` パラメータ完全一致）の層内 **2階加法的 FFN** が未知概念へ無差別バイアスを注入して公開ベンチマークで破滅的干渉（`Official_PR = 1.0365`）を起こすのに対し、**層内4階乗算的 Steiner-CP NMDTU（$2^{-4}\mathbb{Z}$）** はゼロ吸収元と量子化デッドゾーンにより無関係トークンの残差ストリームを保護し、干渉を完全回避して全条件最良の全体 `PR_cond = 0.9522`（最良 `0.9057`）・`Psychology PR = 0.8648`・`Edit` 整合性（`0.8056`）を達成することを実証した。 |
+| Evaluation Regime | Baseline / Control | Proposed 4th-Order Steiner-CP NMDTU | Principal Finding |
+| :--- | :--- | :--- | :--- |
+| **Phase 1 Synthetic ($d_c=16$)** | Matrix ERM PR `0.9790`; Cycle-Only PR `0.9795`; 2nd-Matrix PR `0.9985` | **PR `0.0000`**, Incoherence **`0.0000`**, Valence **`1.0000`** | Sharp ATG phase transition at $R_{\mathrm{crit}} = 16$ |
+| **Long-Context Memory ($N=16,384$)** | Softmax KV-Cache L2 Error `0.9965` | **Active Forgetting L2 Error `0.2101`** ($\|\mathbf{S}_t\|_F = 0.2053$) | Uniform constant norm bound across arbitrary context length |
+| **Counterfactual NL ($1,200$ test texts)** | Matrix ERM PR `1.0000`; 2nd-Matrix PR `0.4333` (Valence `0.4400`) | **NL PR `0.1222`** (87.8% reduction; Valence **`0.8633`**) | Eliminates valence-switch additive circuit interference |
+| **Phase-2B Frozen `Qwen2.5-1.5B` (5 seeds)** | Zero-Shot Psych $\mathrm{PR}_{\mathrm{cond}}$ `0.8525`; SFT Unseen $\mathrm{PR}_{\mathrm{cond}}$ `1.0478` | **Psych $\mathrm{PR}_{\mathrm{cond}}$ `0.7347 ± 0.0803`**; $R=32, 2^{-4}\mathbb{Z}$ **All-31 PR `0.9124`** | $2^{-4}\mathbb{Z}$ dyadic lattice acts as implicit high-rank regularizer |
+| **Phase-2C In-Layer Decoder + Top-4 LoRA (3 seeds, exact param parity)** | Frozen `CF_PR` `0.6132`; In-Layer 2nd-Order Additive FFN Official PR `1.0365 ± 0.0126` (degrades >1.0) | **`CF_PR` `0.3681 ± 0.0343`** (Valence `66.39%`); **Official $\mathrm{PR}_{\mathrm{cond}}$ `0.9522 ± 0.0332`** (Psych **`0.8648`**, Seen **`0.9310`**) | Zero-absorbing trilinear gating ($0 \cdot v \cdot m = 0$) avoids additive zero-shot interference |
 
----
-
-## 3. リポジトリ構成
+## Repository Structure
 
 ```text
 cognitive-machine-learning/
-├── README.md                                       # 研究概要・結論サマリ・構成マップ
-├── docs/
-│   ├── 01_potemkin_understanding_and_ml_math.md    # 第1部：ポチョムキン理解の実証分析と現行機械学習理論の数理的限界
-│   ├── 02_neuroscience_vs_ann_cognition.md         # 第2部：脳神経生理学・計算論的神経科学と人工ニューラルネットの根本的差異
-│   ├── 03_memory_forgetting_and_context_limits.md  # 第3部：コンテキスト制限の数理と人間の記憶・能動的忘却・次世代記憶モデル
-│   ├── 04_cognitive_ml_theory_proposal.md          # 第4部：新AI理論提案「CF-ACA（因果因数分解型・能動認知アーキテクチャ）」
-│   ├── 05_lean4_formal_verification.md             # 第5部：Lean 4 による CF-ACA 数理機構（全24定理）の形式証明と理論的知見
-│   ├── 06_neuromodulated_tensor_and_atg.md         # 第6部：神経修飾多重回路の4階テンソル定式化と Arithmetic Tensor Geometry ランク評価
-│   ├── 07_phase1_empirical_results.md              # 第7部：Phase 1 実証実験結果（4モデル比較・ATG臨界ランク相転移・能動忘却スケーリング）
-│   ├── 08_open_llm_nmdtu_potemkin_design.md        # 第8部：オープンLLMへの4階NMDTU接続学習と公開 PotemkinBenchmark 直接評価の設計仕様
-│   ├── 09_open_llm_potemkin_results.md             # 第9部：Phase-2B 凍結 Qwen2.5-1.5B × 4階NMDTU 公式 PotemkinBenchmark・ATG 12点スイープ実証結果
-│   ├── 10_inlayer_nmdtu_lora_results.md            # 第10部：Phase-2C デコーダ層内 4階NMDTU ＋ 上位4層 Attention LoRA 連結学習の実証結果
-│   └── references.md                               # 一次文献・学術参考文献一覧（61文献）
-├── formal/                                         # Lean 4 (v4.37.1) 形式証明パッケージ（0 sorry・外部依存ゼロ・全24定理）
+├── README.md                                       # Project overview, key findings, and reproduction instructions
+├── LICENSE                                         # MIT License (code & Lean 4) + CC BY 4.0 (paper & dataset)
+├── CITATION.cff                                    # Citation File Format metadata (ORCID & Zenodo DOI)
+├── .zenodo.json                                    # Zenodo archival metadata descriptor
+├── paper/
+│   ├── main.tex                                    # Self-contained pdfLaTeX manuscript source
+│   ├── cf_aca_paper.pdf                            # Compiled PDF manuscript
+│   └── figures/                                    # High-resolution diagnostic figures (Figures 1-4)
+├── formal/                                         # Lean 4 (v4.37.1) formal verification suite (24 theorems, 0 sorry)
 │   ├── lakefile.toml
 │   ├── lean-toolchain
 │   ├── CfAca.lean
-│   ├── Verify.lean                                 # 全24定理の公理監査 (#print axioms) & 検証実行バイナリ
+│   ├── Verify.lean                                 # Executable kernel axiom audit (#print axioms) for all 24 theorems
 │   └── CfAca/
-│       ├── Potemkin.lean                           # ポチョムキン理解の定義・ベンチマーク無効化系・L1脆弱性の証明
-│       ├── Factorization.lean                      # サイクル整合性の限界と単一アンカー反事実識別の最小必要十分定理
-│       ├── Dendritic.lean                          # 点ニューロンの線形分離不可能性と二区画樹状突起 (ABDPU) の表現力証明
-│       ├── MemoryHomeostasis.lean                  # KVキャッシュ発散と能動的忘却による定数上界・メタ認知棄却の健全性証明
-│       └── NeuromodulatedTensor.lean               # 行列アフィンの回路切替不可能性・4階CPテンソル素子 (NMDTU)・ATGスペクトル下界証明
-├── experiments/                                    # Phase 1〜2 実証実験スイート・自然言語反事実データ・Open-LLM 接続評価系
-│   ├── models.py                                   # NMDTU 4階テンソル素子・2進量子化・能動忘却メモリ・メタ認知ゲートの PyTorch 実装
-│   ├── tasks.py                                    # 3モード反事実ポチョムキンベンチマーク & DFA Myhill-Nerode 世界モデル課題
-│   ├── nl_dataset_loader.py                        # 自然言語反事実データセット (JSONL) 一括ローダー
-│   ├── train_pytorch.py                            # PyTorch 学習・ATGランクスイープ・Google Drive 自動チェックポイント再開ランナー
-│   ├── cf_aca_colab.ipynb                          # Google Colab (L4/A100/G4) 実行用ノートブック
-│   ├── run_numpy_benchmark.py                      # ローカル Apple Silicon 高速実測 & 3パネル相転移グラフ生成スクリプト
-│   ├── run_nl_text_benchmark.py                    # バイリンガル反事実自然言語データ (4,868文) 上の4モデル実証ランナー
-│   ├── requirements.txt                            # Python 依存パッケージ定義
-│   ├── open_llm/                                   # オープンウェイトLLM (Qwen2.5 / Gemma-2 等) × 4階NMDTU 接続・デコーダ層内埋め込み評価系
-│   │   ├── nmdtu_llm_adapter.py                    # 正規表現ゼロの CausalLM 隠れ空間 4階 Steiner-CP NMDTU + 自己推定神経修飾アダプタ
-│   │   ├── potemkin_benchmark_eval.py              # 公式 MarinaMancoridis/PotemkinBenchmark (31概念274事例・4課題+不整合率) 直接評価器
-│   │   ├── train_and_eval_open_llm.py              # Phase-2B 5条件比較・5シード統計・ATG 12点ランク/量子化スイープ統合ランナー
-│   │   ├── inlayer_nmdtu_runner.py                 # Phase-2C デコーダ層内 (layers[-4:]) 4階NMDTU + Attention LoRA パラメータ同数比較ランナー
-│   │   ├── plot_open_llm_results.py                # Phase-2B 3パネル診断プロット生成スクリプト
-│   │   ├── plot_inlayer_results.py                 # Phase-2C 層内NMDTU 3パネル診断プロット生成スクリプト
-│   │   ├── run_with_colab_cli.sh                   # Phase-2B google-colab-cli 自動実行・回収・停止スクリプト
-│   │   └── run_inlayer_colab.sh                    # Phase-2C google-colab-cli 自動実行・回収・即時VM停止スクリプト
-│   ├── data/                                       # 外部API不要の自然言語反事実データセット（3領域・全16概念）
-│   │   ├── README.md                               # データスキーマと拡張手順
-│   │   ├── curated_potemkin_counterfactuals.jsonl  # 全16概念を網羅した日英厳選反事実シード（17組 = 68文）
-│   │   ├── generated_potemkin_nl_dataset.jsonl     # オラクル検証付き自然言語反事実データ（1,200組 = 4,800文）
-│   │   ├── generate_nl_counterfactuals.py          # 数理・音韻・ベイズ確率オラクル付き自然言語生成器
-│   │   └── dataset_summary.json                    # オラクル検証通過サマリ
-│   └── results/
-│       ├── phase1_metrics.json                     # Phase 1 実測メトリクスデータ
-│       ├── phase1_benchmark_plots.png              # 4モデル比較・ATGランク相転移・長文スケーリング診断プロット
-│       ├── nl_text_benchmark_metrics.json          # 自然言語反事実ベンチマーク実測メトリクス
-│       ├── nl_text_benchmark_plots.png             # 自然言語ポチョムキン率削減プロット
-│       ├── open_llm_potemkin_plots.png             # Phase-2B Qwen2.5-1.5B × 公式 PotemkinBenchmark & ATG 12点スイーププロット
-│       ├── inlayer_nmdtu_plots.png                 # Phase-2C デコーダ層内 4階NMDTU vs 2階加法的FFN + Top-4 LoRA 診断プロット
-│       └── open_llm/
-│           ├── open_llm_potemkin_results.json      # Phase-2B Colab Tesla T4 実測メトリクスデータ（5条件×5シード + ATG 12点スイープ）
-│           └── inlayer_nmdtu_results.json          # Phase-2C Colab Tesla T4 実測メトリクスデータ（層内4条件×3シード）
+│       ├── Potemkin.lean                           # Theorems 1.1-1.3: Potemkin definition, benchmark invalidation, L1 shortcuts
+│       ├── Factorization.lean                      # Theorems 2.1-2.5: Cycle gap & tight single-anchor identifiability
+│       ├── Dendritic.lean                          # Theorems 3.1-3.2b: Point-neuron limit & two-compartment ABDPU coincidence
+│       ├── MemoryHomeostasis.lean                  # Theorems 4.1-4.3: KV divergence, homeostatic bound, metacognitive gate
+│       └── NeuromodulatedTensor.lean               # Theorems 5.1a-5.6: Affine impossibility, 4th-order NMDTU, ATG bounds
+├── experiments/
+│   ├── models.py                                   # PyTorch 4th-order NMDTU, dyadic quantizer, active forgetting, gate
+│   ├── tasks.py                                    # Synthetic 3-mode counterfactual benchmark & Myhill-Nerode tasks
+│   ├── nl_dataset_loader.py                        # Bilingual counterfactual quadruple loader
+│   ├── train_pytorch.py                            # PyTorch trainer & ATG rank/dyadic sweep runner
+│   ├── cf_aca_colab.ipynb                          # Google Colab GPU execution notebook
+│   ├── run_numpy_benchmark.py                      # Fast local Phase 1 benchmark & diagnostic plot generator
+│   ├── run_nl_text_benchmark.py                    # 4,868-sentence counterfactual natural-language benchmark runner
+│   ├── requirements.txt                            # Python dependencies
+│   ├── open_llm/                                   # Pretrained CausalLM (Qwen2.5-1.5B) NMDTU & PotemkinBenchmark suite
+│   │   ├── nmdtu_llm_adapter.py                    # Downstream 4th-order Steiner-CP NMDTU + SelfNeuromodulator adapter
+│   │   ├── potemkin_benchmark_eval.py              # Official MarinaMancoridis/PotemkinBenchmark direct zero-shot evaluator
+│   │   ├── train_and_eval_open_llm.py              # Phase-2B 5-condition x 5-seed + 12-point ATG sweep runner
+│   │   ├── inlayer_nmdtu_runner.py                 # Phase-2C parameter-matched In-Layer Decoder NMDTU + Top-4 LoRA runner
+│   │   ├── plot_open_llm_results.py                # Phase-2B 3-panel figure generator
+│   │   ├── plot_inlayer_results.py                 # Phase-2C 3-panel figure generator
+│   │   ├── run_with_colab_cli.sh                   # Automated Colab GPU runner for Phase-2B
+│   │   └── run_inlayer_colab.sh                    # Automated Colab GPU runner for Phase-2C (with auto-teardown trap)
+│   ├── data/                                       # Zero-API oracle-verified counterfactual dataset (1,217 quadruples)
+│   │   ├── README.md                               # Schema specification and scaling commands
+│   │   ├── curated_potemkin_counterfactuals.jsonl  # 17 hand-curated seed quadruples across all 16 concepts (68 texts)
+│   │   ├── generated_potemkin_nl_dataset.jsonl     # 1,200 oracle-verified quadruples (4,800 bilingual texts)
+│   │   ├── generate_nl_counterfactuals.py          # Deterministic mathematical/phonological/Bayesian oracle generator
+│   │   └── dataset_summary.json                    # Oracle audit summary
+│   └── results/                                    # Verified JSON metrics and generated diagnostic plots
 └── prototype/
-    └── cf_aca_simulation.py                        # Python 標準ライブラリのみで動く最小概念実証コード
+    └── cf_aca_simulation.py                        # Zero-dependency standard-library minimal proof-of-concept
 ```
 
-## 4. 再現・実行方法
+## Reproducibility Quickstart
 
-- **Lean 4 形式証明（全24定理）のビルド・公理検証**：
-  ```bash
-  cd formal && lake build && .lake/build/bin/verify
-  ```
-- **Phase 1 実証ベンチマーク＆自然言語反事実ベンチマーク（ローカル Mac）**：
-  ```bash
-  python3 experiments/run_numpy_benchmark.py
-  python3 experiments/run_nl_text_benchmark.py
-  ```
-- **自然言語反事実データセットの検証・追加生成（外部 API 不要）**：
-  ```bash
-  python3 experiments/data/generate_nl_counterfactuals.py --num-quadruples 1200
-  ```
-- **オープンLLM × 4階NMDTU（Phase-2B 下流接続 / Phase-2C デコーダ層内埋め込み）ローカルスモーク検証（Colab不使用）**：
-  ```bash
-  python3 experiments/open_llm/train_and_eval_open_llm.py --offline-smoke-test
-  python3 experiments/open_llm/inlayer_nmdtu_runner.py --smoke-test
-  ```
-- **Google Colab GPU 実験（Phase-2B / Phase-2C）と診断プロット再生成**：
-  ```bash
-  bash experiments/open_llm/run_with_colab_cli.sh --gpu A100 --model Qwen/Qwen2.5-1.5B-Instruct --seeds 42,43,44,45,46 --steps 500
-  python3 experiments/open_llm/plot_open_llm_results.py
-  bash experiments/open_llm/run_inlayer_colab.sh --gpu A100 --model Qwen/Qwen2.5-1.5B-Instruct --seeds 42,43,44 --steps 240 --batch-size 12
-  python3 experiments/open_llm/plot_inlayer_results.py
-  ```
+### 1. Machine-Check All 24 Theorems in Lean 4 (`v4.37.1`)
+
+```bash
+cd formal
+lake build
+.lake/build/bin/verify
+```
+
+### 2. Run Phase 1 Synthetic, ATG & Counterfactual Natural-Language Benchmarks (CPU / Laptop)
+
+```bash
+python3 experiments/run_numpy_benchmark.py
+python3 experiments/run_nl_text_benchmark.py
+python3 experiments/data/generate_nl_counterfactuals.py --num-quadruples 1200
+```
+
+### 3. Run Local Smoke Tests & Parameter-Parity Assertions for Open-LLM Pipelines
+
+```bash
+python3 experiments/open_llm/train_and_eval_open_llm.py --offline-smoke-test
+python3 experiments/open_llm/inlayer_nmdtu_runner.py --smoke-test
+```
+
+### 4. Reproduce Full `Qwen/Qwen2.5-1.5B-Instruct` × Official `PotemkinBenchmark` GPU Experiments
+
+```bash
+# Phase-2B: Frozen backbone + downstream NMDTU (5 conditions x 5 seeds + 12-point ATG sweep)
+python3 experiments/open_llm/train_and_eval_open_llm.py \
+  --model Qwen/Qwen2.5-1.5B-Instruct \
+  --seeds 42,43,44,45,46 \
+  --steps 500 \
+  --auto-clone-benchmark
+
+# Phase-2C: In-Layer Decoder NMDTU vs. 2nd-Order Additive FFN + Top-4 Attention LoRA (3 seeds)
+python3 experiments/open_llm/inlayer_nmdtu_runner.py \
+  --model Qwen/Qwen2.5-1.5B-Instruct \
+  --seeds 42,43,44 \
+  --steps 240 \
+  --batch-size 12 \
+  --top-layers 4 \
+  --lora-rank 8 \
+  --inlayer-rank 16 \
+  --auto-clone-benchmark
+```
+
+### 5. Compile the Paper Manuscript (`pdfLaTeX`)
+
+```bash
+cd paper
+pdflatex main.tex && pdflatex main.tex
+```
+
+## AI Assistance and Verification Disclosure
+
+Google Gemini (Gemini 4 Carbon) assisted with literature synthesis, mathematical formulation discussions, Lean 4 (`v4.37.1`) proof implementation, deterministic counterfactual dataset generator coding, PyTorch / Google Colab experimental pipeline implementation, and English manuscript drafting. All 24 theorems in `formal/` were mechanically verified by the Lean 4 kernel (`0 sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only), all 1,217 counterfactual quadruples were verified by deterministic mathematical, phonological, and Bayesian oracles without external generative LLM API labeling, and all reported empirical figures come directly from executed local and Google Colab NVIDIA Tesla T4 GPU benchmark runs audited by the author (Isamu K. Onishi).

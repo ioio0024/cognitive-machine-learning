@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Overcoming Potemkin Understanding via Causal-Factorized Neuromodulated Dendritic Tensor Units: Formal Verification in Lean 4, Arithmetic Tensor Geometry Bounds, and Open-Weight LLM Evaluation"
+message: "If you use this software, Lean 4 formalization, dataset, or paper, please cite it using the metadata below."
+type: software
+authors:
+  - given-names: "Isamu K."
+    family-names: "Onishi"
+    affiliation: "Independent Researcher, Japan"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25578308"
+    description: "Zenodo archive of paper, Lean 4 formalization, dataset, and open-LLM evaluation suite"
+  - type: other
+    value: "ORCID:0009-0009-8467-1373"
+    description: "Author ORCID identifier"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-24"
+keywords:
+  - "Potemkin understanding"
+  - "causal representation learning"
+  - "neuromodulated dendritic tensor unit"
+  - "Arithmetic Tensor Geometry"
+  - "Lean 4 formal verification"
+  - "large language models"
