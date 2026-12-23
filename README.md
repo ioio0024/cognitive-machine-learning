@@ -1,6 +1,6 @@
 # Cognitive Machine Learning (認知機械学習理論)
 
-**― ポチョムキン理解とコンテキスト制限を克服するための数理・神経科学的調査、新AI理論 CF-ACA、神経修飾テンソル代数（ATG評価）、および Lean 4 形式証明 ―**
+**― ポチョムキン理解とコンテキスト制限を克服するための数理・神経科学的調査、新AI理論 CF-ACA、神経修飾テンソル代数（ATG評価）、Lean 4 形式証明、および Phase 1 実証実験 ―**
 
 ## 1. 背景と問題意識
 
@@ -13,18 +13,18 @@
 3. **コンテキストサイズの制限と長文ハルシネーション**
    現在のTransformer系LLMは過去のやり取りや膨大な資料をそのままコンテキスト（KVキャッシュ）に逐語蓄積するため、公称ウィンドウ長よりはるかに短い長さで情報過剰圧縮（Over-squashing）・表現崩壊（Representational Collapse）・中間情報の喪失（Lost in the Middle）を起こす。対して人間は能動的忘却と構造的抽象化・メタ認知によって少ない記憶容量で整合性を維持している。
 
-本研究リポジトリでは、**現行機械学習の数理的限界**と**脳神経科学・多重線形テンソル幾何学（Arithmetic Tensor Geometry: ATG）**を統合した新理論 **CF-ACA（Causal-Factorized Active Cognitive Architecture：因果因数分解型・能動認知アーキテクチャ）** を構築し、その中核となる **全24定理を Lean 4 によって `0 sorry` で形式証明（機械検証）** している。
+本研究リポジトリでは、**現行機械学習の数理的限界**と**脳神経科学・多重線形テンソル幾何学（Arithmetic Tensor Geometry: ATG）**を統合した新理論 **CF-ACA（Causal-Factorized Active Cognitive Architecture：因果因数分解型・能動認知アーキテクチャ）** を構築し、**全24定理の Lean 4 形式証明（`0 sorry`）** および **Phase 1 勾配降下実証実験（4モデル比較・ATG臨界ランク相転移・長文能動忘却スケーリング）** までを一貫して収録している。
 
 ---
 
 ## 2. 核心的結論の要約
 
-| 問い | 調査・形式証明から導かれた核心的結論 |
+| 問い | 調査・形式証明・実証実験から導かれた核心的結論 |
 | :--- | :--- |
 | **なぜLLMはポチョムキン理解を起こし、人は起こさないのか？** | LLMは観測テキストの次トークン尤度最大化（Pearlの因果階層 第1層 $\mathcal{L}_1$）に依拠しており、適用・編集に必要な介入・反事実（$\mathcal{L}_2/\mathcal{L}_3$）やタスク横断同値性を拘束しないため、SGDの単純性バイアスにより定義用と適用用の表層ショートカットが別部分空間に分裂する。人間は感覚運動ループと能動的推論で内部モデルを検証しており、理解が浅い場合は段階的説明時に予測誤差が生じて無知を自覚する。 |
-| **複数種類の神経修飾回路はテンソル代数と ATG でどう扱えるか？** | PyTorch等の多次元データ配列と異なり、現行MLP層の演算子は2階行列アフィン写像であり神経修飾による回路極性反転を表現できない。基底感覚 $\mathbf{x}$・尖端予測 $\mathbf{a}$・神経修飾 $\mathbf{m}$ を結ぶ**4階テンソル素子（NMDTU）**を共通ハブ（Steiner点）を介したランク $R$ の CP 分解で実装することで計算量を $O(R(3d+K))$ へ圧縮でき、かつ過剰圧縮・量子化で概念共有が壊れないための最小必須ランク $R$ の下界を **Arithmetic Tensor Geometry (ATG)** の平面半周長スペクトル安定性不等式で厳密評価できる。 |
-| **なぜ人は記憶容量が小さいのに長文・長期対話で破綻しないのか？** | すべてを逐語保持しない**能動的忘却（Rac1経路・睡眠中シナプス恒常性SHYによる過学習防止の正則化）**、予測誤差スパイクによるイベント分節化、海馬と新皮質の相補的学習システム（CLS）、および前頭前野（rlPFC）のメタ認知的不確実性監視（「忘れた・知らない」の自覚と外部資料再参照）が協調しているためである。 |
-| **形式証明（Lean 4）で何が保証されたか？** | 全24定理を `0 sorry` で機械検証し、(1) CoT推論モデルのようにサイクル整合性（自己不整合ゼロ）を満たしても介入不変性なしではポチョムキン解が残ること、(2) **単一アンカー接地＋表層介入不変性＋反事実的因果感度の3条件**が $f=f^*$ 識別の最小必要十分条件であること、(3) 行列アフィン回路の不可能性と4階CPテンソル素子の表現力・圧縮限界・ATG下界、(4) 能動的忘却による記憶負荷の定数上界を数学的に保証した。 |
+| **複数種類の神経修飾回路はテンソル代数と ATG でどう扱えるか？** | 現行MLP層の演算子は2階行列アフィン写像であり神経修飾による回路極性反転を表現できない（実測でも適用精度 `0.501` に崩壊）。基底感覚 $\mathbf{x}$・尖端予測 $\mathbf{a}$・神経修飾 $\mathbf{m}$ を結ぶ**4階テンソル素子（NMDTU）**を共通ハブ（Steiner点）を介したランク $R$ の CP 分解で実装することで計算量を $O(R(3d+K))$ へ圧縮しつつポチョムキン率 `0.000` を達成でき、さらに **Arithmetic Tensor Geometry (ATG)** が予測する臨界ランク $R_{\text{crit}} = d_c$ で実際にポチョムキン率の鋭い相転移が起きることを実測確認した。 |
+| **なぜ人は記憶容量が小さいのに長文・長期対話で破綻しないのか？** | すべてを逐語保持しない**能動的忘却（Rac1経路・睡眠中シナプス恒常性SHYによる過学習防止の正則化）**、予測誤差スパイクによるイベント分節化、海馬と新皮質の相補的学習システム（CLS）、および前頭前野（rlPFC）のメタ認知的不確実性監視が協調しているためである（$N=16{,}384$ 長文実験でも一時重みノルムが定数範囲に収まり検索誤差 `0.2101` を維持）。 |
+| **形式証明（Lean 4）と実証実験の対応は？** | 全24定理を `0 sorry` で機械検証し、(1) サイクル損失単独では自己不整合が `0.000` になってもポチョムキン率 `0.980` が残ること（`Theorem 2.2`）、(2) 単一アンカー接地＋表層介入不変性＋反事実的因果感度の最小必要十分性（`Theorem 2.4a–c`）、(3) 4階CPテンソル素子とATG下界（`Theorem 5.1–5.6`）、(4) 能動的忘却の有界性（`Theorem 4.2`）のすべてが勾配降下実験と1対1で一致した。 |
 
 ---
 
@@ -40,6 +40,7 @@ cognitive-machine-learning/
 │   ├── 04_cognitive_ml_theory_proposal.md          # 第4部：新AI理論提案「CF-ACA（因果因数分解型・能動認知アーキテクチャ）」
 │   ├── 05_lean4_formal_verification.md             # 第5部：Lean 4 による CF-ACA 数理機構（全24定理）の形式証明と理論的知見
 │   ├── 06_neuromodulated_tensor_and_atg.md         # 第6部：神経修飾多重回路の4階テンソル定式化と Arithmetic Tensor Geometry ランク評価
+│   ├── 07_phase1_empirical_results.md              # 第7部：Phase 1 実証実験結果（4モデル比較・ATG臨界ランク相転移・能動忘却スケーリング）
 │   └── references.md                               # 一次文献・学術参考文献一覧（61文献）
 ├── formal/                                         # Lean 4 (v4.37.1) 形式証明パッケージ（0 sorry・外部依存ゼロ・全24定理）
 │   ├── lakefile.toml
@@ -52,17 +53,31 @@ cognitive-machine-learning/
 │       ├── Dendritic.lean                          # 点ニューロンの線形分離不可能性と二区画樹状突起 (ABDPU) の表現力証明
 │       ├── MemoryHomeostasis.lean                  # KVキャッシュ発散と能動的忘却による定数上界・メタ認知棄却の健全性証明
 │       └── NeuromodulatedTensor.lean               # 行列アフィンの回路切替不可能性・4階CPテンソル素子 (NMDTU)・ATGスペクトル下界証明
+├── experiments/                                    # Phase 1〜2 実証実験スイート（ローカル M4 Mac & Google Colab CUDA 両対応）
+│   ├── models.py                                   # NMDTU 4階テンソル素子・2進量子化・能動忘却メモリ・メタ認知ゲートの PyTorch 実装
+│   ├── tasks.py                                    # 3モード反事実ポチョムキンベンチマーク & DFA Myhill-Nerode 世界モデル課題
+│   ├── train_pytorch.py                            # PyTorch 学習・ATGランクスイープ・Google Drive 自動チェックポイント再開ランナー
+│   ├── cf_aca_colab.ipynb                          # Google Colab (L4/A100/G4) 実行用ノートブック
+│   ├── run_numpy_benchmark.py                      # ローカル Apple Silicon 高速実測 & 3パネル相転移グラフ生成スクリプト
+│   ├── requirements.txt                            # Python 依存パッケージ定義
+│   └── results/
+│       ├── phase1_metrics.json                     # 実測メトリクスデータ
+│       └── phase1_benchmark_plots.png              # 4モデル比較・ATGランク相転移・長文スケーリング診断プロット
 └── prototype/
-    └── cf_aca_simulation.py                        # CF-ACAの数理原理（ポチョムキン率削減・能動的忘却による長文耐性）の最小検証コード
+    └── cf_aca_simulation.py                        # Python 標準ライブラリのみで動く最小概念実証コード
 ```
 
-## 4. 検証の実行方法
+## 4. 再現・実行方法
 
 - **Lean 4 形式証明（全24定理）のビルド・公理検証**：
   ```bash
   cd formal && lake build && .lake/build/bin/verify
   ```
-- **Python 数値シミュレーションの実行**：
+- **Phase 1 実証ベンチマーク＆相転移プロット生成（ローカル Mac）**：
   ```bash
-  python3 prototype/cf_aca_simulation.py
+  python3 experiments/run_numpy_benchmark.py
+  ```
+- **PyTorch / Google Colab GPU スケールアップ学習（自動チェックポイント再開対応）**：
+  ```bash
+  python3 experiments/train_pytorch.py --device auto --steps 1200 --checkpoint-dir ./checkpoints
   ```

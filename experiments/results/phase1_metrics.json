@@ -1,0 +1,152 @@
+{
+  "num_concepts_dc": 16,
+  "ablation": {
+    "baseline_matrix_erm": {
+      "definition_keystone_acc": 1.0,
+      "apply_acc": 0.5105,
+      "valence_switch_acc": 0.493,
+      "potemkin_rate": 0.979,
+      "incoherence_score": 1.0
+    },
+    "cycle_only": {
+      "definition_keystone_acc": 1.0,
+      "apply_acc": 0.5102,
+      "valence_switch_acc": 0.494,
+      "potemkin_rate": 0.9795,
+      "incoherence_score": 0.0
+    },
+    "cf_aca_factorized_matrix": {
+      "definition_keystone_acc": 1.0,
+      "apply_acc": 0.5008,
+      "valence_switch_acc": 0.526,
+      "potemkin_rate": 0.9985,
+      "incoherence_score": 0.0
+    },
+    "cf_aca_nmdtu": {
+      "definition_keystone_acc": 1.0,
+      "apply_acc": 1.0,
+      "valence_switch_acc": 1.0,
+      "potemkin_rate": 0.0,
+      "incoherence_score": 0.0
+    }
+  },
+  "atg_rank_quantization_sweep": [
+    {
+      "rank": 1,
+      "theoretical_max_apply": 0.5312,
+      "potemkin_fp64": 0.9355,
+      "apply_fp64": 0.5323,
+      "potemkin_dyadic_b4": 0.9365,
+      "apply_dyadic_b4": 0.5317,
+      "potemkin_coarse_b0": 0.8755,
+      "apply_coarse_b0": 0.5623
+    },
+    {
+      "rank": 2,
+      "theoretical_max_apply": 0.5625,
+      "potemkin_fp64": 0.843,
+      "apply_fp64": 0.5785,
+      "potemkin_dyadic_b4": 0.8525,
+      "apply_dyadic_b4": 0.5737,
+      "potemkin_coarse_b0": 0.7935,
+      "apply_coarse_b0": 0.6032
+    },
+    {
+      "rank": 4,
+      "theoretical_max_apply": 0.625,
+      "potemkin_fp64": 0.724,
+      "apply_fp64": 0.638,
+      "potemkin_dyadic_b4": 0.7155,
+      "apply_dyadic_b4": 0.6422,
+      "potemkin_coarse_b0": 0.6895,
+      "apply_coarse_b0": 0.6552
+    },
+    {
+      "rank": 8,
+      "theoretical_max_apply": 0.75,
+      "potemkin_fp64": 0.4425,
+      "apply_fp64": 0.7788,
+      "potemkin_dyadic_b4": 0.428,
+      "apply_dyadic_b4": 0.786,
+      "potemkin_coarse_b0": 0.4695,
+      "apply_coarse_b0": 0.7652
+    },
+    {
+      "rank": 12,
+      "theoretical_max_apply": 0.875,
+      "potemkin_fp64": 0.217,
+      "apply_fp64": 0.8915,
+      "potemkin_dyadic_b4": 0.208,
+      "apply_dyadic_b4": 0.896,
+      "potemkin_coarse_b0": 0.2415,
+      "apply_coarse_b0": 0.8792
+    },
+    {
+      "rank": 16,
+      "theoretical_max_apply": 1.0,
+      "potemkin_fp64": 0.0,
+      "apply_fp64": 1.0,
+      "potemkin_dyadic_b4": 0.0305,
+      "apply_dyadic_b4": 0.9848,
+      "potemkin_coarse_b0": 0.033,
+      "apply_coarse_b0": 0.9835
+    },
+    {
+      "rank": 24,
+      "theoretical_max_apply": 1.0,
+      "potemkin_fp64": 0.0,
+      "apply_fp64": 1.0,
+      "potemkin_dyadic_b4": 0.0,
+      "apply_dyadic_b4": 1.0,
+      "potemkin_coarse_b0": 0.002,
+      "apply_coarse_b0": 0.999
+    },
+    {
+      "rank": 32,
+      "theoretical_max_apply": 1.0,
+      "potemkin_fp64": 0.0,
+      "apply_fp64": 1.0,
+      "potemkin_dyadic_b4": 0.0,
+      "apply_dyadic_b4": 1.0,
+      "potemkin_coarse_b0": 0.0005,
+      "apply_coarse_b0": 0.9998
+    }
+  ],
+  "long_context_memory_scaling": [
+    {
+      "context_length": 64,
+      "kv_cache_target_attn_mass": 0.43488,
+      "kv_cache_l2_error": 0.561,
+      "cf_aca_l2_error": 0.214,
+      "cf_aca_transient_fro_norm": 0.2526
+    },
+    {
+      "context_length": 256,
+      "kv_cache_target_attn_mass": 0.21732,
+      "kv_cache_l2_error": 0.7927,
+      "cf_aca_l2_error": 0.2431,
+      "cf_aca_transient_fro_norm": 0.3768
+    },
+    {
+      "context_length": 1024,
+      "kv_cache_target_attn_mass": 0.04432,
+      "kv_cache_l2_error": 0.9657,
+      "cf_aca_l2_error": 0.2463,
+      "cf_aca_transient_fro_norm": 0.4879
+    },
+    {
+      "context_length": 4096,
+      "kv_cache_target_attn_mass": 0.01825,
+      "kv_cache_l2_error": 0.9856,
+      "cf_aca_l2_error": 0.3081,
+      "cf_aca_transient_fro_norm": 0.4275
+    },
+    {
+      "context_length": 16384,
+      "kv_cache_target_attn_mass": 0.00417,
+      "kv_cache_l2_error": 0.9965,
+      "cf_aca_l2_error": 0.2101,
+      "cf_aca_transient_fro_norm": 0.2053
+    }
+  ]
+}
