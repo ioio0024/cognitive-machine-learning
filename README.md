@@ -1,6 +1,6 @@
 # Cognitive Machine Learning (認知機械学習理論)
 
-**― ポチョムキン理解とコンテキスト制限を克服するための数理・神経科学的調査、新AI理論 CF-ACA、神経修飾テンソル代数（ATG評価）、Lean 4 形式証明、および Phase 1 実証実験 ―**
+**― ポチョムキン理解とコンテキスト制限を克服するための数理・神経科学的調査、新AI理論 CF-ACA、神経修飾テンソル代数（ATG評価）、Lean 4 形式証明、および実証実験・自然言語反事実データセット ―**
 
 ## 1. 背景と問題意識
 
@@ -13,7 +13,7 @@
 3. **コンテキストサイズの制限と長文ハルシネーション**
    現在のTransformer系LLMは過去のやり取りや膨大な資料をそのままコンテキスト（KVキャッシュ）に逐語蓄積するため、公称ウィンドウ長よりはるかに短い長さで情報過剰圧縮（Over-squashing）・表現崩壊（Representational Collapse）・中間情報の喪失（Lost in the Middle）を起こす。対して人間は能動的忘却と構造的抽象化・メタ認知によって少ない記憶容量で整合性を維持している。
 
-本研究リポジトリでは、**現行機械学習の数理的限界**と**脳神経科学・多重線形テンソル幾何学（Arithmetic Tensor Geometry: ATG）**を統合した新理論 **CF-ACA（Causal-Factorized Active Cognitive Architecture：因果因数分解型・能動認知アーキテクチャ）** を構築し、**全24定理の Lean 4 形式証明（`0 sorry`）** および **Phase 1 勾配降下実証実験（4モデル比較・ATG臨界ランク相転移・長文能動忘却スケーリング）** までを一貫して収録している。
+本研究リポジトリでは、**現行機械学習の数理的限界**と**脳神経科学・多重線形テンソル幾何学（Arithmetic Tensor Geometry: ATG）**を統合した新理論 **CF-ACA（Causal-Factorized Active Cognitive Architecture：因果因数分解型・能動認知アーキテクチャ）** を構築し、**全24定理の Lean 4 形式証明（`0 sorry`）**、**Phase 1 勾配降下実証実験**、および**オラクル検証付き自然言語反事実データセット（計1,217組・4,868文）**を一貫して収録している。
 
 ---
 
@@ -53,13 +53,20 @@ cognitive-machine-learning/
 │       ├── Dendritic.lean                          # 点ニューロンの線形分離不可能性と二区画樹状突起 (ABDPU) の表現力証明
 │       ├── MemoryHomeostasis.lean                  # KVキャッシュ発散と能動的忘却による定数上界・メタ認知棄却の健全性証明
 │       └── NeuromodulatedTensor.lean               # 行列アフィンの回路切替不可能性・4階CPテンソル素子 (NMDTU)・ATGスペクトル下界証明
-├── experiments/                                    # Phase 1〜2 実証実験スイート（ローカル M4 Mac & Google Colab CUDA 両対応）
+├── experiments/                                    # Phase 1〜2 実証実験スイート & 自然言語反事実データセット
 │   ├── models.py                                   # NMDTU 4階テンソル素子・2進量子化・能動忘却メモリ・メタ認知ゲートの PyTorch 実装
 │   ├── tasks.py                                    # 3モード反事実ポチョムキンベンチマーク & DFA Myhill-Nerode 世界モデル課題
+│   ├── nl_dataset_loader.py                        # 自然言語反事実データセット (JSONL) 一括ローダー
 │   ├── train_pytorch.py                            # PyTorch 学習・ATGランクスイープ・Google Drive 自動チェックポイント再開ランナー
 │   ├── cf_aca_colab.ipynb                          # Google Colab (L4/A100/G4) 実行用ノートブック
 │   ├── run_numpy_benchmark.py                      # ローカル Apple Silicon 高速実測 & 3パネル相転移グラフ生成スクリプト
 │   ├── requirements.txt                            # Python 依存パッケージ定義
+│   ├── data/                                       # 外部API不要の自然言語反事実データセット（3領域・全16概念）
+│   │   ├── README.md                               # データスキーマと拡張手順
+│   │   ├── curated_potemkin_counterfactuals.jsonl  # 全16概念を網羅した日英厳選反事実シード（17組 = 68文）
+│   │   ├── generated_potemkin_nl_dataset.jsonl     # オラクル検証付き自然言語反事実データ（1,200組 = 4,800文）
+│   │   ├── generate_nl_counterfactuals.py          # 数理・音韻・ベイズ確率オラクル付き自然言語生成器
+│   │   └── dataset_summary.json                    # オラクル検証通過サマリ
 │   └── results/
 │       ├── phase1_metrics.json                     # 実測メトリクスデータ
 │       └── phase1_benchmark_plots.png              # 4モデル比較・ATGランク相転移・長文スケーリング診断プロット
@@ -76,6 +83,10 @@ cognitive-machine-learning/
 - **Phase 1 実証ベンチマーク＆相転移プロット生成（ローカル Mac）**：
   ```bash
   python3 experiments/run_numpy_benchmark.py
+  ```
+- **自然言語反事実データセットの検証・追加生成（外部 API 不要）**：
+  ```bash
+  python3 experiments/data/generate_nl_counterfactuals.py --num-quadruples 1200
   ```
 - **PyTorch / Google Colab GPU スケールアップ学習（自動チェックポイント再開対応）**：
   ```bash

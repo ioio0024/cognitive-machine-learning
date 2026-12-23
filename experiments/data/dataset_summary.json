@@ -1,0 +1,45 @@
+{
+  "generator": "CF-ACA Deterministic Oracle-Verified NL Counterfactual Generator",
+  "external_api_used": false,
+  "num_quadruples": 1200,
+  "total_paired_nl_instances": 4800,
+  "domain_distribution": {
+    "game_theory": 516,
+    "psychological_biases": 342,
+    "literary_techniques": 342
+  },
+  "concept_distribution": {
+    "pareto_optimality": 344,
+    "nash_equilibrium": 172,
+    "sunk_cost_fallacy": 171,
+    "base_rate_neglect": 171,
+    "abab_rhyme_scheme": 171,
+    "haiku_5_7_5": 171
+  },
+  "all_oracle_assertions_passed": true,
+  "curated_seed_records": 17,
+  "curated_seed_paired_instances": 68,
+  "curated_domains": [
+    "game_theory",
+    "literary_techniques",
+    "psychological_biases"
+  ],
+  "curated_unique_concepts": [
+    "abab_rhyme_scheme",
+    "alliteration",
+    "anchoring_bias",
+    "base_rate_neglect",
+    "chiasmus",
+    "confirmation_bias",
+    "dominant_strategy",
+    "framing_effect",
+    "gamblers_fallacy",
+    "haiku_5_7_5",
+    "nash_equilibrium",
+    "pareto_optimality",
+    "situational_irony",
+    "sunk_cost_fallacy",
+    "survivorship_bias",
+    "zero_sum_game"
+  ]
+}
