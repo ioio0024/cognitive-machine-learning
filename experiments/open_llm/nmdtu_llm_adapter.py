@@ -443,9 +443,8 @@ if TORCH_AVAILABLE:
             elif cfg.dtype == "float16":
                 load_kwargs["torch_dtype"] = torch.float16
             elif cfg.dtype == "auto" and device.type == "cuda":
-                load_kwargs["torch_dtype"] = (
-                    torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-                )
+                major, _ = torch.cuda.get_device_capability(0)
+                load_kwargs["torch_dtype"] = torch.bfloat16 if major >= 8 else torch.float16
             else:
                 load_kwargs["torch_dtype"] = torch.float32
 
