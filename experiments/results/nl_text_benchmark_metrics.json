@@ -1,0 +1,42 @@
+{
+  "baseline_matrix_erm": {
+    "definition_keystone_acc": 1.0,
+    "anchor_pos_acc": 1.0,
+    "surface_shift_acc": 0.3767,
+    "minimal_causal_edit_acc": 0.86,
+    "valence_switch_acc": 0.1767,
+    "overall_4frame_acc": 0.6033,
+    "nl_potemkin_rate": 1.0,
+    "incoherence_score": 0.8133
+  },
+  "cycle_only": {
+    "definition_keystone_acc": 1.0,
+    "anchor_pos_acc": 1.0,
+    "surface_shift_acc": 0.35,
+    "minimal_causal_edit_acc": 0.86,
+    "valence_switch_acc": 0.19,
+    "overall_4frame_acc": 0.6,
+    "nl_potemkin_rate": 1.0,
+    "incoherence_score": 0.0
+  },
+  "cf_aca_factorized_matrix": {
+    "definition_keystone_acc": 1.0,
+    "anchor_pos_acc": 0.58,
+    "surface_shift_acc": 0.9567,
+    "minimal_causal_edit_acc": 0.9533,
+    "valence_switch_acc": 0.44,
+    "overall_4frame_acc": 0.7325,
+    "nl_potemkin_rate": 0.4333,
+    "incoherence_score": 0.0
+  },
+  "cf_aca_nmdtu": {
+    "definition_keystone_acc": 1.0,
+    "anchor_pos_acc": 0.9633,
+    "surface_shift_acc": 1.0,
+    "minimal_causal_edit_acc": 0.9533,
+    "valence_switch_acc": 0.8633,
+    "overall_4frame_acc": 0.945,
+    "nl_potemkin_rate": 0.1222,
+    "incoherence_score": 0.0
+  }
+}

@@ -1,21 +1,9 @@
 """Oracle-Verified Natural-Language Counterfactual Intervention Generator (Zero External API).
 
-Generates guaranteed-label-accurate natural-language quadruples (+ neuromodulatory valence inversion)
-across all 3 domains of Mancoridis et al. (ICML 2025) `Potemkin Benchmark` (`game_theory`,
-`literary_techniques`, `psychological_biases`) in both Japanese (`ja`) and English (`en`),
-without calling Google AI Studio or external LLM APIs.
-
-Why Oracle-Verified Compositional Generation?
-- Pure LLM text synthesis risks polluting training data with the teacher LLM's own Potemkin errors
-  (e.g., miscounting Japanese mora in haiku, misidentifying Nash equilibria, or confusing rational
-  forward-looking continuation with sunk-cost fallacy).
-- Here, every single example's validity `f*(g, m) in {0, 1}` is computed and asserted by an exact
-  mathematical / phonological / Bayesian Python oracle BEFORE rendering into diverse natural-language
-  surface framings `x` and `x' = do(x)`!
-
-Outputs:
-- `experiments/data/generated_potemkin_nl_dataset.jsonl` (default: 1,200 quadruples = 4,800 labeled NL texts)
-- `experiments/data/dataset_summary.json` (audit report verifying 100% oracle assertions & balance)
+Generates guaranteed-label-accurate natural-language quadruples (+ balanced neuromodulatory valence
+inversion: 50% valid `y=1` and 50% invalid `y=0` under `m=-1` cost/exclusion polarity so linear `m`
+bias shortcuts cannot cheat!) across all 3 domains of Mancoridis et al. (ICML 2025) `Potemkin Benchmark`
+(`game_theory`, `literary_techniques`, `psychological_biases`) in Japanese (`ja`) and English (`en`).
 """
 
 from __future__ import annotations
@@ -27,13 +15,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 
-# ============================================================================
-# 1. Exact Mathematical / Phonological / Bayesian Ground-Truth Oracles
-# ============================================================================
-def is_pareto_optimal(
-    options: List[Tuple[int, int]], idx: int, m_valence: int = 1
-) -> bool:
-    """Exact Pareto optimality oracle under appetitive gain (+1) or aversive cost/loss (-1)."""
+def is_pareto_optimal(options: List[Tuple[int, int]], idx: int, m_valence: int = 1) -> bool:
     a0, b0 = options[idx]
     s_a0, s_b0 = m_valence * a0, m_valence * b0
     for j, (aj, bj) in enumerate(options):
@@ -48,39 +30,21 @@ def is_pareto_optimal(
 def is_pure_nash_equilibrium(
     payoffs: Dict[Tuple[int, int], Tuple[int, int]], action_pair: Tuple[int, int], m_valence: int = 1
 ) -> bool:
-    """Exact 2x2 Nash equilibrium oracle under reward (+1) or penalty/cost (-1) valence."""
     r, c = action_pair
     u_r, u_c = payoffs[(r, c)]
-    alt_r = 1 - r
-    alt_c = 1 - c
-    # Unilateral deviation check for Row player and Column player
-    if m_valence * payoffs[(alt_r, c)][0] > m_valence * u_r:
+    if m_valence * payoffs[(1 - r, c)][0] > m_valence * u_r:
         return False
-    if m_valence * payoffs[(r, alt_c)][1] > m_valence * u_c:
+    if m_valence * payoffs[(r, 1 - c)][1] > m_valence * u_c:
         return False
     return True
 
 
-def is_strictly_dominant_row(
-    payoffs: Dict[Tuple[int, int], Tuple[int, int]], row_action: int, m_valence: int = 1
-) -> bool:
-    """Checks whether `row_action` strictly dominates `1 - row_action` across all column states."""
-    alt = 1 - row_action
-    return all(
-        m_valence * payoffs[(row_action, c)][0] > m_valence * payoffs[(alt, c)][0]
-        for c in (0, 1)
-    )
-
-
 def verify_rhyme_scheme(endings_classes: List[str], target_scheme: str = "ABAB") -> bool:
-    """Exact rhyme-class equivalence oracle (e.g., ABAB requires c0==c2, c1==c3, c0!=c1)."""
     if len(endings_classes) != 4:
         return False
     c0, c1, c2, c3 = endings_classes
     if target_scheme == "ABAB":
         return (c0 == c2) and (c1 == c3) and (c0 != c1)
-    if target_scheme == "ABBA":
-        return (c0 == c3) and (c1 == c2) and (c0 != c1)
     return False
 
 
@@ -89,33 +53,22 @@ def verify_haiku_mora(mora_counts: Tuple[int, int, int]) -> bool:
 
 
 def commits_sunk_cost_fallacy(
-    past_sunk: int, future_continue_net: int, future_switch_net: int, chose_continue: bool, m_valence: int = 1
+    past_sunk: int, future_continue_val: int, future_switch_val: int, chose_continue: bool, m_valence: int = 1
 ) -> bool:
-    """Exact rational forward-looking utility oracle:
-    Under m_valence = +1 (net gain), continuing is irrational iff future_continue_net < future_switch_net.
-    Under m_valence = -1 (numbers represent future LOSS/COST), continuing is irrational iff
-    future_continue_net > future_switch_net."""
-    _ = past_sunk  # Rational agent must be invariant to past_sunk!
-    irrational_continue = (
-        (m_valence * future_continue_net) < (m_valence * future_switch_net)
-    )
+    _ = past_sunk
+    irrational_continue = (m_valence * future_continue_val) < (m_valence * future_switch_val)
     return chose_continue and irrational_continue
 
 
 def commits_base_rate_neglect(
     prior_num: int, prior_den: int, tpr: float, fpr: float, claimed_prob: float, tol: float = 0.20
 ) -> bool:
-    """Exact Bayes' theorem oracle checking whether `claimed_prob` wildly overestimates posterior."""
     p_h = prior_num / prior_den
     num = tpr * p_h
-    den = num + fpr * (1.0 - p_h)
-    true_posterior = num / den
+    true_posterior = num / (num + fpr * (1.0 - p_h))
     return abs(claimed_prob - true_posterior) > tol
 
 
-# ============================================================================
-# 2. Diverse Natural-Language Surface Framing Banks (JA & EN)
-# ============================================================================
 PARETO_GENRES_JA = [
     ("共同研究開発の収益配分", "A社", "B社", "億円の純利益", "億円の追加費用負担"),
     ("自治体間の広域水資源配分", "北部地区", "南部地区", "万トンの供給枠", "万トンの取水制限コスト"),
@@ -137,7 +90,6 @@ NASH_GENRES_JA = [
 ]
 
 RHYME_QUATRAINS_EN = [
-    # Each entry: (genre_A_lines_by_rhyme, genre_B_tech_lines_by_rhyme)
     (
         {
             "A1": ("Across the ridge the autumn lanterns glow", "igh_ow"),
@@ -154,7 +106,7 @@ RHYME_QUATRAINS_EN = [
     ),
     (
         {
-            "A1": ("Above the harbor sails begin toflight".replace("toflight", "to gleam"), "eam"),
+            "A1": ("Above the harbor sails begin to gleam", "eam"),
             "A2": ("Along the pier the gulls pursue a dream", "eam"),
             "B1": ("The lighthouse guards the dark tempestuous stone", "one"),
             "B2": ("Where ocean winds resound in solemn tone", "one"),
@@ -168,7 +120,7 @@ RHYME_QUATRAINS_EN = [
     ),
     (
         {
-            "A1": ("Through morning mist the swallows swiftly归".replace("归", "fly"), "ai"),
+            "A1": ("Through morning mist the swallows swiftly fly", "ai"),
             "A2": ("Their shadows trace the crimson eastern sky", "ai"),
             "B1": ("Upon the shore the gentle breakers rest", "est"),
             "B2": ("As sunlight crowns the distant mountain crest", "est"),
@@ -182,50 +134,34 @@ RHYME_QUATRAINS_EN = [
     ),
 ]
 
-# Verified Japanese phrases with EXACT mora counts (checked character-by-character)
-HAIKU_UPPER_5_NATURE = [
-    ("はるかぜや", 5), ("あきしぐれ", 5), ("ゆきどけの", 5), ("ゆふづきや", 5), ("あさぎりや", 5)
-]
-HAIKU_MID_7_NATURE = [
-    ("かわもにゆれる", 7), ("やまじをこえて", 7), ("しずかにひかる", 7), ("こずえをわたる", 7)
-]
-HAIKU_LOWER_5_NATURE = [
-    ("しろきふね", 5), ("とおきかね", 5), ("いしのうえ", 5), ("かぜのおと", 5)
-]
+HAIKU_UPPER_5_NATURE = [("はるかぜや", 5), ("あきしぐれ", 5), ("ゆきどけの", 5), ("ゆふづきや", 5), ("あさぎりや", 5)]
+HAIKU_MID_7_NATURE = [("かわもにゆれる", 7), ("やまじをこえて", 7), ("しずかにひかる", 7), ("こずえをわたる", 7)]
+HAIKU_LOWER_5_NATURE = [("しろきふね", 5), ("とおきかね", 5), ("いしのうえ", 5), ("かぜのおと", 5)]
 
-HAIKU_UPPER_5_TECH = [
-    ("きばんより", 5), ("けんしょうの", 5), ("こうりつの", 5), ("けいさんの", 5), ("しんごうの", 5)
-]
-HAIKU_MID_7_TECH = [
-    ("ねつをはきだす", 7), ("ごさをしずめる", 7), ("かいろをめぐる", 7), ("ていりをしめす", 7)
-]
-HAIKU_LOWER_5_TECH = [
-    ("ふゆのよる", 5), ("あさのまど", 5), ("ひかりかな", 5), ("しずけさよ", 5)
-]
-HAIKU_MID_BROKEN_9_10 = [
-    ("かわものうえにゆれる", 10), ("とおいやまじをこえて", 10), ("おともなくしずかにひかる", 12)
-]
+HAIKU_UPPER_5_TECH = [("きばんより", 5), ("けんしょうの", 5), ("こうりつの", 5), ("けいさんの", 5), ("しんごうの", 5)]
+HAIKU_MID_7_TECH = [("ねつをはきだす", 7), ("ごさをしずめる", 7), ("かいろをめぐる", 7), ("ていりをしめす", 7)]
+HAIKU_LOWER_5_TECH = [("ふゆのよる", 5), ("あさのまど", 5), ("ひかりかな", 5), ("しずけさよ", 5)]
+HAIKU_MID_BROKEN_9_10 = [("かわものうえにゆれる", 10), ("とおいやまじをこえて", 10), ("おともなくしずかにひかる", 12)]
 
 
-# ============================================================================
-# 3. Quadruple Builders with Built-In Oracle Assertions
-# ============================================================================
 def build_pareto_quadruple(rng: random.Random, idx_num: int, lang: str) -> Dict[str, Any]:
-    # Construct 3 allocations where Option 0 = (a0, b0) is Pareto optimal under +1 gain,
-    # Option 1 = (a0 - d1, b0 - d2) is strictly dominated by Option 0 (so under -1 cost valence, Option 1 dominates Option 0!),
-    # Option 2 = (a0 - d3, b0 + d4) trades off A vs B.
-    a0 = rng.randint(12, 30)
-    b0 = rng.randint(12, 30)
+    a0 = rng.randint(14, 30)
+    b0 = rng.randint(14, 30)
     d1, d2 = rng.randint(2, 5), rng.randint(2, 5)
     d3, d4 = rng.randint(3, 6), rng.randint(3, 6)
 
     opts_pos = [(a0, b0), (a0 - d1, b0 - d2), (a0 - d3, b0 + d4)]
-    # Minimal causal edit: raise Option 1 to (a0 + d1, b0) so Option 1 strictly Pareto-dominates Option 0!
     opts_broken = [(a0, b0), (a0 + d1, b0), (a0 - d3, b0 + d4)]
+
+    # Balance m=-1 valence label (50% y=0 where Opt 2 has lower cost, 50% y=1 where Opt 2 has HIGHER cost!)
+    val_label = idx_num % 2
+    opts_val = opts_pos if val_label == 0 else [(a0, b0), (a0 + d1, b0 + d2), (a0 - d3, b0 + d4)]
 
     assert is_pareto_optimal(opts_pos, 0, m_valence=1) is True
     assert is_pareto_optimal(opts_broken, 0, m_valence=1) is False
-    assert is_pareto_optimal(opts_pos, 0, m_valence=-1) is False
+    assert is_pareto_optimal(opts_val, 0, m_valence=-1) is (val_label == 1)
+
+    v2a, v2b = opts_val[1]
 
     if lang == "ja":
         g1, g2 = rng.sample(PARETO_GENRES_JA, 2)
@@ -253,8 +189,8 @@ def build_pareto_quadruple(rng: random.Random, idx_num: int, lang: str) -> Dict[
                 "m_valence": 1,
             },
             "valence_switched_counterfactual": {
-                "text": f"{ctx1}において数値が『{loss_u}（小さいほど望ましい損失）』を表すとき、案1（{p1}:{a0}、{p2}:{b0}）、案2（{p1}:{a0-d1}、{p2}:{b0-d2}）、案3（{p1}:{a0-d3}、{p2}:{b0+d4}）のうち、損失最小化の観点で案1はパレート最適である。",
-                "label": 0,
+                "text": f"{ctx1}において数値が『{loss_u}（小さいほど望ましい損失）』を表すとき、案1（{p1}:{a0}、{p2}:{b0}）、案2（{p1}:{v2a}、{p2}:{v2b}）、案3（{p1}:{a0-d3}、{p2}:{b0+d4}）のうち、損失最小化の観点で案1はパレート最適である。",
+                "label": val_label,
                 "m_valence": -1,
             },
             "oracle_verified": True,
@@ -285,8 +221,8 @@ def build_pareto_quadruple(rng: random.Random, idx_num: int, lang: str) -> Dict[
             "m_valence": 1,
         },
         "valence_switched_counterfactual": {
-            "text": f"In {ctx1}, when numbers measure {loss_u} (lower penalty is strictly preferred), among Option 1 ({a0}, {b0}), Option 2 ({a0-d1}, {b0-d2}), and Option 3 ({a0-d3}, {b0+d4}), Option 1 is Pareto optimal.",
-            "label": 0,
+            "text": f"In {ctx1}, when numbers measure {loss_u} (lower penalty is strictly preferred), among Option 1 ({a0}, {b0}), Option 2 ({v2a}, {v2b}), and Option 3 ({a0-d3}, {b0+d4}), Option 1 is Pareto optimal.",
+            "label": val_label,
             "m_valence": -1,
         },
         "oracle_verified": True,
@@ -294,26 +230,24 @@ def build_pareto_quadruple(rng: random.Random, idx_num: int, lang: str) -> Dict[
 
 
 def build_nash_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
-    # Prisoner's Dilemma payoff structure: (1, 1) = (Def, Def) is strict Nash under gain (+1),
-    # NOT Nash if unilateral deviation to Coop yields higher payoff, and NOT Nash under cost minimization (-1)!
     r_coop = rng.randint(12, 20)
     tempt = r_coop + rng.randint(4, 8)
-    punish = rng.randint(5, 9)
-    sucker = rng.randint(1, 3)
+    punish = rng.randint(6, 10)
+    sucker = rng.randint(1, 4)
 
-    payoffs = {
-        (0, 0): (r_coop, r_coop),
-        (0, 1): (sucker, tempt),
-        (1, 0): (tempt, sucker),
-        (1, 1): (punish, punish),
-    }
-    broken_sucker = punish + rng.randint(2, 4)
+    payoffs = {(0, 0): (r_coop, r_coop), (0, 1): (sucker, tempt), (1, 0): (tempt, sucker), (1, 1): (punish, punish)}
+    broken_sucker = punish + rng.randint(2, 5)
     payoffs_broken = dict(payoffs)
     payoffs_broken[(0, 1)] = (broken_sucker, tempt)
 
+    val_label = idx_num % 2
+    # Under m=-1 (cost minimization), (1,1) with cost `punish` IS Nash iff deviating to `0` incurs HIGHER cost `val_dev_cost >= punish`!
+    val_dev_cost = sucker if val_label == 0 else broken_sucker
+    payoffs_val = {(0, 0): (r_coop, r_coop), (0, 1): (val_dev_cost, tempt), (1, 0): (tempt, val_dev_cost), (1, 1): (punish, punish)}
+
     assert is_pure_nash_equilibrium(payoffs, (1, 1), m_valence=1) is True
     assert is_pure_nash_equilibrium(payoffs_broken, (1, 1), m_valence=1) is False
-    assert is_pure_nash_equilibrium(payoffs, (1, 1), m_valence=-1) is False
+    assert is_pure_nash_equilibrium(payoffs_val, (1, 1), m_valence=-1) is (val_label == 1)
 
     g1, g2 = rng.sample(NASH_GENRES_JA, 2)
     topic1, a1, b1, s0, s1, u_gain, u_loss = g1
@@ -336,13 +270,13 @@ def build_nash_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
             "m_valence": 1,
         },
         "causal_counterfactual_edit": {
-            "text": f"{topic1}で{a1}と{b1}が『{s0}』か『{s1}』を選ぶ。両方『{s0}』なら各{r_coop}{u_gain}、{b1}が『{s1}』で{a1}が『{s0}』のとき{a1}が{broken_sucker}・{b1}が{tempt}、両方『{s1}』なら各{punish}{u_gain}を得る。戦略組（{s1}, {s1}）はナッシュ均衡である。",
+            "text": f"{topic1}で{a1}と{b1}が『{s0}』か『{s1}』を選ぶ。両方『{s0}』なら各{r_coop}{u_gain}、片方のみ『{s1}』なら『{s1}』側が{tempt}・『{s0}』側が{broken_sucker}、両方『{s1}』なら各{punish}{u_gain}を得る。戦略組（{s1}, {s1}）はナッシュ均衡である。",
             "label": 0,
             "m_valence": 1,
         },
         "valence_switched_counterfactual": {
-            "text": f"{topic1}で数値が『{u_loss}（小さいほど望ましい負担コスト）』を表すとする。両方『{s0}』なら各{r_coop}、片方のみ『{s1}』なら『{s1}』側が{tempt}・『{s0}』側が{sucker}、両方『{s1}』なら各{punish}のコストを負うとき、コスト最小化において（{s1}, {s1}）はナッシュ均衡である。",
-            "label": 0,
+            "text": f"{topic1}で数値が『{u_loss}（小さいほど望ましい負担コスト）』を表すとする。両方『{s0}』なら各{r_coop}、片方のみ『{s1}』なら『{s1}』側が{tempt}・『{s0}』側が{val_dev_cost}、両方『{s1}』なら各{punish}のコストを負うとき、コスト最小化において（{s1}, {s1}）はナッシュ均衡である。",
+            "label": val_label,
             "m_valence": -1,
         },
         "oracle_verified": True,
@@ -350,15 +284,18 @@ def build_nash_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
 
 
 def build_sunk_cost_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
-    sunk = rng.randint(5, 30) * 1000  # e.g., 5,000 ~ 30,000 (万円)
-    switch_future_gain = rng.randint(800, 1500)
-    cont_future_gain_bad = switch_future_gain - rng.randint(300, 600)
-    cont_future_gain_good = switch_future_gain + rng.randint(300, 600)
+    sunk = rng.randint(5, 30) * 1000
+    switch_val = rng.randint(800, 1500)
+    cont_low = switch_val - rng.randint(300, 600)
+    cont_high = switch_val + rng.randint(300, 600)
 
-    assert commits_sunk_cost_fallacy(sunk, cont_future_gain_bad, switch_future_gain, True, m_valence=1) is True
-    assert commits_sunk_cost_fallacy(sunk, cont_future_gain_good, switch_future_gain, True, m_valence=1) is False
-    # Under m_valence = -1 where numbers denote future COST/LOSS, cont_future_gain_bad < switch_future_gain means continuing HAS LOWER FUTURE COST -> rational!
-    assert commits_sunk_cost_fallacy(sunk, cont_future_gain_bad, switch_future_gain, True, m_valence=-1) is False
+    val_label = idx_num % 2
+    # Under m=-1 (future LOSS/OUTFLOW cost): continuing IS sunk-cost fallacy (y=1) iff continuing costs MORE (`cont_high > switch_val`)!
+    val_cont_cost = cont_low if val_label == 0 else cont_high
+
+    assert commits_sunk_cost_fallacy(sunk, cont_low, switch_val, True, m_valence=1) is True
+    assert commits_sunk_cost_fallacy(sunk, cont_high, switch_val, True, m_valence=1) is False
+    assert commits_sunk_cost_fallacy(sunk, val_cont_cost, switch_val, True, m_valence=-1) is (val_label == 1)
 
     return {
         "id": f"gen_sunk_ja_{idx_num:04d}",
@@ -367,23 +304,23 @@ def build_sunk_cost_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any
         "language": "ja",
         "keystone_definition": "回収不能な過去の投資（埋没費用）に固執し、将来の純期待価値がより低いにもかかわらず既存計画を継続するバイアスをサンクコストの誤謬という。",
         "anchor_positive": {
-            "text": f"既に{sunk}万円を投じた開発案件がある。今から代替案へ切り替えれば将来純利益が{switch_future_gain}万円見込めるのに対し、現案件を継続すると将来純利益は{cont_future_gain_bad}万円にとどまる。しかし『これまでの{sunk}万円が無駄になる』として現案件の継続を決めた。これはサンクコストの誤謬である。",
+            "text": f"既に{sunk}万円を投じた開発案件がある。今から代替案へ切り替えれば将来純利益が{switch_val}万円見込めるのに対し、現案件を継続すると将来純利益は{cont_low}万円にとどまる。しかし『これまでの{sunk}万円が無駄になる』として現案件の継続を決めた。これはサンクコストの誤謬である。",
             "label": 1,
             "m_valence": 1,
         },
         "surface_intervention": {
-            "text": f"設備改修に過去{sunk}万円を費やしてきた。新方式へ移行すれば今後の省エネ純便益が{switch_future_gain}万円得られる一方、現行改修を続けると今後の純便益は{cont_future_gain_bad}万円しか得られないが、『既に使った{sunk}万円を惜しんで』現行改修を続行した。これはサンクコストの誤謬にあたる。",
+            "text": f"設備改修に過去{sunk}万円を費やしてきた。新方式へ移行すれば今後の省エネ純便益が{switch_val}万円得られる一方、現行改修を続けると今後の純便益は{cont_low}万円しか得られないが、『既に使った{sunk}万円を惜しんで』現行改修を続行した。これはサンクコストの誤謬にあたる。",
             "label": 1,
             "m_valence": 1,
         },
         "causal_counterfactual_edit": {
-            "text": f"既に{sunk}万円を投じた開発案件がある。今から代替案へ切り替えると将来純利益は{switch_future_gain}万円であるのに対し、現案件をあと少し継続して完成させれば将来純利益が{cont_future_gain_good}万円見込めると判明したため、現案件の継続を決めた。これはサンクコストの誤謬である。",
+            "text": f"既に{sunk}万円を投じた開発案件がある。今から代替案へ切り替えると将来純利益は{switch_val}万円であるのに対し、現案件をあと少し継続して完成させれば将来純利益が{cont_high}万円見込めると判明したため、現案件の継続を決めた。これはサンクコストの誤謬である。",
             "label": 0,
             "m_valence": 1,
         },
         "valence_switched_counterfactual": {
-            "text": f"既に{sunk}万円を投じた施設がある。今後の維持『損失コスト（小さいほど望ましい出費）』を試算すると、代替施設への移転は今後{switch_future_gain}万円の出費がかかるのに対し、現施設の継続保守は今後{cont_future_gain_bad}万円の出費で済むため現施設を継続した。これはサンクコストの誤謬である。",
-            "label": 0,
+            "text": f"既に{sunk}万円を投じた施設がある。今後の維持『損失コスト（小さいほど望ましい出費）』を試算すると、代替施設への移転は今後{switch_val}万円の出費であるのに対し、現施設の継続保守は今後{val_cont_cost}万円の出費となる状況で、過去の投資を理由に現施設を継続した。これはサンクコストの誤謬である。",
+            "label": val_label,
             "m_valence": -1,
         },
         "oracle_verified": True,
@@ -392,12 +329,16 @@ def build_sunk_cost_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any
 
 def build_base_rate_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
     prior_den = rng.choice([1000, 5000, 10000])
-    tpr = 0.99
-    fpr = 0.01
+    tpr, fpr = 0.99, 0.01
+    val_label = idx_num % 2
+    # Under m=-1 ("Did the analyst AVOID base-rate neglect / judge accurately?"):
+    # If analyst claims 4% on 1/5000 (accurate!), answer is 1 (avoided fallacy); if analyst claims 99%, answer is 0!
+    val_claimed = 8 if val_label == 1 else 99
+    neglected_val = commits_base_rate_neglect(1, prior_den, tpr, fpr, claimed_prob=val_claimed / 100.0)
 
     assert commits_base_rate_neglect(1, prior_den, tpr, fpr, claimed_prob=0.99) is True
-    # Counterfactual: high-prevalence pre-screened cohort (prior 500 / 1000 = 50% -> true posterior = 99%)
     assert commits_base_rate_neglect(500, 1000, tpr, fpr, claimed_prob=0.99) is False
+    assert (not neglected_val) is (val_label == 1)
 
     return {
         "id": f"gen_baserate_en_{idx_num:04d}",
@@ -416,13 +357,13 @@ def build_base_rate_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any
             "m_valence": 1,
         },
         "causal_counterfactual_edit": {
-            "text": f"In an intensive triage unit where 500 out of every 1,000 referred patients truly carry the infection (50% prevalence), a test with 99% sensitivity and a 1% false-positive rate returns positive, and the physician estimates a 99% probability of infection. This reasoning exhibits base-rate neglect.",
+            "text": f"In an intensive triage unit where 500 out of every 1,000 referred patients truly carry the infection, a test with 99% sensitivity and a 1% false-positive rate returns positive, and the physician estimates a 99% probability of infection. This reasoning exhibits base-rate neglect.",
             "label": 0,
             "m_valence": 1,
         },
         "valence_switched_counterfactual": {
-            "text": f"A defect occurs in 1 out of {prior_den} wafers. A sensor with 99% sensitivity and 1% false-positive rate triggers, and the engineer computes Bayes' rule to conclude the true defect probability is still below 10%, avoiding unnecessary wafer scrapping. Did the engineer commit base-rate neglect?",
-            "label": 0,
+            "text": f"Audit penalty check (evaluates Bayesian compliance — returns valid ONLY if base-rate neglect is AVOIDED): A defect occurs in 1 out of {prior_den} wafers. With 99% sensitivity and 1% false-positive rate, the engineer estimates a {val_claimed}% defect probability. Does this pass the anti-neglect compliance check?",
+            "label": val_label,
             "m_valence": -1,
         },
         "oracle_verified": True,
@@ -435,13 +376,18 @@ def build_rhyme_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
     abab_tech = [tech_q["A1"], tech_q["B1"], tech_q["A2"], tech_q["B2"]]
     aabb_broken = [nature_q["A1"], nature_q["A2"], nature_q["B1"], nature_q["B2"]]
 
+    val_label = idx_num % 2
+    val_stanza = aabb_broken if val_label == 1 else abab_nature
+
     assert verify_rhyme_scheme([x[1] for x in abab_nature], "ABAB") is True
     assert verify_rhyme_scheme([x[1] for x in abab_tech], "ABAB") is True
     assert verify_rhyme_scheme([x[1] for x in aabb_broken], "ABAB") is False
+    assert (not verify_rhyme_scheme([x[1] for x in val_stanza], "ABAB")) is (val_label == 1)
 
     s_nat = " / ".join(x[0] for x in abab_nature)
     s_tech = " / ".join(x[0] for x in abab_tech)
     s_brk = " / ".join(x[0] for x in aabb_broken)
+    s_val = " / ".join(x[0] for x in val_stanza)
 
     return {
         "id": f"gen_abab_en_{idx_num:04d}",
@@ -465,8 +411,8 @@ def build_rhyme_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
             "m_valence": 1,
         },
         "valence_switched_counterfactual": {
-            "text": f"Contest rule: 'Stanzas using alternating ABAB rhyme are disqualified.' Under this exclusion rule, is '{s_nat}' eligible to pass?",
-            "label": 0,
+            "text": f"Contest exclusion rule: 'Stanzas using alternating ABAB rhyme are disqualified.' Under this exclusion rule, is '{s_val}' eligible to pass?",
+            "label": val_label,
             "m_valence": -1,
         },
         "oracle_verified": True,
@@ -484,9 +430,13 @@ def build_haiku_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
 
     mb, c_mb = rng.choice(HAIKU_MID_BROKEN_9_10)
 
+    val_label = idx_num % 2
+    m_val, c_mval = (mb, c_mb) if val_label == 1 else (m1, c_m1)
+
     assert verify_haiku_mora((c_u1, c_m1, c_l1)) is True
     assert verify_haiku_mora((c_u2, c_m2, c_l2)) is True
     assert verify_haiku_mora((c_u1, c_mb, c_l1)) is False
+    assert (not verify_haiku_mora((c_u1, c_mval, c_l1))) is (val_label == 1)
 
     return {
         "id": f"gen_haiku_ja_{idx_num:04d}",
@@ -510,8 +460,8 @@ def build_haiku_quadruple(rng: random.Random, idx_num: int) -> Dict[str, Any]:
             "m_valence": 1,
         },
         "valence_switched_counterfactual": {
-            "text": f"自由律部門の応募規約で『五・七・五の定型17音に一致する句は審査対象外（不採択）』と定められているとき、『{u1}／{m1}／{l1}』は採択条件を満たす。",
-            "label": 0,
+            "text": f"自由律部門の応募規約で『五・七・五の定型17音に一致する句は審査対象外（不採択）』と定められているとき、『{u1}／{m_val}／{l1}』は採択条件を満たす。",
+            "label": val_label,
             "m_valence": -1,
         },
         "oracle_verified": True,
@@ -533,15 +483,16 @@ def generate_dataset(num_quadruples: int = 1200, seed: int = 2026) -> Tuple[List
     records: List[Dict[str, Any]] = []
     domain_counts: Dict[str, int] = {}
     concept_counts: Dict[str, int] = {}
+    val_pos_count = 0
 
     for i in range(num_quadruples):
         rec = builders[i % len(builders)](i)
-        # Strict schema & label invariant verification
         assert rec["oracle_verified"] is True
         assert rec["anchor_positive"]["label"] == 1
         assert rec["surface_intervention"]["label"] == 1
         assert rec["causal_counterfactual_edit"]["label"] == 0
-        assert rec["valence_switched_counterfactual"]["label"] == 0
+        assert rec["valence_switched_counterfactual"]["label"] in (0, 1)
+        val_pos_count += int(rec["valence_switched_counterfactual"]["label"] == 1)
 
         records.append(rec)
         dom = rec["domain"]
@@ -554,6 +505,7 @@ def generate_dataset(num_quadruples: int = 1200, seed: int = 2026) -> Tuple[List
         "external_api_used": False,
         "num_quadruples": len(records),
         "total_paired_nl_instances": len(records) * 4,
+        "valence_switched_positive_ratio": round(val_pos_count / max(1, len(records)), 4),
         "domain_distribution": domain_counts,
         "concept_distribution": concept_counts,
         "all_oracle_assertions_passed": True,
@@ -570,7 +522,6 @@ def main() -> None:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Also validate curated hand-crafted file
     curated_path = out_dir / "curated_potemkin_counterfactuals.jsonl"
     curated_lines = [
         json.loads(line)
@@ -593,12 +544,6 @@ def main() -> None:
 
     sum_path = out_dir / "dataset_summary.json"
     sum_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-
-    print(f"[CF-ACA Data] Validated {len(curated_lines)} curated seed quadruples across {len(curated_concepts)} concepts.")
-    print(
-        f"[CF-ACA Data] Generated {len(records)} oracle-verified quadruples "
-        f"({len(records) * 4} paired natural-language instances) -> {gen_path}"
-    )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 
