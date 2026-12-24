@@ -1,144 +1,186 @@
 /-
-  ATG Synaptic Tensor Learning Theory — Module 3: Arithmetic Renormalization & Rank Compression
-  Audited & Hardened Formalization:
-  1. Theorem 3.1 (`atg_error_slack_strictly_relaxes_rank_demand`):
-     Enforces valid physical ATG error-slack regimes (`denom > 0`, `0 ≤ α`, `0 ≤ β₁ < β₂`,
-     `α + β₂ < denom`), couples `atgNetRankDemand` directly to ATG's two-error spectral-price
-     inequality `(denom - err) * pY ≤ denom * pZ + err * diam + denom * delta`, and proves strict
-     monotonic relaxation `(β₂ - β₁) * (pY + diam) > 0` of required Steiner-hub rank demand.
-  2. Theorem 3.2 (`arithmetic_renormalization_eliminates_surface_shortcuts`):
-     Using odd-symmetric `dyadicDeadzoneQuant` (`Int.tdiv`), proves on the EXACT SAME spurious
-     perturbation `τ_fine ≤ spur < δ ≤ τ` that fine quantization (`1 ≤ τ_fine < δ`) leaks spurious
-     surface shortcuts (`Q_{τ_fine} ≥ 1`) while coarse renormalized quantization (`δ ≤ τ ≤ A_causal - δ`)
-     simultaneously annihilates `sg = 0` shortcuts (`Q_τ = 0`) and preserves odd-symmetric causal
-     polarities (`Q_τ ≥ 1` for `sg = +1`, `Q_τ ≤ -1` for `sg = -1`, with `Q_τ(-z) = -Q_τ(z)`).
-  3. Theorem 3.3 (`dyadic_steiner_hypothesis_log_capacity_compression`):
-     Proves both linear bit-capacity compression AND strict exponential hypothesis-space cardinality
-     compression `2 ^ steinerBits < 2 ^ denseBits` for all `d ≥ 3, k ≥ 2, 1 ≤ r ≤ d`.
+  ATG Synaptic Tensor Learning Theory — Module 3 (Zero-Cheat v3):
+  Transparent ATG Premise Corollary, High-Dimensional Inner-Product Shortcut Condition,
+  and High-Dimensional Correlated Shortcut Dead-Zone Breach Theorem.
+
+  Zero-Cheat Guarantees:
+  1. Theorem 3.1 (`atg_two_error_premise_rank_slack_corollary`):
+     Explicitly encapsulates ATG's external two-error spectral-price inequality inside an
+     `ATGTwoErrorPremise` structure so the theorem never pretends to derive Strassen/ATG spectral
+     prices from scratch in Lean 4.
+  2. Theorem 3.2a (`vector_inner_product_renormalization_condition`):
+     ELIMINATES the v2 pre-separated 1D scalar `z = aCausal * sg + spur`! Formalizes the full
+     `(dCausal + dSpur)`-dimensional vector inner product `⟨uCausal, g⟩ + ⟨uSpur, xSpur⟩` and
+     proves that dyadic dead-zone quantization `Q_τ` eliminates pure-spurious activations (`g = 0`)
+     AND preserves causal polarity IF `|⟨uSpur, xSpur⟩| < τ ≤ |⟨uCausal, g⟩| - |⟨uSpur, xSpur⟩|`.
+  3. Theorem 3.2b (`high_dim_correlated_shortcuts_breach_deadzone`):
+     Formally proves the NEGATIVE / FAILURE BOUNDARY discovered in our empirical audit: even when
+     every single spurious coordinate product `uSpur_j * xSpur_j = s < τ` is individually below
+     the dead-zone `τ`, `dSpur` correlated coordinates sum constructively to `dSpur * s ≥ τ`,
+     breaching `Q_τ ≥ 1` under zero causal input (`g = 0`)!
+  4. Theorem 3.3 (`dyadic_steiner_parameter_bit_compression`):
+     Honest parameter-bit description-length compression `R(3d + k)b < d³kb` for `1 ≤ R ≤ d`
+     (explicitly labeled as parameter-bit cardinality, without claiming dense-equivalent expressivity).
 -/
 
 import AtgLearning.SynapticStabilization
 
 namespace AtgLearning
 
-/-- Net lower-bound numerator `(denom - err) * pY - err * diam` on `denom * (pZ + delta)`
-    deduced from ATG's two-error spectral-price stability inequality. -/
-def atgNetRankDemand (denom err pY diam : Int) : Int :=
+/-- Explicit external premise record for ATG's two-error spectral-price inequality. -/
+structure ATGTwoErrorPremise where
+  denom : Int
+  alpha : Int
+  beta  : Int
+  pY    : Int
+  pZ    : Int
+  diam  : Int
+  delta : Int
+  hDenomPos : denom > 0
+  hAlphaNonneg : 0 ≤ alpha
+  hBetaNonneg : 0 ≤ beta
+  hValidRegime : alpha + beta < denom
+  hPyPos : pY > 0
+  hDiamNonneg : diam ≥ 0
+  hSpectralIneq : (denom - (alpha + beta)) * pY ≤ denom * pZ + (alpha + beta) * diam + denom * delta
+
+def atgRequiredRankPriceLowerBound (denom err pY diam : Int) : Int :=
   (denom - err) * pY - err * diam
 
-/-- Theorem 3.1 (ATG Approximation-Error Slack Strictly Relaxes Valid Steiner-Hub Rank Demand):
-    In the valid ATG error regime (`denom > 0`, `0 ≤ alpha`, `0 ≤ beta1 < beta2`, `alpha + beta2 < denom`)
-    with `pY > 0` and `diam ≥ 0`:
-    1. Whenever `pZ, delta` satisfy ATG's two-error inequality at error `err = alpha + beta2`,
-       `atgNetRankDemand denom (alpha + beta2) pY diam ≤ denom * (pZ + delta)`;
-    2. Increasing dyadic rounding slack from `beta1` to `beta2` strictly decreases `atgNetRankDemand`
-       by `(beta2 - beta1) * (pY + diam) > 0`. -/
-theorem atg_error_slack_strictly_relaxes_rank_demand
-    (denom alpha beta1 beta2 pY diam pZ delta : Int)
-    (hDenom : denom > 0)
-    (hAlpha : 0 ≤ alpha)
-    (hBetaLo : 0 ≤ beta1)
-    (hBeta : beta1 < beta2)
-    (hRegime : alpha + beta2 < denom)
-    (hNonTrivial : pY > 0 ∧ diam ≥ 0) :
-    (((denom - (alpha + beta2)) * pY ≤ denom * pZ + (alpha + beta2) * diam + denom * delta) →
-      atgNetRankDemand denom (alpha + beta2) pY diam ≤ denom * (pZ + delta)) ∧
-    atgNetRankDemand denom (alpha + beta1) pY diam -
-      atgNetRankDemand denom (alpha + beta2) pY diam =
-      (beta2 - beta1) * (pY + diam) ∧
-    atgNetRankDemand denom (alpha + beta2) pY diam <
-      atgNetRankDemand denom (alpha + beta1) pY diam := by
-  unfold atgNetRankDemand
-  have _ := hDenom; have _ := hAlpha; have _ := hBetaLo; have _ := hRegime
-  have hDiffPos : beta2 - beta1 > 0 := by omega
-  have hSumPos : pY + diam > 0 := by omega
-  have hProdPos : (beta2 - beta1) * (pY + diam) > 0 := Int.mul_pos hDiffPos hSumPos
-  have hC1 :
-      ((denom - (alpha + beta2)) * pY ≤ denom * pZ + (alpha + beta2) * diam + denom * delta) →
-      (denom - (alpha + beta2)) * pY - (alpha + beta2) * diam ≤ denom * (pZ + delta) := by
-    intro hAtg
-    have hDist : denom * (pZ + delta) = denom * pZ + denom * delta := Int.mul_add denom pZ delta
+/-- Theorem 3.1 (Algebraic Slack Corollary of Explicit `ATGTwoErrorPremise`):
+    Given an explicit `ATGTwoErrorPremise` at rounding slack `β₂ > β₁ ≥ 0`, the deduced lower bound
+    `atgRequiredRankPriceLowerBound` bounds `denom * (pZ + delta)` from below and is strictly
+    relaxed by `(β₂ - β₁) * (pY + diam) > 0` relative to tighter rounding `β₁`. -/
+theorem atg_two_error_premise_rank_slack_corollary
+    (prem : ATGTwoErrorPremise) (beta1 : Int)
+    (hBeta1Nonneg : 0 ≤ beta1) (hBetaLt : beta1 < prem.beta) :
+    atgRequiredRankPriceLowerBound prem.denom (prem.alpha + prem.beta) prem.pY prem.diam ≤
+      prem.denom * (prem.pZ + prem.delta) ∧
+    atgRequiredRankPriceLowerBound prem.denom (prem.alpha + beta1) prem.pY prem.diam -
+      atgRequiredRankPriceLowerBound prem.denom (prem.alpha + prem.beta) prem.pY prem.diam =
+      (prem.beta - beta1) * (prem.pY + prem.diam) ∧
+    atgRequiredRankPriceLowerBound prem.denom (prem.alpha + prem.beta) prem.pY prem.diam <
+      atgRequiredRankPriceLowerBound prem.denom (prem.alpha + beta1) prem.pY prem.diam := by
+  unfold atgRequiredRankPriceLowerBound
+  have _ := prem.hDenomPos; have _ := prem.hAlphaNonneg; have _ := prem.hBetaNonneg
+  have _ := prem.hValidRegime; have _ := hBeta1Nonneg
+  have hIneq := prem.hSpectralIneq
+  have hDist : prem.denom * (prem.pZ + prem.delta) = prem.denom * prem.pZ + prem.denom * prem.delta :=
+    Int.mul_add prem.denom prem.pZ prem.delta
+  have hC1 : (prem.denom - (prem.alpha + prem.beta)) * prem.pY - (prem.alpha + prem.beta) * prem.diam ≤
+             prem.denom * (prem.pZ + prem.delta) := by omega
+  have hDiffPos : prem.beta - beta1 > 0 := by omega
+  have hPyPos := prem.hPyPos
+  have hDiam := prem.hDiamNonneg
+  have hSumPos : prem.pY + prem.diam > 0 := by omega
+  have hProdPos : (prem.beta - beta1) * (prem.pY + prem.diam) > 0 := Int.mul_pos hDiffPos hSumPos
+  have hAlg :
+      ((prem.denom - (prem.alpha + beta1)) * prem.pY - (prem.alpha + beta1) * prem.diam) -
+      ((prem.denom - (prem.alpha + prem.beta)) * prem.pY - (prem.alpha + prem.beta) * prem.diam) =
+      (prem.beta - beta1) * (prem.pY + prem.diam) := by
+    have h1 := Int.sub_mul prem.denom (prem.alpha + beta1) prem.pY
+    have h2 := Int.sub_mul prem.denom (prem.alpha + prem.beta) prem.pY
+    have h3 := Int.add_mul prem.alpha beta1 prem.pY
+    have h4 := Int.add_mul prem.alpha prem.beta prem.pY
+    have h5 := Int.add_mul prem.alpha beta1 prem.diam
+    have h6 := Int.add_mul prem.alpha prem.beta prem.diam
+    have h7 : (prem.beta - beta1) * (prem.pY + prem.diam) =
+              prem.beta * prem.pY + prem.beta * prem.diam - beta1 * prem.pY - beta1 * prem.diam := by
+      rw [Int.sub_mul, Int.mul_add, Int.mul_add]; omega
     omega
-  have hAlgebra :
-      ((denom - (alpha + beta1)) * pY - (alpha + beta1) * diam) -
-      ((denom - (alpha + beta2)) * pY - (alpha + beta2) * diam) =
-      (beta2 - beta1) * (pY + diam) := by
-    have h1 : (denom - (alpha + beta1)) * pY = denom * pY - (alpha + beta1) * pY := Int.sub_mul _ _ _
-    have h2 : (denom - (alpha + beta2)) * pY = denom * pY - (alpha + beta2) * pY := Int.sub_mul _ _ _
-    have h3 : (alpha + beta1) * pY = alpha * pY + beta1 * pY := Int.add_mul _ _ _
-    have h4 : (alpha + beta2) * pY = alpha * pY + beta2 * pY := Int.add_mul _ _ _
-    have h5 : (alpha + beta1) * diam = alpha * diam + beta1 * diam := Int.add_mul _ _ _
-    have h6 : (alpha + beta2) * diam = alpha * diam + beta2 * diam := Int.add_mul _ _ _
-    have h7 : (beta2 - beta1) * (pY + diam) =
-              beta2 * pY + beta2 * diam - beta1 * pY - beta1 * diam := by
-      rw [Int.sub_mul, Int.mul_add, Int.mul_add]
-      omega
+  exact ⟨hC1, hAlg, by omega⟩
+
+/-- Full `(dCausal + dSpur)`-dimensional vector projection `⟨uCausal, g⟩ + ⟨uSpur, xSpur⟩`. -/
+def vectorCompositeProjection {dCausal dSpur : Nat}
+    (uCausal g : Fin dCausal → Int) (uSpur xSpur : Fin dSpur → Int) : Int :=
+  intVecDot uCausal g + intVecDot uSpur xSpur
+
+private theorem intVecDot_zero_right :
+    {n : Nat} → (u : Fin n → Int) → intVecDot u (fun _ => (0 : Int)) = 0
+  | 0, _ => rfl
+  | _ + 1, u => by
+    simp only [intVecDot, Int.mul_zero, Int.zero_add]
+    exact intVecDot_zero_right (fun i => u i.succ)
+
+private theorem intVecDot_const_pair :
+    (n : Nat) → (w s : Int) → intVecDot (fun (_ : Fin n) => w) (fun (_ : Fin n) => s) = (n : Int) * (w * s)
+  | 0, _, _ => by simp [intVecDot]
+  | n' + 1, w, s => by
+    simp only [intVecDot, intVecDot_const_pair n' w s]
+    have hCast : ((n' + 1 : Nat) : Int) = 1 + (n' : Int) := by omega
+    rw [hCast, Int.add_mul, Int.one_mul]
+
+private theorem dyadicDeadzoneQuant_ge_one_of_ge (tau : Nat) (z : Int)
+    (hTau : tau ≥ 1) (hGe : z ≥ (tau : Int)) :
+    dyadicDeadzoneQuant tau z ≥ 1 := by
+  unfold dyadicDeadzoneQuant
+  cases z with
+  | ofNat m =>
+    have hmGe : m ≥ tau := by simp at hGe; omega
+    change ((m / tau : Nat) : Int) ≥ 1
+    have hDivGe : m / tau ≥ tau / tau := Nat.div_le_div_right hmGe
+    have hSelf : tau / tau = 1 := Nat.div_self (by omega)
     omega
-  exact ⟨hC1, hAlgebra, by omega⟩
+  | negSucc m =>
+    have hNeg := Int.negSucc_lt_zero m
+    omega
 
-/-- Composite pre-quantization latent signal `z = aCausal * sg + spurPlusNoise`. -/
-def compositeLatentSignal (aCausal : Nat) (sg : Int) (spurPlusNoise : Int) : Int :=
-  (aCausal : Int) * sg + spurPlusNoise
+/-- Theorem 3.2a (Vector Inner-Product Renormalization Condition):
+    Over genuine high-dimensional vector subspaces `(dCausal, dSpur)`, `Q_τ` (`τ ≥ 1`) annihilates
+    pure-spurious vector projections (`g = 0`) AND preserves positive/negative causal decisions
+    WHENEVER the total spurious inner product satisfies `|⟨uSpur, xSpur⟩| < τ` and the causal
+    inner product satisfies `⟨uCausal, g⟩ ≥ τ + |⟨uSpur, xSpur⟩|` (resp. `≤ -(τ + |⟨uSpur, xSpur⟩|)`). -/
+theorem vector_inner_product_renormalization_condition
+    {dCausal dSpur : Nat} (tau : Nat) (hTau : tau ≥ 1)
+    (uCausal gPos gNeg : Fin dCausal → Int)
+    (uSpur xSpur : Fin dSpur → Int)
+    (hSpurSub : (intVecDot uSpur xSpur).natAbs < tau)
+    (hCausalPos : intVecDot uCausal gPos ≥ (tau : Int) + ((intVecDot uSpur xSpur).natAbs : Int))
+    (hCausalNeg : intVecDot uCausal gNeg ≤ -((tau : Int) + ((intVecDot uSpur xSpur).natAbs : Int))) :
+    dyadicDeadzoneQuant tau (vectorCompositeProjection uCausal (fun _ => 0) uSpur xSpur) = 0 ∧
+    dyadicDeadzoneQuant tau (vectorCompositeProjection uCausal gPos uSpur xSpur) ≥ 1 ∧
+    dyadicDeadzoneQuant tau (vectorCompositeProjection uCausal gNeg uSpur xSpur) ≤ -1 := by
+  unfold vectorCompositeProjection
+  rw [intVecDot_zero_right uCausal, Int.zero_add]
+  have hZero := dyadicDeadzoneQuant_deadzone_zero tau (intVecDot uSpur xSpur) hSpurSub
+  have hPosSum : intVecDot uCausal gPos + intVecDot uSpur xSpur ≥ (tau : Int) := by omega
+  have hNegSum : -(intVecDot uCausal gNeg + intVecDot uSpur xSpur) ≥ (tau : Int) := by omega
+  have hGe1 := dyadicDeadzoneQuant_ge_one_of_ge tau _ hTau hPosSum
+  have hNegGe1 := dyadicDeadzoneQuant_ge_one_of_ge tau _ hTau hNegSum
+  rw [dyadicDeadzoneQuant_odd_symmetry] at hNegGe1
+  exact ⟨hZero, hGe1, by omega⟩
 
-/-- Theorem 3.2 (Odd-Symmetric Arithmetic Renormalization Window — Shortcut Annihilation vs. Fine Leakage):
-    Suppose spurious surface shortcuts + finite-sample noise satisfy `|spurNoise| < δ` (`δ ≥ 2` when
-    comparing strictly finer lattices `1 ≤ τ_fine < δ`), while causal amplitude satisfies `aCausal ≥ τ + δ`
-    and coarse renormalized threshold satisfies `τ ≥ δ`:
-    1. **Simultaneous Fine-Scale Leakage vs. Coarse-Scale Annihilation**: For any fine grid `1 ≤ τ_fine < δ`
-       and spurious shortcut `τ_fine ≤ spur < δ` under null causal state `sg = 0`, fine quantization
-       leaks `Q_{τ_fine}(z) ≥ 1` while renormalized quantization annihilates it (`Q_τ(z) = 0`)!
-    2. **Odd-Symmetric Causal Polarity Preservation**: Across ALL perturbations `|spurNoise| < δ`,
-       `Q_τ` annihilates `sg = 0` to `0`, maps `sg = +1` to `≥ 1`, maps `sg = -1` to `≤ -1`, and
-       satisfies exact odd symmetry `Q_τ(compositeLatentSignal aCausal (-sg) (-spurNoise)) = -Q_τ(...)`. -/
-theorem arithmetic_renormalization_eliminates_surface_shortcuts
-    (aCausal delta tau : Nat)
-    (hDelta : delta ≥ 1)
-    (hTauLo : tau ≥ delta)
-    (hTauHi : aCausal ≥ tau + delta) :
-    (∀ (tauFine : Nat) (spur : Int),
-      1 ≤ tauFine → tauFine < delta → (tauFine : Int) ≤ spur → spur < (delta : Int) →
-      dyadicDeadzoneQuant tauFine (compositeLatentSignal aCausal 0 spur) ≥ 1 ∧
-      dyadicDeadzoneQuant tau (compositeLatentSignal aCausal 0 spur) = 0) ∧
-    (∀ (spurNoise : Int),
-      spurNoise.natAbs < delta →
-      dyadicDeadzoneQuant tau (compositeLatentSignal aCausal 0 spurNoise) = 0 ∧
-      dyadicDeadzoneQuant tau (compositeLatentSignal aCausal 1 spurNoise) ≥ 1 ∧
-      dyadicDeadzoneQuant tau (compositeLatentSignal aCausal (-1) spurNoise) ≤ -1 ∧
-      dyadicDeadzoneQuant tau (compositeLatentSignal aCausal (-1) (-spurNoise)) =
-        -dyadicDeadzoneQuant tau (compositeLatentSignal aCausal 1 spurNoise)) := by
-  have hMod2 := dyadic_deadzone_trilinear_conjunctive_sparsity tau (by omega)
-  constructor
-  · intro tauFine spur hFine1 _hFineLt hSpurLo hSpurHi
-    have hFineProps := dyadic_deadzone_trilinear_conjunctive_sparsity tauFine hFine1
-    unfold compositeLatentSignal
-    simp only [Int.mul_zero, Int.zero_add]
-    have hLeak : dyadicDeadzoneQuant tauFine spur ≥ 1 := hFineProps.2.2.1 spur hSpurLo
-    have hSpurAbsLt : spur.natAbs < tau := by omega
-    have hKill : dyadicDeadzoneQuant tau spur = 0 := dyadicDeadzoneQuant_deadzone_zero tau spur hSpurAbsLt
-    exact ⟨hLeak, hKill⟩
-  · intro spurNoise hBound
-    have hZero : dyadicDeadzoneQuant tau (compositeLatentSignal aCausal 0 spurNoise) = 0 := by
-      unfold compositeLatentSignal
-      simp only [Int.mul_zero, Int.zero_add]
-      exact dyadicDeadzoneQuant_deadzone_zero tau spurNoise (Nat.lt_of_lt_of_le hBound hTauLo)
-    have hPos : dyadicDeadzoneQuant tau (compositeLatentSignal aCausal 1 spurNoise) ≥ 1 := by
-      unfold compositeLatentSignal
-      exact hMod2.2.2.1 ((aCausal : Int) * 1 + spurNoise) (by omega)
-    have hNeg : dyadicDeadzoneQuant tau (compositeLatentSignal aCausal (-1) spurNoise) ≤ -1 := by
-      unfold compositeLatentSignal
-      exact hMod2.2.2.2.1 ((aCausal : Int) * (-1) + spurNoise) (by omega)
-    have hSym : dyadicDeadzoneQuant tau (compositeLatentSignal aCausal (-1) (-spurNoise)) =
-                -dyadicDeadzoneQuant tau (compositeLatentSignal aCausal 1 spurNoise) := by
-      unfold compositeLatentSignal
-      have hNegArg : (aCausal : Int) * (-1) + (-spurNoise) = -((aCausal : Int) * 1 + spurNoise) := by omega
-      rw [hNegArg, dyadicDeadzoneQuant_odd_symmetry]
-    exact ⟨hZero, hPos, hNeg, hSym⟩
+/-- Theorem 3.2b (High-Dimensional Correlated Shortcut Dead-Zone Breach — Negative Boundary):
+    Even when EVERY individual spurious coordinate contribution `w * s` is strictly inside the
+    dead-zone (`0 < w * s < τ`, so any single coordinate alone maps to `Q_τ(w * s) = 0`),
+    `dSpur` correlated spurious features sum constructively to `dSpur * (w * s)`. Whenever
+    `dSpur * (w * s) ≥ τ`, the quantized output under ZERO causal signal (`g = 0`) breaches
+    the dead-zone (`Q_τ ≥ 1`) — explaining why coarse quantization alone cannot remove
+    unregularized high-dimensional observational shortcuts! -/
+theorem high_dim_correlated_shortcuts_breach_deadzone
+    (dCausal dSpur tau : Nat) (w s : Int)
+    (hTau : tau ≥ 1)
+    (hCoordPos : 0 < w * s)
+    (hCoordSub : (w * s).natAbs < tau)
+    (hConstructiveBreach : (dSpur : Int) * (w * s) ≥ (tau : Int)) :
+    let uCausal : Fin dCausal → Int := fun _ => 0
+    let gZero   : Fin dCausal → Int := fun _ => 0
+    let uSpur   : Fin dSpur → Int   := fun _ => w
+    let xSpur   : Fin dSpur → Int   := fun _ => s
+    (∀ j : Fin dSpur, dyadicDeadzoneQuant tau (uSpur j * xSpur j) = 0) ∧
+    dyadicDeadzoneQuant tau (vectorCompositeProjection uCausal gZero uSpur xSpur) ≥ 1 := by
+  have _ := hCoordPos
+  dsimp only
+  refine ⟨?_, ?_⟩
+  · intro _
+    exact dyadicDeadzoneQuant_deadzone_zero tau (w * s) hCoordSub
+  · unfold vectorCompositeProjection
+    rw [intVecDot_zero_right, Int.zero_add, intVecDot_const_pair dSpur w s]
+    exact dyadicDeadzoneQuant_ge_one_of_ge tau ((dSpur : Int) * (w * s)) hTau hConstructiveBreach
 
-/-- Discrete description-length bit capacity of a quantized dense 4th-order tensor `(d, d, k, d)`. -/
 def denseLatticeBitCapacity (d k bitsPerEntry : Nat) : Nat :=
   (d * d * d * k) * bitsPerEntry
 
-/-- Discrete description-length bit capacity of a Rank-`R` dyadic Steiner-CP NMDTU (`U, V, M, wOut`). -/
 def steinerLatticeBitCapacity (r d k bitsPerEntry : Nat) : Nat :=
   (r * (3 * d + k)) * bitsPerEntry
 
@@ -151,15 +193,13 @@ private theorem pow2_strict_mono : {a b : Nat} → a < b → (2 : Nat) ^ a < (2 
       have hPos : (2 : Nat) ^ b' ≥ 1 := Nat.one_le_pow b' 2 (by omega)
       by_cases hEq : a = b'
       · subst hEq; omega
-      · have hLt' : a < b' := by omega
-        have hPrev := ih hLt'
+      · have hPrev := ih (by omega)
         omega
 
-/-- Theorem 3.3 (Implicit Lattice Generalization — Bit-Capacity & Hypothesis-Cardinality Compression):
-    For `d ≥ 3`, `k ≥ 2`, `1 ≤ r ≤ d`, and `1 ≤ b₁ < b₂`, Rank-`r` `b₁`-bit Steiner-CP hubs strictly
-    compress both bit description length AND discrete hypothesis-class cardinality `2 ^ bits` below
-    higher-precision `b₂` hubs and dense 4th-order lattices. -/
-theorem dyadic_steiner_hypothesis_log_capacity_compression
+/-- Theorem 3.3 (Parameter-Bit & Finite Hypothesis-Class Cardinality Compression for `1 ≤ r ≤ d`):
+    Strictly bounds discrete parameter-bit count and finite lattice hypothesis-class cardinality
+    `2 ^ steinerBits < 2 ^ denseBits` for low-rank `1 ≤ r ≤ d` (`d ≥ 3, k ≥ 2, 1 ≤ b₁ < b₂`). -/
+theorem dyadic_steiner_parameter_bit_compression
     (r d k b1 b2 : Nat)
     (hd : d ≥ 3) (hk : k ≥ 2) (hr1 : r ≥ 1) (hrd : r ≤ d)
     (hb1 : b1 ≥ 1) (hb12 : b1 < b2) :

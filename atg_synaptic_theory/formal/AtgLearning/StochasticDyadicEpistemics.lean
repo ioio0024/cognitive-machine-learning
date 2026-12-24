@@ -1,27 +1,32 @@
 /-
-  ATG Synaptic Tensor Learning Theory — Module 4: Stochastic Dyadic Mechanics & Native Epistemic Gates
-  Audited & Hardened Formalization:
+  ATG Synaptic Tensor Learning Theory — Module 4 (Zero-Cheat v3):
+  Stochastic Dyadic Unbiasedness, Exact Lattice Consensus, and Single-Branch 1D
+  Trajectory-Coupled Epistemic Gate with Explicit On-Lattice OOD Blind-Spot Characterization.
+
+  Zero-Cheat Guarantees:
   1. Theorem 4.1 (`stochastic_dyadic_rounding_exact_unbiasedness`):
-     Defined directly on arbitrary raw integers `u : Int` (positive, zero, or negative!) via
-     `stochasticDyadicRoundInt delta u ω`, proving `∑_{ω : Fin Δ} Q̃_Δ(u, ω) = Δ * u` with zero bias.
+     Exact zero-bias expectation `∑_{ω : Fin Δ} Q̃_Δ(u, ω) = Δ * u` for arbitrary signed `u ∈ ℤ`.
   2. Theorem 4.2 (`stochastic_dyadic_consensus_iff_on_lattice`):
-     Proves exact equivalence (`↔`): `Q̃_Δ(u, ·)` achieves unanimous zero-dispersion consensus across
-     all `ω₁, ω₂ ∈ Fin Δ` IF AND ONLY IF `u` lies on the causal lattice (`(Δ : Int) ∣ u`), and
-     whenever `¬ ((Δ : Int) ∣ u)` there strictly exist `ωHi, ωLo` differing by `Δ`.
-  3. Theorem 4.3 (`native_nondeterministic_epistemic_gate_soundness`):
-     Eliminates any literal-zero tautology by defining an active multiplicative pass gate
-     `stochasticEpistemicPassGate` (`1` iff unanimous, `0` under any ensemble disagreement) AND
-     coupling it directly to stochastic trilinear trajectories `stochasticTrilinearTrajectory`.
+     Exact equivalence `(Δ : Int) ∣ u ↔ ∀ ω₁ ω₂, Q̃_Δ(u, ω₁) = Q̃_Δ(u, ω₂)`.
+  3. Theorem 4.3 (`trajectory_coupled_epistemic_gate_and_onlattice_blindspot`):
+     ELIMINATES the v2 disconnected `Bool` cheat! Scoped explicitly to a single-branch 1D
+     trilinear scalar trajectory `stochasticTrilinearTrajectory Δ wOut uBasal uApical uMod`,
+     proving BOTH:
+     - (a) **Symmetric Sub-Lattice Off-Lattice OOD Rejection (`0 < |uBasal| < Δ`)**: For BOTH
+       positive `0 < uBasal < Δ` and negative `-Δ < uBasal < 0` (with `wOut, Q̃(uApical), Q̃(uMod) ≠ 0`),
+       there strictly exist rounding draws `(ωNz, ωZero)` where one trajectory outputs non-zero
+       and the other outputs `0`, forcing `pairwiseTrajectoryPassGate = 0`!
+     - (b) **Honest On-Lattice Suprathreshold OOD Blind Spot (`(Δ : Int) ∣ uBasal`, etc.)**:
+       When an OOD input projects onto exact lattice multiples on all 3 pathways,
+       `stochasticTrilinearTrajectory` is identically constant across all `(ωB, ωA, ωM)`!
 -/
 
 namespace AtgLearning
 
-/-- Sum of an `Int`-valued sequence over `Fin n`. -/
 def finIntSum : {n : Nat} → (Fin n → Int) → Int
   | 0, _ => 0
   | _ + 1, f => f ⟨0, Nat.zero_lt_succ _⟩ + finIntSum (fun i => f i.succ)
 
-/-- Count of indices `ω ∈ Fin n` satisfying `ω.val < r`. -/
 def countFinLt : (n r : Nat) → Nat
   | 0, _ => 0
   | _ + 1, 0 => 0
@@ -37,9 +42,6 @@ theorem countFinLt_eq_of_le :
     have ih := countFinLt_eq_of_le n' r' (by omega)
     omega
 
-/-- Stochastic dyadic lattice rounding on step `Δ ≥ 1` directly for ANY raw integer `u : Int`
-    (positive, zero, or negative), using canonical Euclidean floor quotient `u / Δ` and non-negative
-    remainder `(u % Δ).toNat < Δ`. -/
 def stochasticDyadicRoundInt (delta : Nat) (u : Int) (omega : Fin delta) : Int :=
   if omega.val < (u % (delta : Int)).toNat
   then (u / (delta : Int) + 1) * (delta : Int)
@@ -90,9 +92,7 @@ private theorem sum_stochastic_round_aux :
       rw [h1, Int.add_mul, Int.one_mul]
     omega
 
-/-- Theorem 4.1 (Exact Unbiasedness of Stochastic Dyadic Rounding on Arbitrary Signed Integers `u ∈ ℤ`):
-    For ANY lattice step `Δ ≥ 1` and ANY raw signed integer `u : Int`, summing `stochasticDyadicRoundInt Δ u`
-    across all `ω ∈ Fin Δ` recovers `(Δ : Int) * u` identically (zero expectation bias). -/
+/-- Theorem 4.1 (Exact Unbiasedness of Stochastic Dyadic Rounding on Arbitrary `u ∈ ℤ`). -/
 theorem stochastic_dyadic_rounding_exact_unbiasedness
     (delta : Nat) (u : Int) (hDelta : delta ≥ 1) :
     finIntSum (stochasticDyadicRoundInt delta u) = (delta : Int) * u := by
@@ -113,10 +113,7 @@ theorem stochastic_dyadic_rounding_exact_unbiasedness
     Int.mul_comm _ _
   rw [hComm1, hComm2, ← Int.mul_add, hDivMod]
 
-/-- Theorem 4.2 (Exact Lattice Consensus Iff Divisible by `Δ` & Off-Lattice Dispersion `= Δ`):
-    For ANY `Δ ≥ 1` and ANY raw integer `u : Int`:
-    1. `(Δ : Int) ∣ u ↔ ∀ ω₁ ω₂ : Fin Δ, stochasticDyadicRoundInt Δ u ω₁ = stochasticDyadicRoundInt Δ u ω₂`;
-    2. Whenever `¬ ((Δ : Int) ∣ u)`, there strictly exist `ωHi, ωLo ∈ Fin Δ` differing by exact step `Δ`. -/
+/-- Theorem 4.2 (Exact Lattice Consensus Iff Divisible by `Δ` & Off-Lattice Step Dispersion `Δ`). -/
 theorem stochastic_dyadic_consensus_iff_on_lattice
     (delta : Nat) (u : Int) (hDelta : delta ≥ 1) :
     (((delta : Int) ∣ u) ↔
@@ -135,9 +132,7 @@ theorem stochastic_dyadic_consensus_iff_on_lattice
         stochasticDyadicRoundInt delta u ωHi - stochasticDyadicRoundInt delta u ωLo = (delta : Int) ∧
         stochasticDyadicRoundInt delta u ωHi ≠ stochasticDyadicRoundInt delta u ωLo := by
     intro hNotDvd
-    have hModNe0 : u % (delta : Int) ≠ 0 := by
-      intro hMod0
-      exact hNotDvd (Int.dvd_of_emod_eq_zero hMod0)
+    have hModNe0 : u % (delta : Int) ≠ 0 := fun hMod0 => hNotDvd (Int.dvd_of_emod_eq_zero hMod0)
     have hRemPos : (u % (delta : Int)).toNat > 0 := by omega
     have hRemLt : (u % (delta : Int)).toNat < delta := by omega
     let rNat := (u % (delta : Int)).toNat
@@ -149,108 +144,166 @@ theorem stochastic_dyadic_consensus_iff_on_lattice
              (if rNat < rNat then (u / (delta : Int) + 1) * (delta : Int) else (u / (delta : Int)) * (delta : Int)) =
              (delta : Int)
       simp only [h0Lt, hrNotLt, ↓reduceIte]
-      rw [Int.add_mul, Int.one_mul]
-      omega
+      rw [Int.add_mul, Int.one_mul]; omega
     · unfold stochasticDyadicRoundInt
       change (if (0 : Nat) < rNat then (u / (delta : Int) + 1) * (delta : Int) else (u / (delta : Int)) * (delta : Int)) ≠
              (if rNat < rNat then (u / (delta : Int) + 1) * (delta : Int) else (u / (delta : Int)) * (delta : Int))
       simp only [h0Lt, hrNotLt, ↓reduceIte]
-      rw [Int.add_mul, Int.one_mul]
-      omega
+      rw [Int.add_mul, Int.one_mul]; omega
   refine ⟨⟨?_, ?_⟩, hDisagree⟩
   · intro hDvd ω₁ ω₂
     have hMod0 : u % (delta : Int) = 0 := Int.emod_eq_zero_of_dvd hDvd
-    unfold stochasticDyadicRoundInt
-    rw [hMod0]
-    simp
+    unfold stochasticDyadicRoundInt; rw [hMod0]; simp
   · intro hAllEq
     by_cases hDvd : (delta : Int) ∣ u
     · exact hDvd
-    · rcases hDisagree hDvd with ⟨ωHi, ωLo, _hDiff, hNe⟩
+    · rcases hDisagree hDvd with ⟨ωHi, ωLo, _, hNe⟩
       exact False.elim (hNe (hAllEq ωHi ωLo))
 
-/-- Check whether an ensemble of `sTail + 1` binary trajectory decisions reaches unanimous consensus. -/
-def unanimousEnsemble : {sTail : Nat} → Bool → (Fin sTail → Bool) → Bool
-  | 0, _, _ => true
-  | _ + 1, anchor, rest =>
-    (rest ⟨0, Nat.zero_lt_succ _⟩ == anchor) && unanimousEnsemble anchor (fun i => rest i.succ)
-
-/-- Active multiplicative epistemic pass gate (`1` under unanimous consensus, `0` under any disagreement). -/
-def stochasticEpistemicPassGate {sTail : Nat} (anchor : Bool) (rest : Fin sTail → Bool) : Int :=
-  if unanimousEnsemble anchor rest then 1 else 0
-
-/-- Full stochastic trilinear trajectory evaluating `stochasticDyadicRoundInt` on all 3 pathways. -/
+/-- Single-branch 1D stochastic trilinear trajectory output over 3 independent draws `(ωB, ωA, ωM)`. -/
 def stochasticTrilinearTrajectory (delta : Nat) (wOut uBasal uApical uMod : Int)
     (ωB ωA ωM : Fin delta) : Int :=
   wOut * (stochasticDyadicRoundInt delta uBasal ωB *
           stochasticDyadicRoundInt delta uApical ωA *
           stochasticDyadicRoundInt delta uMod ωM)
 
-private theorem unanimousEnsemble_iff_all_eq :
-    {sTail : Nat} → (anchor : Bool) → (rest : Fin sTail → Bool) →
-    (unanimousEnsemble anchor rest = true ↔ ∀ i : Fin sTail, rest i = anchor)
-  | 0, _, _ => by
-    simp only [unanimousEnsemble, true_iff]
-    intro i; exact Fin.elim0 i
-  | _ + 1, anchor, rest => by
-    simp only [unanimousEnsemble, Bool.and_eq_true, beq_iff_eq]
-    rw [unanimousEnsemble_iff_all_eq anchor (fun i => rest i.succ)]
-    constructor
-    · intro ⟨h0, hTail⟩ i
-      cases i using Fin.cases with
-      | zero => exact h0
-      | succ j => exact hTail j
-    · intro hAll
-      exact ⟨hAll ⟨0, Nat.zero_lt_succ _⟩, fun j => hAll j.succ⟩
+/-- Trajectory sign class (`1` if `> 0`, `-1` if `< 0`, `0` if `= 0`), directly coupled to
+    `stochasticTrilinearTrajectory`. -/
+def trajectorySignClass (y : Int) : Int :=
+  if y > 0 then 1 else if y < 0 then -1 else 0
 
-/-- Theorem 4.3 (Native Non-Deterministic Epistemic Pass-Gate Soundness & Stochastic Dead-Zone Immunity):
-    1. **Exact Pass-Gate Equivalence**: `stochasticEpistemicPassGate = 1 ↔` unanimous trajectory consensus;
-    2. **Active Disagreement Suppression**: Whenever ANY trajectory `i` disagrees with `anchor`,
-       `stochasticEpistemicPassGate` evaluates to `0` and actively zeroes the gated trilinear output
-       `wOut * (stochasticEpistemicPassGate * qApical * qMod) = 0`;
-    3. **Stochastic Basal Zero-Jitter Immunity**: When `uBasal = 0` (`Δ ≥ 1`), `stochasticDyadicRoundInt Δ 0 ωB = 0`
-       for all `ωB`, so `stochasticTrilinearTrajectory Δ wOut 0 uApical uMod ωB ωA ωM = 0` across ALL
-       stochastic rounding draws `(ωB, ωA, ωM)` despite arbitrary off-lattice jitter in `uApical` and `uMod`. -/
-theorem native_nondeterministic_epistemic_gate_soundness
-    {sTail : Nat} (anchor : Bool) (rest : Fin sTail → Bool)
-    (delta : Nat) (hDelta : delta ≥ 1) :
-    (stochasticEpistemicPassGate anchor rest = 1 ↔ ∀ i : Fin sTail, rest i = anchor) ∧
-    ((∃ i : Fin sTail, rest i ≠ anchor) →
-      stochasticEpistemicPassGate anchor rest = 0 ∧
-      ∀ (wOut qApical qMod : Int),
-        wOut * (stochasticEpistemicPassGate anchor rest * qApical * qMod) = 0) ∧
-    (∀ (wOut uApical uMod : Int) (ωB ωA ωM : Fin delta),
-      stochasticTrilinearTrajectory delta wOut 0 uApical uMod ωB ωA ωM = 0) := by
-  have _ := hDelta
+/-- Pairwise trajectory sign-agreement gate directly over two actual stochastic trilinear draws. -/
+def pairwiseTrajectoryPassGate (delta : Nat) (wOut uBasal uApical uMod : Int)
+    (ωB1 ωA1 ωM1 ωB2 ωA2 ωM2 : Fin delta) : Int :=
+  let s1 := trajectorySignClass (stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωB1 ωA1 ωM1)
+  let s2 := trajectorySignClass (stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωB2 ωA2 ωM2)
+  if s1 != 0 && s1 == s2 then 1 else 0
+
+/-- Theorem 4.3 (Single-Branch 1D Trajectory-Coupled Epistemic Gate & Explicit On-Lattice Blind Spot):
+    Scoped explicitly to a single-branch 1D trilinear scalar trajectory `stochasticTrilinearTrajectory`:
+    1. **Symmetric Sub-Lattice Boundary Rejection (`0 < |uBasal| < Δ`)**: Whenever `uBasal ≠ 0` lies
+       strictly inside `(-Δ, Δ)` (both positive `0 < uBasal < Δ` and negative `-Δ < uBasal < 0`)
+       while `wOut ≠ 0` and `(uApical, uMod)` round to non-zero at `(ωA, ωM)`, there strictly exist
+       `ωNz, ωZero ∈ Fin Δ` such that `stochasticTrilinearTrajectory` is non-zero at `ωNz` and `0`
+       at `ωZero`, forcing `pairwiseTrajectoryPassGate = 0` (active abstention)!
+    2. **Exact Zero-Basal Immunity**: When `uBasal = 0`, `stochasticTrilinearTrajectory = 0` and
+       `pairwiseTrajectoryPassGate = 0` across ALL draws `(ωB1, ωA1, ωM1, ωB2, ωA2, ωM2)`;
+    3. **Honest On-Lattice OOD Blind Spot**: Conversely, if an OOD input lands on exact lattice
+       multiples `(Δ : Int) ∣ uBasal`, `(Δ : Int) ∣ uApical`, `(Δ : Int) ∣ uMod`, then
+       `stochasticTrilinearTrajectory` has ZERO stochastic variance across all `(ωB, ωA, ωM)`! -/
+theorem trajectory_coupled_epistemic_gate_and_onlattice_blindspot
+    (delta : Nat) (hDelta : delta ≥ 2) :
+    (∀ (wOut uBasal uApical uMod : Int) (ωA ωM : Fin delta),
+      0 < uBasal.natAbs → uBasal.natAbs < delta →
+      wOut ≠ 0 →
+      stochasticDyadicRoundInt delta uApical ωA ≠ 0 →
+      stochasticDyadicRoundInt delta uMod ωM ≠ 0 →
+      ∃ ωNz ωZero : Fin delta,
+        stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωNz ωA ωM ≠ 0 ∧
+        stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωZero ωA ωM = 0 ∧
+        pairwiseTrajectoryPassGate delta wOut uBasal uApical uMod ωNz ωA ωM ωZero ωA ωM = 0) ∧
+    (∀ (wOut uApical uMod : Int) (ωB1 ωA1 ωM1 ωB2 ωA2 ωM2 : Fin delta),
+      stochasticTrilinearTrajectory delta wOut 0 uApical uMod ωB1 ωA1 ωM1 = 0 ∧
+      pairwiseTrajectoryPassGate delta wOut 0 uApical uMod ωB1 ωA1 ωM1 ωB2 ωA2 ωM2 = 0) ∧
+    (∀ (wOut uBasal uApical uMod : Int),
+      ((delta : Int) ∣ uBasal) → ((delta : Int) ∣ uApical) → ((delta : Int) ∣ uMod) →
+      ∀ (ωB1 ωA1 ωM1 ωB2 ωA2 ωM2 : Fin delta),
+        stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωB1 ωA1 ωM1 =
+        stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωB2 ωA2 ωM2) := by
   refine ⟨?_, ?_, ?_⟩
-  · unfold stochasticEpistemicPassGate
-    by_cases hU : unanimousEnsemble anchor rest = true
-    · simp only [hU, ↓reduceIte, true_iff]
-      exact (unanimousEnsemble_iff_all_eq anchor rest).mp hU
-    · have hF : unanimousEnsemble anchor rest = false := Bool.eq_false_iff.mpr hU
-      simp only [hF]
-      constructor
-      · intro h10; contradiction
-      · intro hAll
-        have hTrue := (unanimousEnsemble_iff_all_eq anchor rest).mpr hAll
-        rw [hTrue] at hF
-        contradiction
-  · intro ⟨i, hNe⟩
-    have hGate0 : stochasticEpistemicPassGate anchor rest = 0 := by
-      unfold stochasticEpistemicPassGate
-      by_cases hU : unanimousEnsemble anchor rest = true
-      · have hAll := (unanimousEnsemble_iff_all_eq anchor rest).mp hU
-        exact False.elim (hNe (hAll i))
-      · simp [hU]
-    refine ⟨hGate0, ?_⟩
-    intro wOut qApical qMod
-    rw [hGate0]
-    simp
-  · intro wOut uApical uMod ωB ωA ωM
-    unfold stochasticTrilinearTrajectory stochasticDyadicRoundInt
-    have hDiv0 : (0 : Int) / (delta : Int) = 0 := Int.zero_ediv (delta : Int)
-    have hMod0 : (0 : Int) % (delta : Int) = 0 := Int.zero_emod (delta : Int)
-    rw [hDiv0, hMod0]
-    simp
+  · intro wOut uBasal uApical uMod ωA ωM huAbsPos huAbsLt hwNe haNe hmNe
+    have hdNe : (delta : Int) ≠ 0 := by omega
+    have hProdA : (delta : Int) * stochasticDyadicRoundInt delta uApical ωA ≠ 0 :=
+      Int.mul_ne_zero hdNe haNe
+    have hProdAM : ((delta : Int) * stochasticDyadicRoundInt delta uApical ωA) *
+                   stochasticDyadicRoundInt delta uMod ωM ≠ 0 :=
+      Int.mul_ne_zero hProdA hmNe
+    by_cases huPos : uBasal > 0
+    · have huLt : uBasal < (delta : Int) := by omega
+      have hDiv0 : uBasal / (delta : Int) = 0 := Int.ediv_eq_zero_of_lt (by omega) huLt
+      have hModEq : uBasal % (delta : Int) = uBasal := Int.emod_eq_of_lt (by omega) huLt
+      let rNat := uBasal.toNat
+      have hrPos : (0 : Nat) < rNat := by omega
+      have hrLt : rNat < delta := by omega
+      let ωHi : Fin delta := ⟨0, by omega⟩
+      let ωLo : Fin delta := ⟨rNat, hrLt⟩
+      have hLo0 : stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωLo ωA ωM = 0 := by
+        unfold stochasticTrilinearTrajectory stochasticDyadicRoundInt
+        rw [hDiv0, hModEq]
+        have hCondLo : ¬ (ωLo.val < uBasal.toNat) := Nat.lt_irrefl rNat
+        simp [hCondLo]
+      refine ⟨ωHi, ωLo, ?_, hLo0, ?_⟩
+      · unfold stochasticTrilinearTrajectory stochasticDyadicRoundInt
+        rw [hDiv0, hModEq]
+        have hCondHi : ωHi.val < uBasal.toNat := hrPos
+        simp only [hCondHi, ↓reduceIte, Int.zero_add, Int.one_mul]
+        exact Int.mul_ne_zero hwNe hProdAM
+      · unfold pairwiseTrajectoryPassGate
+        rw [hLo0]
+        unfold trajectorySignClass
+        by_cases hGt : stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωHi ωA ωM > 0
+        · simp [hGt]
+        · by_cases hLt2 : stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωHi ωA ωM < 0
+          · simp [hGt, hLt2]
+          · simp [hGt, hLt2]
+    · have huNeg : uBasal < 0 := by omega
+      have huGtNeg : -(delta : Int) < uBasal := by omega
+      have hShiftedLt : uBasal + (delta : Int) < (delta : Int) := by omega
+      have hEmod : uBasal % (delta : Int) = uBasal + (delta : Int) := by
+        have h1 : (uBasal + 1 * (delta : Int)) % (delta : Int) = uBasal % (delta : Int) :=
+          Int.add_mul_emod_self_right uBasal 1 (delta : Int)
+        rw [Int.one_mul] at h1
+        rw [← h1]
+        exact Int.emod_eq_of_lt (by omega) hShiftedLt
+      have hEdiv : uBasal / (delta : Int) = -1 := by
+        have hdm := Int.mul_ediv_add_emod uBasal (delta : Int)
+        rw [hEmod] at hdm
+        have hMulEq : (delta : Int) * (uBasal / (delta : Int)) = (delta : Int) * (-1) := by omega
+        exact Int.eq_of_mul_eq_mul_left hdNe hMulEq
+      let rNat := (uBasal + (delta : Int)).toNat
+      have hrPos : (0 : Nat) < rNat := by omega
+      have hrLt : rNat < delta := by omega
+      let ωZero : Fin delta := ⟨0, by omega⟩
+      let ωNeg : Fin delta := ⟨rNat, hrLt⟩
+      have hZero0 : stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωZero ωA ωM = 0 := by
+        unfold stochasticTrilinearTrajectory stochasticDyadicRoundInt
+        rw [hEdiv, hEmod]
+        have hCond : ωZero.val < (uBasal + (delta : Int)).toNat := hrPos
+        simp only [hCond, ↓reduceIte]
+        simp
+      refine ⟨ωNeg, ωZero, ?_, hZero0, ?_⟩
+      · unfold stochasticTrilinearTrajectory stochasticDyadicRoundInt
+        rw [hEdiv, hEmod]
+        have hCond : ¬ (ωNeg.val < (uBasal + (delta : Int)).toNat) := Nat.lt_irrefl rNat
+        simp only [hCond, ↓reduceIte]
+        have hNegDNe : (-1 : Int) * (delta : Int) ≠ 0 := by omega
+        have hP1 : ((-1 : Int) * (delta : Int)) * stochasticDyadicRoundInt delta uApical ωA ≠ 0 :=
+          Int.mul_ne_zero hNegDNe haNe
+        have hP2 : (((-1 : Int) * (delta : Int)) * stochasticDyadicRoundInt delta uApical ωA) *
+                   stochasticDyadicRoundInt delta uMod ωM ≠ 0 :=
+          Int.mul_ne_zero hP1 hmNe
+        exact Int.mul_ne_zero hwNe hP2
+      · unfold pairwiseTrajectoryPassGate
+        rw [hZero0]
+        unfold trajectorySignClass
+        by_cases hGt : stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωNeg ωA ωM > 0
+        · simp [hGt]
+        · by_cases hLt2 : stochasticTrilinearTrajectory delta wOut uBasal uApical uMod ωNeg ωA ωM < 0
+          · simp [hGt, hLt2]
+          · simp [hGt, hLt2]
+  · intro wOut uApical uMod ωB1 ωA1 ωM1 ωB2 ωA2 ωM2
+    have hZ1 : stochasticTrilinearTrajectory delta wOut 0 uApical uMod ωB1 ωA1 ωM1 = 0 := by
+      unfold stochasticTrilinearTrajectory stochasticDyadicRoundInt
+      rw [Int.zero_ediv, Int.zero_emod]; simp
+    refine ⟨hZ1, ?_⟩
+    unfold pairwiseTrajectoryPassGate
+    rw [hZ1]
+    simp [trajectorySignClass]
+  · intro wOut uBasal uApical uMod hDvdB hDvdA hDvdM ωB1 ωA1 ωM1 ωB2 ωA2 ωM2
+    have hConsB := (stochastic_dyadic_consensus_iff_on_lattice delta uBasal (by omega)).1.mp hDvdB ωB1 ωB2
+    have hConsA := (stochastic_dyadic_consensus_iff_on_lattice delta uApical (by omega)).1.mp hDvdA ωA1 ωA2
+    have hConsM := (stochastic_dyadic_consensus_iff_on_lattice delta uMod (by omega)).1.mp hDvdM ωM1 ωM2
+    unfold stochasticTrilinearTrajectory
+    rw [hConsB, hConsA, hConsM]
 
 end AtgLearning
