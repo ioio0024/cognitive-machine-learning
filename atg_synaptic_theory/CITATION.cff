@@ -6,7 +6,11 @@ authors:
   - given-names: "Isamu K."
     family-names: "Onishi"
     affiliation: "Independent Researcher, Japan"
+doi: "10.5281/zenodo.25604205"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25604205"
+    description: "Zenodo Archive DOI (v1.0.0)"
   - type: other
     value: "ORCID:0009-0009-8467-1373"
     description: "Author ORCID identifier"
