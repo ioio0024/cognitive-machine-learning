@@ -1,6 +1,6 @@
-# Empirical Benchmark Summary (`experiments/`, Revision v1.1)
+# Empirical Benchmark Summary (`experiments/`, Revision v1.1.1)
 
-This document summarizes the verified experimental artifacts archived under `experiments/results/` following the Zero-Cheat v1.1 basis-blind overhaul.
+This document summarizes the verified experimental artifacts archived under `experiments/results/` following the Zero-Cheat v1.1 basis-blind overhaul and v1.1.1 manuscript precision revision.
 
 ## 1. Phase 1 Haar-Rotated Synthetic, Critical-Rank Sweep & Endogenous-Surprise Memory (`phase1_metrics.json`)
 
