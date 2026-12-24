@@ -12,7 +12,7 @@ Aligned 1-to-1 with the audited & hardened Lean 4 formalization (`atg_synaptic_t
    - Evaluated on BOTH synthetic `d_c = 16` 3-way counterfactual concepts (4,000 test instances) AND
      the 1,217-quadruple (4,868-sentence) bilingual counterfactual natural-language dataset.
 2. Experiment 2 (Module 3 — ATG Arithmetic Renormalization Window):
-   - Tests Theorem 3.2 in the finite-sample observational shortcut regime (`R = 32`, `N_train = 220`,
+   - Tests Theorem 3.2 in the finite-sample observational shortcut regime (`R = 32`, `N_train = 128`,
      sub-margin spurious surface shortcuts vs. suprathreshold causal rules, zero oracle slice penalty),
      sweeping dyadic grid coarseness `b` to observe fine-grid shortcut leakage, critical `2^{-b} Z`
      renormalized shortcut annihilation, and over-coarsened signal collapse.
@@ -950,7 +950,7 @@ def render_verification_figure(
     ax1.set_xticks(x2)
     ax1.set_xticklabels(lbls, fontsize=8.5)
     ax1.set_ylim(-0.04, 1.08)
-    ax1.set_ylabel("Potemkin / Error Rate (R=32, 160 Spurious Cues)")
+    ax1.set_ylabel("Potemkin / Error Rate (R=32, 64 Spurious Cues)")
     ax1.set_title("(B) Module 3: ATG Arithmetic Renormalization Window", fontsize=10, fontweight="bold")
     ax1.legend(fontsize=8)
     ax1.grid(alpha=0.3)
