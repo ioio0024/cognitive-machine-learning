@@ -1,0 +1,503 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{22,66,118}
+\definecolor{accent}{RGB}{140,45,35}
+\definecolor{boxbg}{RGB}{243,247,252}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices: Divisive Dendritic Shunting, Dead-Zone Shortcut Dichotomies, and Backpropagation-Free Three-Factor Plasticity Verified in Lean 4},
+  pdfauthor={Isamu K. Onishi}
+}
+
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices}
+\fancyhead[R]{\small\color{gray}I.\ K.\ Onishi (2026)}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\SFR}{\mathrm{SFR}}
+\newcommand{\doop}{\mathrm{do}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1.}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\Large Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices:\\[4pt]
+\large Divisive Dendritic Shunting, Dead-Zone Shortcut Dichotomies, and\\Backpropagation-Free Three-Factor Plasticity Verified in Lean 4}}
+
+\author{%
+  \textbf{Isamu K. Onishi}\\[3pt]
+  Independent Researcher, Japan\\
+  ORCID: \texttt{0009-0009-8467-1373}\\[4pt]
+  {\small Companion Sequel to CF-ACA v1.1 (Zenodo DOI: \texttt{10.5281/zenodo.25578308})}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Fourth-order Steiner-CP Neuromodulated Dendritic Tensor Units (NMDTUs) over dyadic rational lattices $2^{-b}\Z$ were recently introduced within the Causal-Factorized Active Cognitive Architecture (CF-ACA) \cite{onishi2026cfaca} to multiplex context- and valence-inverted circuits without suffering the out-of-distribution residual interference of second-order additive adapters. However, CF-ACA left three foundational questions unresolved: (i) its cortical relaxation still relied on transcendental point-neuron activations ($\tanh$, $\mathrm{GELU}$); (ii) while $2^{-4}\Z$ quantization empirically curbed high-rank overfitting, the exact regime separating dead-zone shortcut elimination from high-dimensional shortcut leakage remained uncharacterized; and (iii) weight optimization depended on global backpropagation through straight-through estimators rather than biologically plausible local synaptic plasticity.
+
+In this self-contained sequel, we develop a formally verified theory of \textbf{transcendental-free synaptic tensor computation and local three-factor learning on dyadic lattices}---eliminating transcendental ($\exp, \tanh, \mathrm{GELU}$) and piecewise-linear point-neuron ($\mathrm{ReLU}$) activations in favor of multilinear dendritic products stabilized by rational/integer divisive shunting---backed by \textbf{19 machine-checked theorems in Lean 4 (\texttt{v4.37.1})} with zero unfinished proof goals and zero custom axioms, paired with four basis-blind Haar-orthogonal ($O(D)$) benchmarks across three random seeds (reporting both positive mechanisms and exact failure boundaries). First, we prove that while activation-free square affine stacks of arbitrary depth $L$ collapse to a single affine map incapable of valence multiplexing, unregularized trilinear self-iteration explodes doubly exponentially as $r_t = r_0^{3^t}$ for natural numbers $r_0 \ge 2$; replacing $\tanh$ with \textbf{integer-divided rational divisive dendritic shunting} $S_M^{\Z}(z) = \operatorname{tdiv}(Mz, M + |z|)$ (\texttt{Int.tdiv}, an algebraic softsign-type conductance normalization) derives a uniform multi-dimensional $\ell_\infty$ bound $|r_{t,i}| \le \max(|r_{0,i}|, M-1)$ directly from executable integer dynamics and matches or exceeds $\tanh$ anti-spurious generalization ($0.9750 \pm 0.0068$ at $T=4$, $0.9875 \pm 0.0034$ at super-unit drive $T=8, s=2.6$ where unshunted cubic dynamics diverge $100\%$ of the time, and $0.9944 \pm 0.0052$ on the $b=4$ fractional-bit dyadic lattice $2^{-4}\Z$) when paired with counterfactual surface invariance. Second, we establish a sharp \textbf{dyadic dead-zone shortcut dichotomy}: under pure observational empirical risk minimization (ERM), coarse quantization \emph{fails} to remove high-dimensional correlated shortcuts because $d_{\mathrm{spur}}=64$ individually sub-deadzone weights sum constructively past the lattice threshold (Theorem~3.2b; counterfactual accuracy $0.0958$--$0.2819$, collapsing to $0.4806$ constant-sign output at $b \le 1$); conversely, when imperfect unlabeled invariance augmentation bounds residual spurious leakage near $2^{-b}$, intermediate dyadic lattices ($b \in \{2,3\}$ fractional bits; $9$ to $17$ signed levels on $[-1,1]$) annihilate $85.5\%$--$91.4\%$ of quantized weights to exact zero and reduce counterfactual surface-flip rates to $0.0236$ (accuracy $0.9347$--$0.9556$), outperforming both matched-$L_2$ FP64 ($0.1167$) and $10\times$-stronger-$L_2$ FP64 ($0.0556$). Third, we characterize \textbf{stochastic dyadic rounding} both as an epistemic abstention gate---achieving parameter-free sign-unanimity seen coverage $1.0000$ and orthogonal-OOD abstention $1.0000$ ($\mathrm{AURC} = 0.1545$ on the combined seen $+$ orthogonal-OOD pool, matching deterministic margin $\mathrm{AURC} = 0.1545$) solely on zero-bias homogeneous hubs while degrading under output bias ($\mathrm{AURC} = 0.5081$) or non-orthogonal seen-concept interpolations ($0.8056$--$0.8111$ abstention vs.\ $1.0000$ deterministic margin)---and as a cure for \textbf{discrete dead-zone stalling in backpropagation-free three-factor plasticity}. While deterministic $b=4$ ($2^{-4}\Z$, $49$ signed levels on $[-1.5,1.5]$) \texttt{Int.tdiv} updates permanently stall at $\|U\|_F = 0$ at small learning rates ($0.4917 \pm 0.0136$ accuracy; Theorem~5.3) and local plasticity cannot disentangle $96\%$-confounded streams ($0.4792 \pm 0.0392$), $b=4$ unbiased stochastic dyadic rounding with unaligned Haar-random orthogonal apical routing achieves $1.0000 \pm 0.0000$ anti-spurious generalization on decorrelated streams with zero backpropagation.
+\end{abstract}
+
+{\footnotesize\noindent\textbf{Subjects:} Machine Learning (\texttt{cs.LG}); Artificial Intelligence (\texttt{cs.AI}); Logic in Computer Science (\texttt{cs.LO}); Neural and Evolutionary Computing (\texttt{cs.NE}). \textbf{License:} Manuscript under CC BY 4.0; Lean 4 formalization and benchmark code under the MIT License.}
+
+\section{Introduction: Beyond Transcendental Activations and Global Backpropagation}
+
+Modern deep neural networks rely almost universally on two computational primitives inherited from continuous point-neuron approximations: elementwise transcendental or piecewise-linear hidden activation functions ($\tanh$, $\mathrm{GELU}$, $\mathrm{SiLU}$, $\mathrm{ReLU}$) interleaved with second-order affine matrix multiplications, and global error backpropagation across floating-point master weights. Throughout this paper, we use \emph{transcendental-free} (and, for pure multilinear layers without point-neuron thresholds, \emph{activation-free}) to mean computation built exclusively from multilinear tensor contractions and integer-divided rational divisive shunting $S_M^{\Z}(z) = \operatorname{tdiv}(Mz, M+|z|)$, requiring zero exponentials, trigonometric evaluations, or piecewise-linear $\mathrm{ReLU}$ gates.
+
+In our companion work on the Causal-Factorized Active Cognitive Architecture (CF-ACA) \cite{onishi2026cfaca}, we proved that second-order affine layers possess neuromodulator-invariant Jacobians that prevent single-unit valence-inverted circuit multiplexing, and we introduced a \textbf{4th-order Steiner-hub Canonical Polyadic (CP) Neuromodulated Dendritic Tensor Unit (NMDTU)} over dyadic rational lattices $2^{-b}\Z$ ($b$ fractional dyadic bits, lattice quantum $\tau = 2^{-b}$) to address Potemkin shortcut splitting \cite{mancoridis2025potemkin} and prevent out-of-distribution residual interference inside Transformer feed-forward blocks. Despite those architectural gains, three fundamental theoretical and hardware-level gaps remained open in CF-ACA \cite{onishi2026cfaca}:
+\begin{enumerate}
+  \item \textbf{Dependence on Transcendental Point-Neuron Activations:} If multilinear dendritic coincidence \cite{larkum2013cellular,beniaguev2021single} and multiplicative neuromodulatory gain control \cite{salinas2001gain,bargmann2012beyond} already supply higher-order polynomial expressivity, are transcendental activations such as $\tanh$ or $\mathrm{GELU}$ needed at all? Removing all bounding nonlinearities naively is catastrophic: iterating a degree-3 trilinear contraction across recurrent cortical relaxation steps triggers doubly-exponential blow-up ($r_t = r_0^{3^t}$). Whether purely rational/integer \emph{divisive dendritic shunting inhibition} \cite{carandini2012normalization,koch1983nonlinear}---an algebraic conductance normalization $Mz/(M+|z|)$ executable via integer division---suffices to guarantee global discrete-lattice stability without sacrificing counterfactual generalization has not been formally verified.
+  \item \textbf{Ambiguity of Coarse Dyadic Quantization on Spurious Shortcuts:} Recent developments in Arithmetic Tensor Geometry (ATG) \cite{strassen1988asymptotic,openai2026euclidean,openai2026atg,bryant2026euclidean} analyze tensor rank stability simultaneously under continuous norm error $\alpha$ and dyadic rounding error $\beta$ on $2^{-b}\Z$. In CF-ACA Phase-2B \cite{onishi2026cfaca}, constraining high-rank ($R=32$) NMDTU factors to $2^{-4}\Z$ empirically improved zero-shot generalization relative to continuous FP32. It is tempting to conjecture that coarse dead-zone quantization automatically filters out spurious correlations. Yet in high-dimensional representation learning \cite{geirhos2020shortcut,shah2020simplicity}, dozens of weakly correlated surface cues can align constructively. A rigorous theory must separate when dead-zone quantization genuinely outperforms continuous $L_2$ regularization from when high-dimensional shortcuts breach the lattice dead-zone.
+  \item \textbf{Global Backpropagation vs.\ Discrete Local Three-Factor Synaptic Plasticity:} Biological neocortical and striatal synapses do not backpropagate floating-point gradients through transposed weight matrices; instead, they adapt via \emph{local three-factor rules} combining presynaptic activity, postsynaptic/apical dendritic coincidence, and phasic neuromodulatory prediction errors \cite{fremaux2016neuromodulated,magee2020synaptic,lillicrap2020backpropagation}. On low-precision integer or neuromorphic hardware ($2^{-b}\Z$ with truncation toward zero), small per-step updates fall strictly inside the quantization dead-zone and permanently stall learning, raising the question of when unbiased \emph{stochastic dyadic rounding} \cite{gupta2015deep,connolly2021stochastic,croci2022stochastic} can restore exact three-factor learning---and whether its rounding dispersion doubles as a free epistemic out-of-distribution (OOD) detector.
+\end{enumerate}
+
+\takeaway{Relationship to Companion Paper and Summary of New Contributions}{%
+Whereas CF-ACA v1.1 \cite{onishi2026cfaca} studied Potemkin identifiability, active-forgetting memory trade-offs, and \texttt{Qwen2.5-1.5B} decoder adapters using continuous $\tanh$/$\mathrm{GELU}$ activations and global backpropagation, this paper establishes the \textbf{transcendental-free integer/dyadic foundations and local three-factor learning theory} of Steiner-CP synaptic tensors:
+(1) \textbf{19 Machine-Checked Theorems in Lean 4 (\texttt{v4.37.1})} (\texttt{atg\_synaptic\_theory/formal/}, zero unfinished goals, zero custom axioms) proving both constructive guarantees and exact negative boundaries;
+(2) \textbf{Executable Rational/Integer Divisive Shunting} (\texttt{Int.tdiv}), deriving multi-dimensional $\ell_\infty$ trajectory bounds without assumed step inequalities and matching $\tanh$ generalization under dense Haar-orthogonal rotations $O(32)$;
+(3) \textbf{The Dyadic Dead-Zone Shortcut Dichotomy}, proving why coarse quantization fails under pure ERM on $d_{\mathrm{spur}}=64$ correlated cues (Theorem~3.2b) yet outperforms matched and $10\times$-stronger continuous $L_2$ regularization under imperfect invariance augmentation ($b \in \{2,3\}$ fractional bits); and
+(4) \textbf{Stochastic Dyadic Rounding for Three-Factor Plasticity and Homogeneous Epistemic Gating}, rescuing $b=4$ ($2^{-4}\Z$) backpropagation-free three-factor learning from dead-zone stalling ($0.4917 \to 1.0000$) while transparently characterizing bias, non-orthogonal interpolation, and confounded-stream limits.}
+
+\section{Multilinear Expressivity and Executable Divisive Dendritic Shunting}
+
+\subsection{Foundational Affine Collapse vs.\ Multilinear Product-Tree Degree}
+
+We work over exact integer and dyadic-scaled integer coordinates ($\Z$, representing $2^{-b}\Z$ after clearing scale $2^b$) so every formal statement is machine-checkable without floating-point rounding ambiguity. Note on precision terminology: throughout this paper, $b$ denotes the number of \emph{fractional dyadic bits} on $2^{-b}\Z$ (quantum $\tau = 2^{-b}$); when weights are clipped to $[-C, C]$, the signed lattice represents $2 C \cdot 2^b + 1$ discrete levels (e.g., at $b=4$, $33$ levels $\approx 5.04$ bits on $[-1,1]$ and $49$ levels $\approx 5.61$ bits on $[-1.5,1.5]$; at $b \in \{2,3\}$ on $[-1,1]$, $9$ and $17$ levels).
+
+As foundational algebraic scaffolding in \texttt{ActivationFreeCollapse.lean}, we verify by list induction over arbitrary list length $L \in \N$ and dimension $d \in \N$ that any stack of activation-free square affine layers $\mathbf{x}^{(\ell+1)} = W_\ell \mathbf{x}^{(\ell)} + \mathbf{b}_\ell$ over $\Z^d$ collapses identically to a single affine transformation $(W_{\mathrm{tot}}, \mathbf{b}_{\mathrm{tot}})$ (\texttt{deep\_\allowbreak affine\_\allowbreak stack\_\allowbreak collapses\_\allowbreak L\_\allowbreak layers}, Theorem~1.1). Consequently, for arbitrary dimensions $(d, d_{\mathrm{mod}})$, arbitrary hidden width $H \in \N$, hidden bias $\mathbf{b}_{\mathrm{hid}} \in \Z^H$, and \emph{unconditionally for all} vector directions $\mathbf{x}_{\mathrm{axis}} \in \Z^d, \mathbf{m}_{\mathrm{axis}} \in \Z^{d_{\mathrm{mod}}}$ (including degenerate zero vectors), no activation-free two-layer affine network $\mathbb{I}\bigl[\mathbf{w}_{\mathrm{out}}^\top(W_X\mathbf{x} + W_M\mathbf{m} + \mathbf{b}_{\mathrm{hid}}) + c \ge 0\bigr]$ can implement valence-switched routing $(s_x = s_m)$ across the four signed states $(s_x \mathbf{x}_{\mathrm{axis}}, s_m \mathbf{m}_{\mathrm{axis}})$ with $s_x, s_m \in \{-1, +1\}$ (\texttt{activation\_\allowbreak free\_\allowbreak wide\_\allowbreak affine\_\allowbreak vec\_\allowbreak cannot\_\allowbreak multiplex\_\allowbreak valence}, Theorem~1.2).
+
+By contrast, replacing additive hidden units with $k$-way multiplicative dendritic nodes of depth $L$ (\texttt{MultilinearProdTree} with multiplicative evaluation \texttt{finIntProd}) over $k^L$ disjoint leaf variables ($k \ge 3, L \ge 1$) produces an irreducible multilinear monomial of degree $k^L \ge 3^L > 1$: it evaluates to $+1$ on the all-ones assignment and flips sign to $-1$ whenever \emph{any single} leaf variable $j < k^L$ flips from $+1$ to $-1$ (\texttt{multilinear\_\allowbreak product\_\allowbreak tree\_\allowbreak monomial\_\allowbreak semantics\_\allowbreak and\_\allowbreak degree}, Theorem~1.3). On a single depth-1 4th-order Steiner-CP layer with rank-1 branches $h_r(x, a, m) = w_r(u_r x + b_{u,r})(v_r a + b_{v,r})(m_r m + b_{m,r})$, eight minterm branches ($R = 2^3 = 8$) synthesize \emph{every} Boolean function $f : \{\pm 1\}^3 \to \{\pm 1\}$ with exact integer output $8 f(x,a,m) \in \{-8, +8\}$ without any hidden activation function---while breaking branch isolation at non-bipolar origin inputs such as $(0, 1, 1)$, where opposing branches $(-,+,+)$ and $(+,+,+)$ leak simultaneously as $4\bigl(f(-,+,+) + f(+,+,+)\bigr)$ (\texttt{steiner\_\allowbreak cp\_\allowbreak bipolar\_\allowbreak universality\_\allowbreak and\_\allowbreak nonbipolar\_\allowbreak boundary}, Theorem~1.4).
+
+\subsection{Cubic Explosion vs.\ Executable \texorpdfstring{\texttt{Int.tdiv}}{Int.tdiv} Divisive Dendritic Shunting}
+
+Why, then, do standard architectures retain squashing activations like $\tanh$ inside recurrent or predictive-coding loops? Consider iterating an unregularized trilinear contraction $r_{t+1} = r_t^3$ across $t$ cortical relaxation steps (\texttt{SynapticStabilization.lean}):
+
+\begin{theorem}[Cubic Blow-Up vs.\ Executable Quantized Divisive Shunting; Theorems 2.1--2.3]
+\label{thm:shunting}
+(1) \textbf{Unshunted Divergence (\texttt{unbounded\_trilinear\_self\_iteration\_diverges}):} Over $\N$, one-step evaluation fixes $r_0 \in \{0, 1\}$ ($0^3 = 0, 1^3 = 1$), whereas for every natural number $r_0 \in \N$ with $r_0 \ge 2$, the unregularized trilinear iteration satisfies $r_t = r_0^{3^t}$ for all $t \in \N$ and exceeds every finite natural bound $C \in \N$ in finite time.
+(2) \textbf{Quantized Divisive Shunting (\texttt{dendritic\_shunting\_inhibition\_replaces\_tanh}):} Inspired by biophysical conductance-based shunting inhibition \cite{koch1983nonlinear,carandini2012normalization}, define the executable integer-divided shunting operator with saturation cap $M \in \N$ ($M \ge 1$) using truncation-toward-zero integer division $\operatorname{tdiv}$ (\texttt{Int.tdiv}):
+\begin{equation}
+  S_M^{\Z}(z) \coloneqq \operatorname{tdiv}\bigl(M \cdot z,\; M + |z|\bigr) \in \{-(M-1), \dots, M-1\}.
+  \label{eq:shunt_quant}
+\end{equation}
+Then $S_M^{\Z}(0) = 0$, $S_M^{\Z}(-z) = -S_M^{\Z}(z)$ (exact odd symmetry), $|S_M^{\Z}(z)| \le M - 1 < M$ for all $z \in \Z$ (at $M=1$, $S_1^{\Z}(z) \equiv 0$, whereas $M \ge 2$ yields nontrivial signed outputs), and the underlying rational softsign curve $z \mapsto \frac{Mz}{M+|z|}$ satisfies cross-multiplied global strict monotonicity: $z_1 < z_2 \implies M z_1(M + |z_2|) < M z_2(M + |z_1|)$.
+(3) \textbf{Derived Multi-Dimensional Cortical Relaxation Bound (\texttt{executable\_vector\_relaxation\_uniform\_bound}):} For any dimension $d \in \N$, rational leak parameters $1 \le p \le q$ ($p,q \in \N$), cap $M \ge 1$, initial state $\mathbf{r}_0 \in \Z^d$, and \emph{arbitrary unbounded} drive sequence $\mathbf{z}_t \in \Z^d$, the executable integer trajectory
+\begin{equation}
+  r_{t+1, i} = \operatorname{tdiv}\!\Bigl((q - p)\,r_{t,i} + p\,S_M^{\Z}(z_{t,i}),\; q\Bigr), \qquad i \in \{0, \dots, d-1\},
+  \label{eq:vector_relax}
+\end{equation}
+satisfies $|r_{t,i}| \le \max\bigl(|r_{0,i}|,\; M - 1\bigr)$ uniformly for all $t \in \N$ and all coordinates $i$, with per-step truncation residue $|num - q\,\operatorname{tdiv}(num, q)| < q$.
+\end{theorem}
+
+Crucially, Theorem~2.3 \emph{derives} the uniform $\ell_\infty$ trajectory bound directly from \eqref{eq:shunt_quant}--\eqref{eq:vector_relax} using $|\operatorname{tdiv}(a,b)| = |a| / |b|$, requiring zero external step-bound hypotheses or exact-divisibility assumptions. Theorem~2.4 (\texttt{multi\_\allowbreak branch\_\allowbreak dyadic\_\allowbreak steiner\_\allowbreak cp\_\allowbreak sparsity\_\allowbreak and\_\allowbreak crosstalk}) further proves three properties of the 0-indexed rank-$R$ vector dyadic Steiner-CP hub $\sum_{r=0}^{R-1} w_r Q_\tau(\langle \mathbf{u}_r, \mathbf{x}\rangle) Q_\tau(\langle \mathbf{v}_r, \mathbf{a}\rangle) Q_\tau(\langle \mathbf{m}_r, \mathbf{m}\rangle)$ with dead-zone quantizer $Q_\tau(u) \coloneqq \operatorname{tdiv}(u, \tau)$ ($\tau \ge 1$): (i) exact odd symmetry $Q_\tau(-u) = -Q_\tau(u)$; (ii) exact multi-branch zero-absorption whenever every branch $r$ has at least one pathway strictly inside $(-\tau, \tau)$; and (iii) constructive accumulation $R \cdot c$ across $R$ identical branches evaluating to $c$. Centered modular two's-complement wrap $\bmod\,2M$ likewise guarantees $[-M, M)$ enclosure, exact in-range identity, and modular congruence (Theorem~2.5).
+
+\section{Arithmetic Tensor Renormalization and the Dead-Zone Shortcut Dichotomy}
+
+In Arithmetic Tensor Geometry \cite{openai2026atg}, the two-error stability inequality relates the spectral price $p(Z)$ of an approximating tensor $Z \in (2^{-b}\Z)^{I}$ to a target tensor $Y$ under continuous norm error $\alpha$ and dyadic rounding slack $\beta$. Rather than formalizing Strassen's asymptotic spectrum from scratch, \texttt{ArithmeticRenormalization.lean} imports ATG's integer-cleared spectral-price inequality $(\mathrm{denom} - (\alpha + \beta))p_Y \le \mathrm{denom}\cdot p_Z + (\alpha + \beta)\mathrm{diam} + \mathrm{denom}\cdot \delta$ as an explicit assumed premise record \texttt{ATGTwoErrorPremise} ($\mathrm{denom} > 0, \alpha \ge 0, \beta \ge 0, \alpha + \beta < \mathrm{denom}, p_Y > 0, \mathrm{diam} \ge 0$) and verifies its elementary algebraic rank-price slack corollary: coarsening rounding slack from $\beta_1$ to $\beta > \beta_1 \ge 0$ strictly relaxes the deduced lower bound on $\mathrm{denom}(p_Z + \delta)$ by $(\beta - \beta_1)(p_Y + \mathrm{diam}) > 0$ (Theorem~3.1). Theorem~3.3 verifies bit-width monotonicity ($b_1 < b_2$) and low-rank parameter-bit hypothesis-class cardinality compression $2^{R(3d+K)b_1} < 2^{d^3 K b_1}$ for $1 \le R \le d, d \ge 3, K \ge 2$ (explicitly scoped to discrete parameter description length rather than dense tensor expressivity).
+
+More importantly for machine learning under spurious correlations, does projecting weights and pre-activations onto a coarse dyadic dead-zone lattice $Q_\tau(z) = \operatorname{tdiv}(z, \tau)$ eliminate observational shortcuts? Formalizing the $(d_{\mathrm{causal}} + d_{\mathrm{spur}})$-dimensional inner product $\langle \mathbf{u}_c, \mathbf{g}\rangle + \langle \mathbf{u}_s, \mathbf{x}_s\rangle$ reveals an exact \textbf{positive-vs.-negative dichotomy}:
+
+\begin{theorem}[Dyadic Dead-Zone Shortcut Dichotomy; Theorems 3.2a--3.2b]
+\label{thm:dichotomy}
+Let $Q_\tau(z) = \operatorname{tdiv}(z, \tau)$ with integer dead-zone threshold $\tau \ge 1$, and consider $z(\mathbf{g}, \mathbf{x}_s) = \langle \mathbf{u}_c, \mathbf{g}\rangle + \langle \mathbf{u}_s, \mathbf{x}_s\rangle$ over $\Z^{d_{\mathrm{causal}}} \times \Z^{d_{\mathrm{spur}}}$.
+\begin{enumerate}
+  \item \textbf{Bounded-Leak Renormalization Condition (\texttt{vector\_\allowbreak inner\_\allowbreak product\_\allowbreak renormalization\_\allowbreak condition}, Theorem 3.2a):} If an invariance regularizer bounds the \emph{aggregate} spurious inner product strictly below the dead-zone, $|\langle \mathbf{u}_s, \mathbf{x}_s\rangle| < \tau$, while causal projections maintain margin $\langle \mathbf{u}_c, \mathbf{g}^+\rangle \ge \tau + |\langle \mathbf{u}_s, \mathbf{x}_s\rangle|$ and $\langle \mathbf{u}_c, \mathbf{g}^-\rangle \le -(\tau + |\langle \mathbf{u}_s, \mathbf{x}_s\rangle|)$, then $Q_\tau(z(\mathbf{0}, \mathbf{x}_s)) = 0$ (exact annihilation of pure-spurious responses) while $Q_\tau(z(\mathbf{g}^+, \mathbf{x}_s)) \ge +1$ and $Q_\tau(z(\mathbf{g}^-, \mathbf{x}_s)) \le -1$.
+  \item \textbf{High-Dimensional Correlated Shortcut Breach (\texttt{high\_\allowbreak dim\_\allowbreak correlated\_\allowbreak shortcuts\_\allowbreak breach\_\allowbreak deadzone}, Theorem 3.2b --- Negative Boundary):} Conversely, consider the uniform correlated witness $\mathbf{u}_c = \mathbf{0}, \mathbf{g} = \mathbf{0}$, $u_{s,j} = w$, and $x_{s,j} = s$ for all $j \in \{0, \dots, d_{\mathrm{spur}}-1\}$. Even when \emph{every individual coordinate product} lies strictly inside the dead-zone ($0 < w \cdot s < \tau$, so $Q_\tau(u_{s,j} x_{s,j}) = 0$ for every coordinate $j$), the $d_{\mathrm{spur}}$ coordinates sum constructively to $d_{\mathrm{spur}}(w \cdot s)$; whenever $d_{\mathrm{spur}}(w \cdot s) \ge \tau$, the dead-zone is breached under zero causal input: $Q_\tau(z(\mathbf{0}, \mathbf{x}_s)) \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:dichotomy} explains both why naive coarse quantization \emph{never} cures shortcut learning on its own (Theorem~3.2b) and why combining imperfect counterfactual/unlabeled invariance augmentation with an intermediate dyadic dead-zone $2^{-b}\Z$ outperforms continuous $L_2$ weight decay: continuous $L_2$ shrinks spurious weights smoothly without zeroing them, whereas $Q_\tau$ snaps residual sub-threshold weights and pre-activations identically to zero once aggregate leakage drops below $\tau$.
+
+\section{Stochastic Dyadic Rounding: Epistemic Limits and Backprop-Free Three-Factor Plasticity}
+
+\subsection{Exact Unbiasedness, Lattice Consensus, and Single-Branch Epistemic Boundaries}
+
+Deterministic truncation $\operatorname{tdiv}(u, \Delta)$ introduces systematic bias toward zero whenever $u$ is not an exact multiple of the lattice step $\Delta \ge 1$. In \texttt{StochasticDyadicEpistemics.lean}, we formalize uniform discrete stochastic rounding over probability index $\omega \in \texttt{Fin}\;\Delta$:
+\begin{equation}
+  \widetilde{Q}_\Delta(u, \omega) \coloneqq
+  \begin{cases}
+    (\lfloor u / \Delta \rfloor + 1)\Delta & \text{if } \omega < (u \bmod \Delta),\\
+    \lfloor u / \Delta \rfloor \Delta & \text{otherwise},
+  \end{cases}
+  \label{eq:stoch_round}
+\end{equation}
+where $/$ and $\bmod$ denote Euclidean floor division and non-negative remainder ($0 \le u \bmod \Delta < \Delta$).
+
+\begin{theorem}[Stochastic Dyadic Unbiasedness, Lattice Iff, and Epistemic Blind Spots; Theorems 4.1--4.3]
+\label{thm:stochastic}
+For any step $\Delta \ge 1$ and arbitrary signed $u \in \Z$:
+(1) \textbf{Exact Unbiasedness (Theorem 4.1):} $\sum_{\omega \in \texttt{Fin}\;\Delta} \widetilde{Q}_\Delta(u, \omega) = \Delta \cdot u$, so $\E_\omega[\widetilde{Q}_\Delta(u, \omega)] = u$ with zero quantization bias.
+(2) \textbf{Consensus Iff On-Lattice (Theorem 4.2):} $\widetilde{Q}_\Delta(u, \omega_1) = \widetilde{Q}_\Delta(u, \omega_2)$ holds for all $\omega_1, \omega_2 \in \texttt{Fin}\;\Delta$ if and only if $\Delta \mid u$ (trivial at $\Delta=1$, nontrivial for $\Delta \ge 2$); off-lattice inputs ($\Delta \nmid u$) exhibit exact step dispersion $\widetilde{Q}_\Delta(u, \omega_{\mathrm{hi}}) - \widetilde{Q}_\Delta(u, \omega_{\mathrm{lo}}) = \Delta$.
+(3) \textbf{1D Unshunted Single-Branch Trajectory Gate and On-Lattice Blind Spot (Theorem 4.3, $\Delta \ge 2$):} On an idealized 1D unshunted, unbiased single-branch trilinear scalar product $Y(\omega_B, \omega_A, \omega_M) = w_{\mathrm{out}}\,\widetilde{Q}_\Delta(u_B, \omega_B)\widetilde{Q}_\Delta(u_A, \omega_A)\widetilde{Q}_\Delta(u_M, \omega_M)$ paired with pairwise sign-agreement gate $G = \mathbb{I}[\operatorname{sgn}(Y^{(1)}) \neq 0 \wedge \operatorname{sgn}(Y^{(1)}) = \operatorname{sgn}(Y^{(2)})]$: (a) whenever basal drive lies strictly sub-lattice ($0 < |u_B| < \Delta$, both positive and negative) at fixed $(\omega_A, \omega_M)$ with $w_{\mathrm{out}}, \widetilde{Q}_\Delta(u_A, \omega_A), \widetilde{Q}_\Delta(u_M, \omega_M) \neq 0$, there exist basal draws $\omega_{\mathrm{nz}}, \omega_0$ yielding $Y \neq 0$ and $Y = 0$, forcing $G = 0$ (abstention); (b) $u_B = 0$ forces $Y = 0$ and $G = 0$ across all draws; and (c) \textbf{on-lattice blind spot}: if an OOD input projects onto exact multiples $\Delta \mid u_B, u_A, u_M$, stochastic variance vanishes identically across all draws.
+\end{theorem}
+
+\subsection{Inference--Plasticity Duality and Dead-Zone Stalling in Local Three-Factor Learning}
+
+Finally, \texttt{ThreeFactorPlasticity.lean} connects 4th-order Steiner-CP inference to backpropagation-free local three-factor synaptic learning:
+
+\begin{theorem}[Inference--Plasticity Duality, Cross-Talk Dichotomy, and Dead-Zone Stalling; Theorems 5.1--5.3]
+\label{thm:three_factor}
+(1) \textbf{Multi-Dimensional Unshunted Duality (\texttt{inference\_plasticity\_trilinear\_duality}, Theorem 5.1):} For any rank $R$ and dimensions $(d, K)$, the unshunted 4th-order Steiner-CP contraction $y_i = \sum_{r=0}^{R-1} W_{i,r}\langle \mathbf{u}_r, \mathbf{u}\rangle \langle \mathbf{v}_r, \mathbf{a}\rangle \langle \mathbf{m}_r, \mathbf{m}\rangle$ is algebraically identical to linear matrix-vector readout $(\Delta S(\mathbf{a}, \mathbf{m})\,\mathbf{u})_i$ through the effective 3-factor fast synapse $\Delta S(\mathbf{a}, \mathbf{m})_{i,j} = \sum_{r=0}^{R-1} W_{i,r}\bigl(\langle \mathbf{v}_r, \mathbf{a}\rangle \langle \mathbf{m}_r, \mathbf{m}\rangle\bigr) U_{r,j}$.
+(2) \textbf{Matrix Orthogonality vs.\ Cross-Talk (\texttt{matrix\_\allowbreak three\_\allowbreak factor\_\allowbreak orthogonality\_\allowbreak and\_\allowbreak crosstalk\_\allowbreak dichotomy}, Theorem 5.2):} Applying the local 3-factor outer-product update $U'_{i,j} = U_{i,j} + (\eta \cdot \mathrm{mod} \cdot t_i) k_{1,j}$ on $U \in \Z^{d \times d}$: (a) shifts readout at any query $\mathbf{k}_2 \in \Z^d$ by $(U'\mathbf{k}_2)_i - (U\mathbf{k}_2)_i = (\eta \cdot \mathrm{mod} \cdot t_i)\langle \mathbf{k}_1, \mathbf{k}_2\rangle$; (b) yields zero interference ($U'\mathbf{k}_2 = U\mathbf{k}_2$) when $\langle \mathbf{k}_1, \mathbf{k}_2\rangle = 0$; and (c) induces \emph{strictly nonzero cross-talk} $(U'\mathbf{k}_2)_i \neq (U\mathbf{k}_2)_i$ whenever $\langle \mathbf{k}_1, \mathbf{k}_2\rangle \neq 0$, $\eta \cdot \mathrm{mod} \neq 0$, and $t_i \neq 0$.
+(3) \textbf{1D Scalar Leaky-Integrator Stalling Dichotomy (\texttt{executable\_\allowbreak lattice\_\allowbreak homeostasis\_\allowbreak and\_\allowbreak deadzone\_\allowbreak stalling\_\allowbreak dichotomy}, Theorem 5.3):} Under the executable 1D integer leaky-integrator recurrence $w_{t+1} = \operatorname{tdiv}\bigl((q-p)w_t + p\,d_t,\; q\bigr)$ ($1 \le p \le q$): (a) $|d_t| \le \eta_{\max} \implies |w_t| \le \max(|w_0|, \eta_{\max})$ for all $t \in \N$; (b) \textbf{permanent dead-zone stalling}: if $w_0 = 0$ and $p|d_t| < q$, then $w_t = 0$ permanently for all $t \in \N$; whereas (c) $w_0 \ge 0 \wedge \forall t, p\,d_t \ge q \implies \forall t, w_{t+1} \ge 1$ (and symmetrically $w_0 \le 0 \wedge \forall t, p\,d_t \le -q \implies \forall t, w_{t+1} \le -1$).
+\end{theorem}
+
+\textbf{Structural Bridge to Entrywise Matrix Plasticity:} In Theorem~5.3, setting $p=q$ overwrites $w_{t+1} = d_t$, whereas small leak $p/q \ll 1$ (e.g., $0.995$ retention $= 1 - p/q$ with $p/q = 0.005$ in Experiment~4) models leaky integer accumulation per synapse. Likewise, in the zero-leak additive matrix update $U_{t+1} = Q_b(\operatorname{clip}(U_t + \Delta U))$ starting from $U_0 = 0$, any sub-quantum update $\|\Delta U\|_\infty < 2^{-b}$ falls strictly inside $(-\tau, \tau)$ and truncates identically to $U_t \equiv 0$. Replacing deterministic $\operatorname{tdiv}$ with unbiased stochastic rounding $\widetilde{Q}_\Delta$ (Theorem~4.1) breaks dead-zone stalling: a sub-quantum update $0 < \delta < 2^{-b}$ increments the weight by $2^{-b}$ with probability $2^b \delta$, preserving exact expected accumulation at small learning rates.
+
+\section{Machine-Checked Formal Verification in Lean 4 (\texorpdfstring{\texttt{v4.37.1}}{v4.37.1})}
+
+All 19 theorems in Table~\ref{tab:lean19} are machine-checked in \textbf{Lean 4} (\texttt{leanprover/lean4:v4.37.1}) inside the standalone package \texttt{atg\_synaptic\_theory/formal/} with zero external library dependencies (no Mathlib), \textbf{zero unfinished proof obligations}, and \textbf{zero custom axioms}. Running \texttt{lake build \&\& lake env lean Verify.lean \&\& .lake/build/bin/verify\_atg\_learning} confirms via \texttt{\#print axioms} that every theorem depends solely on Lean's three standard kernel axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+
+\textbf{Formalization Scope Disclosure:} Multi-dimensional theorems (Theorems~1.1, 1.2, 2.3, 2.4, 3.2a, 3.2b, 5.1, 5.2) are proved over arbitrary finite vector dimensions $\texttt{Fin}\;d \to \Z$, and discrete trajectories (Theorems~2.2, 2.3, 5.3) execute actual \texttt{Int.tdiv} truncation without exact-divisibility hypotheses. Conversely, to keep the formalization transparent: Theorem~2.1 is typed over $\N$; Theorem~3.1 assumes ATG's spectral-price inequality inside \texttt{ATGTwoErrorPremise}; Theorem~3.2b uses a uniform constant-vector witness ($u_{s,j}=w, x_{s,j}=s$); Theorem~4.3 models an idealized 1D unshunted, unbiased trilinear channel (whereas Experiment~3 tests a multi-branch bilinear shunted hub with optional bias); and Theorem~5.3 models a 1D leaky-integrator recurrence.
+
+\begin{table}[!htbp]
+\centering
+\caption{Catalog of the 19 machine-checked theorems in \texttt{atg\_synaptic\_theory/formal/} (Lean 4 \texttt{v4.37.1}, zero custom axioms).}
+\label{tab:lean19}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Module} & \textbf{Lean 4 Theorem Identifier} & \textbf{Verified Statement and Explicit Scope / Boundary} \\
+\midrule
+\texttt{ActivationFree} & \texttt{deep\_affine\_stack\_collapses\_L\_layers} (1.1) & Depth-$L$, $d \times d$ integer affine stacks collapse to 1 affine layer. \\
+\texttt{Collapse.lean} & \texttt{activation\_free\_wide\_affine\_vec\_...} (1.2) & Width-$H$ vector affine stacks cannot multiplex $(\pm\mathbf{x}_{\mathrm{axis}}, \pm\mathbf{m}_{\mathrm{axis}})$. \\
+ & \texttt{multilinear\_product\_tree\_monomial\_...} (1.3) & Multiplicative $k$-way tree ($k \ge 3$) flips sign on every single leaf $j < k^L$. \\
+ & \texttt{steiner\_cp\_bipolar\_universality\_...} (1.4) & Rank-8 $\{\pm 1\}^3$ universality (output $\pm 8$) $+$ non-bipolar $(0,1,1)$ branch leak. \\
+\midrule
+\texttt{Synaptic} & \texttt{unbounded\_trilinear\_self\_iteration\_...} (2.1) & Over $\N$: $0,1$ fixed at $t=1$; $r_0 \ge 2 \implies r_t = r_0^{3^t}$ and diverges past any $C$. \\
+\texttt{Stabilization} & \texttt{dendritic\_shunting\_inhibition\_...} (2.2) & Executable \texttt{Int.tdiv} shunting: odd, $|S_M^{\Z}(z)| < M$, rational strict monotonicity. \\
+\texttt{.lean} & \texttt{executable\_vector\_relaxation\_...} (2.3) & Derives $\forall t,i,\; |r_{t,i}| \le \max(|r_{0,i}|, M-1)$ and residue $< q$ directly from \eqref{eq:vector_relax}. \\
+ & \texttt{multi\_branch\_dyadic\_steiner\_cp\_...} (2.4) & Odd $Q_\tau$, rank-$R$ vector sub-deadzone $0$-absorption, $R\cdot c$ identical-branch sum. \\
+ & \texttt{modular\_dyadic\_ring\_closure\_...} (2.5) & Centered wrap $\bmod\,2M$: $[-M, M)$ enclosure, in-range identity, congruence. \\
+\midrule
+\texttt{Arithmetic} & \texttt{atg\_two\_error\_premise\_rank\_slack\_...} (3.1) & Assumed \texttt{ATGTwoErrorPremise} $\implies$ slack $(\beta-\beta_1)(p_Y+\mathrm{diam})>0$. \\
+\texttt{Renormalization} & \texttt{vector\_inner\_product\_renormalization\_...} (3.2a) & Vector $Q_\tau$ zeroes $\mathbf{g}=\mathbf{0}$ when $|\langle\mathbf{u}_s,\mathbf{x}_s\rangle| < \tau \le |\langle\mathbf{u}_c,\mathbf{g}\rangle| - |\langle\mathbf{u}_s,\mathbf{x}_s\rangle|$. \\
+\texttt{.lean} & \texttt{high\_dim\_correlated\_shortcuts\_breach\_...} (3.2b) & \textbf{Negative:} uniform witness $0<ws<\tau, d_{\mathrm{spur}}ws \ge \tau \implies Q_\tau(\mathbf{0},\mathbf{x}_s) \ge 1$. \\
+ & \texttt{dyadic\_steiner\_parameter\_bit\_...} (3.3) & Bit monotonicity ($b_1<b_2$) and $2^{R(3d+K)b_1} < 2^{d^3 K b_1}$ ($1 \le R \le d$). \\
+\midrule
+\texttt{Stochastic} & \texttt{stochastic\_dyadic\_rounding\_exact\_...} (4.1) & Exact zero-bias sum $\sum_{\omega \in \texttt{Fin}\,\Delta} \widetilde{Q}_\Delta(u, \omega) = \Delta \cdot u$ for all $u \in \Z$. \\
+\texttt{Dyadic} & \texttt{stochastic\_dyadic\_consensus\_iff\_...} (4.2) & Zero dispersion across $\omega \iff \Delta \mid u$; off-lattice dispersion equals $\Delta$. \\
+\texttt{Epistemics.lean} & \texttt{trajectory\_coupled\_epistemic\_gate\_...} (4.3) & 1D unshunted trilinear: $0<|u_B|<\Delta$ and $u_B=0$ reject $+$ on-lattice blind spot. \\
+\midrule
+\texttt{ThreeFactor} & \texttt{inference\_plasticity\_trilinear\_duality} (5.1) & Exact $(R,d,K)$ unshunted duality of NMDTU forward and $\Delta S(\mathbf{a},\mathbf{m})\mathbf{u}$. \\
+\texttt{Plasticity.lean} & \texttt{matrix\_three\_factor\_orthogonality\_...} (5.2) & $d \times d$ outer-product shift: $0$ cross-talk if $\langle\mathbf{k}_1,\mathbf{k}_2\rangle=0$, nonzero if $\neq 0$. \\
+ & \texttt{executable\_lattice\_homeostasis\_...} (5.3) & 1D \texttt{Int.tdiv} leaky update: bound $\max(|w_0|,\eta_{\max})$, stall if $p|d_t|<q$, escape if $\ge q$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Basis-Blind Empirical Verification and Negative Boundary Stress Tests}
+
+To prevent coordinate-axis shortcuts, every benchmark in \texttt{run\_atg\_synaptic\_verification.py} right-multiplies all observation vectors $[\mathbf{g}; \mathbf{x}_{\mathrm{spur}}] \in \R^D$ by dense Haar-random orthogonal matrices $Q_{\mathrm{obs}} \in O(D)$ (and apical/modulatory cues by independent $Q_{\mathrm{api}}, Q_{\mathrm{mod}}$), trains supervised models under mean-squared error $(s - y)^2$ with isotropic $L_2$ weight decay across all weight matrices/vectors (excluding scalar output biases where present) and binary sign prediction $\hat{y} = +1$ for $s \ge 0$ else $-1$, enforces an AST token regression guard blocking coordinate-slicing identifiers, and reports $\mathrm{mean} \pm \mathrm{SD}$ (population SD) across three independent seeds (\texttt{42, 43, 44}). Counterfactual flip sensitivity is reported as exact unscaled Surface-Flip Rate $\SFR \coloneqq \Pr[\hat{y}(\mathbf{x}) \neq \hat{y}(\mathbf{x}_{\mathrm{cf}})] \in [0, 1]$ (JSON key \texttt{pr}).
+
+\subsection{Experiment 1: Divisive Dendritic Shunting Replaces \texorpdfstring{$\tanh$}{tanh} Without Cubic Blow-Up}
+
+We generate $d_c = 16$ orthogonal causal concepts concatenated with $d_{\mathrm{spur}} = 16$ spurious coordinates ($D_{\mathrm{obs}} = 32$, rotated by $Q_{\mathrm{obs}} \in O(32)$; $d_{\mathrm{api}} = 16$, $d_{\mathrm{mod}} = 4$, $n_{\mathrm{train}} = n_{\mathrm{test}} = 240$), where true labels obey the 3-way valence-switched rule $y = s_x \cdot s_{\mathrm{val}} \in \{-1, +1\}$ while spurious cues align with stimulus sign $s_x$ at $96\%$ correlation during training (\texttt{AccID}) and $0\%$ correlation on anti-spurious OOD evaluation (\texttt{AccAnti}). Each recurrent NMDTU ($R=24$, linear readout $s = \mathbf{r}_T\mathbf{w} + b_{\mathrm{out}}$ with $b_{\mathrm{out}}$ unregularized) computes $\mathbf{d} = Q_b(\mathbf{x}U)\odot Q_b(\mathbf{a}V)\odot Q_b(\mathbf{m}M)$ from $\mathbf{r}_0 = \mathbf{0}$ and iterates $\mathbf{r}_{t+1} = \tfrac{1}{2}\mathbf{r}_t + \tfrac{1}{2}\phi(\mathbf{r}_t W_r + \mathbf{d})$ for $T$ steps, where $\phi(z)$ is $z^3$, $\tanh(z)$, or $Q_b(S_{2.0}(z))$. At $b=4$ ($2^{-4}\Z$, $T=4, s=1.0$), we compare identity STE (\texttt{Id-STE}) against damped dead-zone STE (\texttt{DZ-STE}, which scales backward gradients by $0.25$ inside $(-2^{-4}, 2^{-4})$ on both $S_{2.0}(\mathrm{pre})$ and raw projections $\mathbf{x}U, \mathbf{a}V, \mathbf{m}M$). All models share identical Adam hyperparameters ($\mathrm{lr}=0.015, L_2=10^{-4}, 220$ steps) across pure observational ERM (\texttt{1-Obs}) and coordinate-blind paired latent invariance $\frac{1}{n}\sum \|\mathbf{r}_T(\mathbf{x}) - \mathbf{r}_T(\mathbf{x}_{\mathrm{surf}})\|_2^2$ ($\lambda_{\mathrm{cf}}=1.0$, \texttt{1-CF}; Table~\ref{tab:exp1} and Figure~\ref{fig:exp1}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment 1 ($O(32)$ Haar-rotated, $\mathrm{mean} \pm \mathrm{SD}$ across 3 seeds \texttt{[42, 43, 44]}): Transcendental-free divisive shunting ($M=2.0$) vs.\ wide affine ($H=64$), unshunted cubic ($z^3$), and $\tanh$ across unit ($T=4, s=1.0$) and super-unit ($T=8, s=2.6$) drives.}
+\label{tab:exp1}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{\hspace{12pt}}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Regime \texttt{1-Obs} (Pure Observational ERM)}} & \multicolumn{4}{c}{\textbf{Regime \texttt{1-CF} (Coordinate-Blind Surface Invariance)}} \\
+\cmidrule(r){2-5}\cmidrule(l){6-9}
+\textbf{Architecture} & \textbf{AccID ($\uparrow$)} & \textbf{AccAnti ($\uparrow$)} & \textbf{SFR ($\downarrow$)} & \textbf{Div} & \textbf{AccID ($\uparrow$)} & \textbf{AccAnti ($\uparrow$)} & \textbf{SFR ($\downarrow$)} & \textbf{$\max|\mathbf{r}_T|$} \\
+\midrule
+1. Wide Affine ($H=64$, act-free) & $.4833 \pm .0189$ & $.4806 \pm .0251$ & $.2611 \pm .0275$ & $0.00$ & $.4792 \pm .0204$ & $.4875 \pm .0170$ & $.2347 \pm .0255$ & $0.58 \pm .02$ \\
+2. Unshunted Cubic ($T=4, s=1.0$) & $.6208\;(n\!=\!1)^\dagger$ & $.4250\;(n\!=\!1)^\dagger$ & $.1792\;(n\!=\!1)^\dagger$ & $0.67$ & $.8861 \pm .0766$ & $.1736 \pm .1209$ & $.7486 \pm .1979$ & $0.68 \pm .05$ \\
+3. Unshunted Cubic ($T=8, s=2.6$) & $\mathrm{DIV}$ & $\mathrm{DIV}$ & $\mathrm{DIV}$ & $1.00$ & $\mathrm{DIV}$ & $\mathrm{DIV}$ & $\mathrm{DIV}$ & $\infty$ ($1.00$ div) \\
+4. Standard $\tanh$ NMDTU ($T=4, s=1$) & $\mathbf{.9861 \pm .0104}$ & $.4417 \pm .0245$ & $.5958 \pm .0034$ & $0.00$ & $.9625 \pm .0148$ & $.9736 \pm .0052$ & $.0153 \pm .0119$ & $0.60 \pm .10$ \\
+\midrule
+5. \textbf{Shunted FP64 ($T=4, s=1.0$)} & $.9847 \pm .0086$ & $.4722 \pm .0327$ & $.5778 \pm .0510$ & $0.00$ & $.9667 \pm .0090$ & $.9750 \pm .0068$ & $.0083 \pm .0059$ & $0.58 \pm .10$ \\
+6. \textbf{Shunted FP64 ($T=8, s=2.6$)} & $.9833 \pm .0118$ & $.3375 \pm .1002$ & $.6778 \pm .0929$ & $0.00$ & $.9764 \pm .0137$ & $\mathbf{.9875 \pm .0034}$ & $.0028 \pm .0020$ & $1.50 \pm .04$ \\
+7. \textbf{Shunted $b=4$ \texttt{tdiv} ($T=4$, Id-STE)} & $.9819 \pm .0098$ & $.3403 \pm .0845$ & $.6958 \pm .0649$ & $0.00$ & $\mathbf{.9903 \pm .0079}$ & $\mathbf{.9944 \pm .0052}$ & $\mathbf{.0000 \pm .0000}$ & $1.32 \pm .00$ \\
+8. \textbf{Shunted $b=4$ \texttt{tdiv} ($T=4$, DZ-STE)} & $.9819 \pm .0129$ & $.2944 \pm .0706$ & $.7389 \pm .0511$ & $0.00$ & $.9861 \pm .0109$ & $.9917 \pm .0068$ & $.0014 \pm .0020$ & $1.27 \pm .03$ \\
+\bottomrule
+\multicolumn{9}{@{}l}{\scriptsize $^\dagger$In \texttt{1-Obs}, Unshunted Cubic ($T=4, s=1.0$) diverged ($\max|\mathbf{r}_T|>10^6$) on 2 of 3 seeds ($\mathrm{Div}=0.6667$); values show the single surviving seed ($\max|\mathbf{r}_T|=3.80$, SD undefined).}
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_exp1_shunting.png}
+  \caption{Experiment 1 ($O(32)$ Haar-rotated, 3 seeds): (A) Wide affine layers fail XOR valence multiplexing ($\approx 48.8\%$), pure ERM (\texttt{1-Obs}) overfits spurious shortcuts across all expressive models, and transcendental-free divisive shunting matches or slightly exceeds $\tanh$ under \texttt{1-CF} ($97.5\%\text{--}99.4\%$); (B) Unshunted cubic relaxation diverges $100\%$ of the time at super-unit drive ($T=8, s=2.6$), whereas rational divisive shunting enforces $\max|\mathbf{r}_T| < M = 2.0$ across every seed, regime, and precision.}
+  \label{fig:exp1}
+\end{figure}
+
+Table~\ref{tab:exp1} confirms four predictions of Theorems~1.2 and \ref{thm:shunting}:
+(i) Because $y = s_x \cdot s_{\mathrm{val}}$ has zero marginal correlation with $(s_x, s_{\mathrm{val}})$, the activation-free wide affine stack ($H=64$) stays near chance even in-distribution ($0.4833 / 0.4792$);
+(ii) Unshunted cubic relaxation diverges on $66.7\%$ of \texttt{1-Obs} seeds at $T=4, s=1.0$ and on $100\%$ of seeds in both regimes at super-unit drive $T=8, s=2.6$ (Theorem~2.1);
+(iii) Under pure ERM (\texttt{1-Obs}), neither rational shunting nor $b=4$ ($2^{-4}\Z$) \texttt{tdiv} prevents shortcut capture ($\mathrm{AccID} \approx 0.982$--$0.986$, $\mathrm{AccAnti} = 0.2944$--$0.4722$, $\SFR = 0.5778$--$0.7389$, while keeping $\max|\mathbf{r}_T| \le 1.60 \pm 0.03 < 2.0$ at $T=8, s=2.6$); and
+(iv) Under basis-blind surface invariance (\texttt{1-CF}), divisive shunting ($S_{2.0}(z) = 2z/(2+|z|)$) achieves zero divergence ($\max|\mathbf{r}_T| = 1.4981 < 2.0$ at $T=8, s=2.6$), matching $\tanh$ at $T=4$ ($0.9750 \pm 0.0068$ vs.\ $0.9736 \pm 0.0052$) and reaching $\mathbf{0.9944 \pm 0.0052}$ ($\SFR = \mathbf{0.0000}$) on $2^{-4}\Z$.
+
+\subsection{Experiment 2: Testing the Dyadic Dead-Zone Shortcut Dichotomy}
+
+To test Theorem~\ref{thm:dichotomy} end-to-end on a single-stream classification task without pre-aligned weights, we construct an $O(80)$ Haar-rotated benchmark ($d_c = 16$, $d_{\mathrm{spur}} = 64$, $n_{\mathrm{train}} = 96$, $n_{\mathrm{test}} = 240$, $97\%$ spurious training correlation, $R=32$, $200$ Adam steps, $\mathrm{lr}=0.02, L_2 = 5\times 10^{-3}$ on $U,V,M,\mathbf{w}$). The model uses a zero-bias shunted residual-dendritic readout $s(\mathbf{x}) = Q_b\!\bigl(S_{1.5}(\mathbf{u} + \tfrac{1}{2}(\mathbf{v}\odot\mathbf{m}))\bigr)\mathbf{w}$ (with unquantized readout $\mathbf{w} \in \R^{32}$) where synaptic matrices are clipped to $[-1,1]$ after each step, quantized via $(U_q, V_q, M_q) = Q_b(\operatorname{clip}(U,V,M, [-1,1]))$, and paired with quantized projections $(\mathbf{u}, \mathbf{v}, \mathbf{m}) = Q_b(\mathbf{x}U_q, \mathbf{x}V_q, \mathbf{x}M_q)$ across fractional bit-widths $b \in \{\mathrm{FP64}, 6, 4, 3, 2, 1, 0\}$ (with $U_{\mathrm{zero}}$ measuring the exact zero fraction of final quantized $U_q$), alongside an explicit $10\times$-stronger continuous regularizer control (\texttt{FP64\_strongL2}, $L_2 = 5\times 10^{-2}$). We compare pure ERM (\texttt{2A-PureERM}) against imperfect unlabeled consistency augmentation (\texttt{2B-BoundedLeak}, adding $\lambda_{\mathrm{aug}}(s(\mathbf{x}) - s(\mathbf{x}_{\mathrm{aug}}))^2$ with $\lambda_{\mathrm{aug}}=1.2$, where $\mathbf{x}_{\mathrm{sp,aug}} = -0.64\,\mathbf{x}_{\mathrm{sp}} + \boldsymbol{\epsilon}$ only partially cancels the $64$-dimensional spurious cue; Table~\ref{tab:exp2} and Figure~\ref{fig:exp2}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment 2 ($O(80)$ Haar-rotated, $d_c=16, d_{\mathrm{spur}}=64$, $\mathrm{mean} \pm \mathrm{SD}$ across 3 seeds): Verification of Theorem~3.2b failure under pure ERM (\texttt{2A}) vs.\ Theorem~3.2a dead-zone renormalization window ($b \in \{3,2\}$ fractional bits) under imperfect invariance augmentation (\texttt{2B}).}
+\label{tab:exp2}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{\hspace{12pt}}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{\textbf{\texttt{2A-PureERM} (Negative Boundary: Theorem 3.2b)}} & \multicolumn{4}{c}{\textbf{\texttt{2B-BoundedLeak} (Imperfect Unlabeled Augmentation)}} \\
+\cmidrule(r){2-5}\cmidrule(l){6-9}
+\textbf{Precision / Reg.} & \textbf{AccID ($\uparrow$)} & \textbf{AccCF ($\uparrow$)} & \textbf{SFR ($\downarrow$)} & \textbf{$U_{\mathrm{zero}}$ ($U_q$)} & \textbf{AccID ($\uparrow$)} & \textbf{AccCF ($\uparrow$)} & \textbf{SFR ($\downarrow$)} & \textbf{$U_{\mathrm{zero}}$ ($U_q$)} \\
+\midrule
+\texttt{FP64} ($L_2=5\text{e-}3$) & $.9653 \pm .0086$ & $.0958 \pm .0649$ & $.9389 \pm .0722$ & $.0000 \pm .0000$ & $.9722 \pm .0052$ & $.8778 \pm .0199$ & $.1167 \pm .0306$ & $.0000 \pm .0000$ \\
+\texttt{FP64\_strongL2} ($5\text{e-}2$) & $.9625 \pm .0059$ & $.0667 \pm .0090$ & $.9708 \pm .0148$ & $.0000 \pm .0000$ & $.9722 \pm .0052$ & $.9278 \pm .0086$ & $.0556 \pm .0039$ & $.0000 \pm .0000$ \\
+\texttt{b = 6} ($\tau = 2^{-6}$) & $.9667 \pm .0090$ & $.0958 \pm .0649$ & $.9375 \pm .0714$ & $.7465 \pm .0141$ & $.9722 \pm .0020$ & $.8847 \pm .0246$ & $.1042 \pm .0223$ & $.5503 \pm .0840$ \\
+\texttt{b = 4} ($\tau = 2^{-4}$) & $.9639 \pm .0071$ & $.1222 \pm .0341$ & $.9111 \pm .0425$ & $.8605 \pm .0088$ & $.9653 \pm .0071$ & $.9208 \pm .0090$ & $.0500 \pm .0068$ & $.7007 \pm .0351$ \\
+\textbf{\texttt{b = 3} ($\tau = 2^{-3}$)} & $.9653 \pm .0052$ & $.1375 \pm .0312$ & $.8972 \pm .0264$ & $.9133 \pm .0232$ & $.9583 \pm .0148$ & $\mathbf{.9347 \pm .0086}$ & $\mathbf{.0236 \pm .0071}$ & $\mathbf{.8551 \pm .0043}$ \\
+\textbf{\texttt{b = 2} ($\tau = 2^{-2}$)} & $.9708 \pm .0068$ & $.2819 \pm .0153$ & $.7444 \pm .0255$ & $.9473 \pm .0110$ & $.9431 \pm .0161$ & $\mathbf{.9556 \pm .0119}$ & $\mathbf{.0236 \pm .0137}$ & $\mathbf{.9137 \pm .0039}$ \\
+\texttt{b = 1} (collapsed$^\ddagger$) & $.4806 \pm .0104$ & $.4806 \pm .0104$ & $.0000 \pm .0000^\ddagger$ & $1.0000 \pm .0000$ & $.4806 \pm .0104$ & $.4806 \pm .0104$ & $.0000 \pm .0000^\ddagger$ & $1.0000 \pm .0000$ \\
+\texttt{b = 0} (collapsed$^\ddagger$) & $.4806 \pm .0104$ & $.4806 \pm .0104$ & $.0000 \pm .0000^\ddagger$ & $1.0000 \pm .0000$ & $.4806 \pm .0104$ & $.4806 \pm .0104$ & $.0000 \pm .0000^\ddagger$ & $1.0000 \pm .0000$ \\
+\bottomrule
+\multicolumn{9}{@{}l}{\scriptsize $^\ddagger$At $b \in \{1,0\}$ ($\tau \ge 0.5$), $100\%$ of clipped entries in $[-1,1]$ fall inside $(-\tau, \tau)$ ($U_{\mathrm{zero}}=1.0000$), giving $s(\mathbf{x})\equiv 0$ (which maps via $s \ge 0 \mapsto +1$ to the $+1$ test base rate $0.4806$).}
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_exp2_renormalization.png}
+  \caption{Experiment 2 ($O(80)$ Haar-rotated, $d_{\mathrm{spur}}=64$, 3 seeds): (A) Under pure ERM (\texttt{2A}), no choice of $b$ rescues counterfactual accuracy (`AccCF` $\le 0.2819$ before collapsing to $0.4806$ constant-sign output at $b \le 1$, confirming Theorem~3.2b), whereas under imperfect augmentation (\texttt{2B}), intermediate lattices $b \in \{3,2\}$ surpass both matched-$L_2$ and strong-$L_2$ FP64; (B) Surface-flip rate ($\SFR$) drops to $0.0236$ as dead-zone weight sparsity $U_{\mathrm{zero}}$ climbs to $85.5\%$--$91.4\%$.}
+  \label{fig:exp2}
+\end{figure}
+
+Both halves of Theorem~\ref{thm:dichotomy} manifest sharply in Table~\ref{tab:exp2}:
+(1) \textbf{Confirmation of Negative Boundary (Theorem 3.2b):} In \texttt{2A-PureERM}, even when $91.3\%$--$94.7\%$ of individual entries in $U_q$ are zeroed at $b \in \{3,2\}$, the surviving $5\%$--$9\%$ of entries across $d_{\mathrm{spur}}=64$ correlated cues still sum constructively above $\tau$, leaving counterfactual accuracy at $0.1375$--$0.2819$ ($\SFR = 0.7444$--$0.8972$) before total weight collapse ($U_{\mathrm{zero}} = 1.0000$, $s(\mathbf{x}) \equiv 0 \mapsto +1$, matching the $+1$ class base rate $0.4806 \pm 0.0104$) at $b \le 1$.
+(2) \textbf{Confirmation of Bounded-Leak Renormalization Window (Theorem 3.2a):} In \texttt{2B-BoundedLeak}, imperfect augmentation leaves residual spurious leakage in matched-$L_2$ \texttt{FP64} ($\mathrm{AccCF} = 0.8778 \pm 0.0199$, $\SFR = 0.1167 \pm 0.0306$) and even $10\times$-stronger \texttt{FP64\_strongL2} ($\mathrm{AccCF} = 0.9278 \pm 0.0086$, $\SFR = 0.0556 \pm 0.0039$, $U_{\mathrm{zero}} = 0.0000$). Introducing the dyadic dead-zone at $b=3$ ($17$ levels on $[-1,1]$; $\mathrm{AccCF} = \mathbf{0.9347 \pm 0.0086}$, $\SFR = \mathbf{0.0236 \pm 0.0071}$, $U_{\mathrm{zero}} = 85.51\%$) and $b=2$ ($9$ levels on $[-1,1]$; $\mathrm{AccCF} = \mathbf{0.9556 \pm 0.0119}$, $\SFR = \mathbf{0.0236 \pm 0.0137}$, $U_{\mathrm{zero}} = 91.37\%$) cuts surface-flip sensitivity by more than half relative to \texttt{FP64\_strongL2}.
+
+\subsection{Experiments 3 and 4: Stochastic Rounding Gates and Backprop-Free Plasticity}
+
+In \textbf{Experiment 3} ($O(16)$ Haar-rotated, $8$ seen concepts vs.\ $8$ orthogonal unseen OOD concepts plus $8$ unit-norm seen-concept interpolations $(\mathbf{e}_i + \mathbf{e}_{(i+1)\bmod 8})/\sqrt{2}$; $n_{\mathrm{train}}=200$, held-out seen validation $n_{\mathrm{val}}=96$, and $n=120$ test samples per split; Table~\ref{tab:exp3} and Figure~\ref{fig:exp34}A), we train an $R=16$ bilinear shunted dendritic hub $s(\mathbf{x}) = S_{1.5}((\mathbf{x}U)\odot(\mathbf{x}V))\mathbf{w} + b_{\mathrm{out}}$ in FP64 ($200$ Adam steps, $\mathrm{lr}=0.03$, isotropic $L_2=10^{-2}$ on $U,V,\mathbf{w}$; unregularized bias $b_{\mathrm{out}}$), comparing \texttt{learned\_w\_with\_bias} against \texttt{pure\_hub\_zero\_bias} ($b_{\mathrm{out}} \equiv 0$). At inference, we draw $S=16$ post-training stochastic dyadic trajectories at $b=3$ ($\tau = 2^{-3}$) applying $\widetilde{Q}_{2^{-3}}$ to $\mathbf{x}U$, $\mathbf{x}V$, and $S_{1.5}(\cdot)$, evaluating parameter-free nonzero sign unanimity alongside composite stochastic uncertainty $\mathrm{SD}(s) + (1 - |\overline{\operatorname{sgn}(s)}|)$ and deterministic margin uncertainty $-|s(\mathbf{x})|$ calibrated strictly at the $85\text{th}$ percentile of \texttt{X\_val\_seen}. \emph{Evaluation pool disclosure:} \texttt{PassErr} and \texttt{AURC} are computed over the primary combined \texttt{Seen + Orth-OOD} pool ($n = 120 + 120 = 240$, assigning error $1.0$ to all OOD examples) so orthogonal sub-lattice OOD rejection (\texttt{OrthAbst}) is separated cleanly from the harder non-orthogonal interpolation stress test (\texttt{InterpAbst}, reported in its own column).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment 3 ($O(16)$ Haar-rotated, $\mathrm{mean} \pm \mathrm{SD}$ across 3 seeds \texttt{[42, 43, 44]}, $\mathrm{SeenAcc} = 1.0000 \pm 0.0000$): Validation-calibrated ($85\text{th}$-percentile) stochastic dyadic gate ($b=3, S=16$) vs.\ deterministic margin gate. \texttt{PassErr} and \texttt{AURC} evaluate the combined \texttt{Seen + Orth-OOD} pool ($n=240$), excluding \texttt{Interp-OOD} ($n=120$, shown separately in \texttt{InterpAbst}).}
+\label{tab:exp3}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model / Gate Variant} & \textbf{SeenCov ($\uparrow$)} & \textbf{OrthAbst ($\uparrow$)} & \textbf{InterpAbst ($\uparrow$)} & \textbf{PassErr (Seen+Orth, $\downarrow$)} & \textbf{AURC (Seen+Orth, $\downarrow$)} \\
+\midrule
+Biased (\texttt{Unanimous}, 0-param) & $1.0000 \pm .0000$ & $.6917 \pm .0425$ & $.7611 \pm .0728$ & \textit{n/a} & \textit{n/a} \\
+Biased (\texttt{Val-Stoch}, 85th pct) & $.8500 \pm .0118$ & $.6361 \pm .0463$ & $.7750 \pm .0710$ & $.2988 \pm .0283$ & $.5081 \pm .0326$ \\
+Biased (\texttt{Val-Det} margin) & $.8583 \pm .0649$ & $\mathbf{1.0000 \pm .0000}$ & $\mathbf{1.0000 \pm .0000}$ & $\mathbf{.0000 \pm .0000}$ & $\mathbf{.1545 \pm .0000}$ \\
+\midrule
+\textbf{Zero-Bias (\texttt{Unanimous}, 0-param)} & $\mathbf{1.0000 \pm .0000}$ & $\mathbf{1.0000 \pm .0000}$ & $.8056 \pm .0443$ & \textit{n/a} & \textit{n/a} \\
+\textbf{Zero-Bias (\texttt{Val-Stoch}, 85th pct)} & $.8694 \pm .0502$ & $\mathbf{1.0000 \pm .0000}$ & $.8111 \pm .0342$ & $\mathbf{.0000 \pm .0000}$ & $\mathbf{.1545 \pm .0000}$ \\
+Zero-Bias (\texttt{Val-Det} margin) & $.8500 \pm .0680$ & $\mathbf{1.0000 \pm .0000}$ & $\mathbf{1.0000 \pm .0000}$ & $\mathbf{.0000 \pm .0000}$ & $\mathbf{.1545 \pm .0000}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On \texttt{pure\_hub\_zero\_bias}, parameter-free trajectory sign unanimity achieves $1.0000 \pm 0.0000$ seen coverage and $1.0000 \pm 0.0000$ orthogonal-OOD abstention (validation-calibrated $\mathrm{AURC} = 0.1545 \pm 0.0000$ on \texttt{Seen + Orth-OOD}, matching deterministic margin $\mathrm{AURC} = 0.1545 \pm 0.0000$). Simultaneously, Table~\ref{tab:exp3} exposes two concrete fragility boundaries beyond the idealized 1D unshunted Theorem~4.3: (i) adding an output bias (\texttt{learned\_w\_with\_bias}) shifts near-zero OOD hub outputs off zero, degrading stochastic \texttt{OrthAbst} to $0.6361 \pm 0.0463$ ($0.6917 \pm 0.0425$ unanimous) and \texttt{AURC} to $0.5081 \pm 0.0326$; and (ii) on non-orthogonal unit-norm seen-concept interpolations (\texttt{Interp-OOD}), suprathreshold cross-branch projections drop stochastic abstention to $0.8056 \pm 0.0443$ (unanimous) / $0.8111 \pm 0.0342$ (calibrated), trailing the calibrated deterministic margin gate ($1.0000 \pm 0.0000$; thus pooling \texttt{Interp-OOD} into \texttt{AURC} would favor deterministic margin). Stochastic rounding dispersion is therefore a zero-threshold detector specifically for sub-lattice orthogonal OOD inputs on homogeneous zero-bias hubs, not a universal replacement for margin-based OOD detection.
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment 4 ($D_{\mathrm{obs}}=16$ Haar-rotated, $n_{\mathrm{stream}}=320$, $n_{\mathrm{eval}}=240$, $\mathrm{mean} \pm \mathrm{SD}$ across 3 seeds \texttt{[42, 43, 44]}): Backpropagation-free online local plasticity comparing naive 4-matrix Hebbian updates (\texttt{4-I}), orthogonal apical routing $V_{\mathrm{orth}} \in O(8)$ on $96\%$-confounded streams (\texttt{4-II}), and decorrelated multi-context streams (\texttt{4-III}) across FP64 vs.\ $b=4$ ($2^{-4}\Z$) deterministic \texttt{tdiv} and stochastic dyadic rounding.}
+\label{tab:exp4}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Local Plasticity Regime (Zero Backprop)} & \textbf{AccID ($96\%$ corr)} & \textbf{AccAnti ($0\%$ OOD, $\uparrow$)} & \textbf{$\|U\|_F$} & \textbf{Active UpdFrac} & \textbf{Nonzero OutFrac} \\
+\midrule
+\texttt{4-I} Naive 4-Matrix Hebbian ($96\%$ corr, $\eta=.04$) & $.9458 \pm .0245$ & $.0806 \pm .0647$ & \textit{n/a} & \textit{n/a} & \textit{n/a} \\
+\texttt{4-II} Unaligned $V_{\mathrm{orth}}$ ($96\%$ corr, $\eta=.06$) & $.9819 \pm .0119$ & $.4792 \pm .0392$ & \textit{n/a} & \textit{n/a} & \textit{n/a} \\
+\midrule
+\texttt{4-III} FP64 Clip (decorrelated, $\eta=.025$) & $\mathbf{1.0000 \pm .0000}$ & $\mathbf{1.0000 \pm .0000}$ & $1.89 \pm .00$ & $1.0000 \pm .0000$ & $1.0000 \pm .0000$ \\
+\texttt{4-III} $b=4$ \texttt{tdiv} Low-LR Stall ($\eta=.025$) & $.4917 \pm .0136$ & $.4917 \pm .0136$ & $\mathbf{0.00 \pm .00}$ & $\mathbf{.0000 \pm .0000}$ & $\mathbf{.0000 \pm .0000}$ \\
+\textbf{\texttt{4-III} $b=4$ Stochastic Low-LR ($\eta=.025$)} & $\mathbf{.9972 \pm .0039}$ & $\mathbf{1.0000 \pm .0000}$ & $\mathbf{2.57 \pm .13}$ & $\mathbf{.9417 \pm .0121}$ & $\mathbf{1.0000 \pm .0000}$ \\
+\texttt{4-III} $b=4$ \texttt{tdiv} High-LR ($\eta=.25$) & $.5833 \pm .0662$ & $.5861 \pm .1116$ & $0.52 \pm .08$ & $1.0000 \pm .0000$ & $1.0000 \pm .0000$ \\
+\texttt{4-III} $b=4$ \texttt{tdiv} $+$ $0.995$ Leak ($\eta=.25$) & $.5639 \pm .0629$ & $.5861 \pm .1116$ & $0.52 \pm .08$ & $1.0000 \pm .0000$ & $1.0000 \pm .0000$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig3_exp3_4_plasticity.png}
+  \caption{Experiments 3 and 4 (3 seeds): (A) Stochastic dyadic rounding achieves $1.0000$ seen coverage and $1.0000$ orthogonal-OOD abstention ($\mathrm{AURC} = 0.1545$ on \texttt{Seen+Orth-OOD}) on zero-bias hubs while exposing output-bias ($\mathrm{AURC} = 0.5081$) and concept-interpolation ($0.8056$) blind spots; (B) Backpropagation-free local 3-factor learning stalls permanently at $\|U\|_F = 0$ under $b=4$ ($2^{-4}\Z$) deterministic \texttt{tdiv} ($\eta=0.025$, accuracy $0.4917$) and recovers to $1.0000 \pm 0.0000$ under $b=4$ stochastic dyadic rounding.}
+  \label{fig:exp34}
+\end{figure}
+
+In \textbf{Experiment 4} (Table~\ref{tab:exp4} and Figure~\ref{fig:exp34}B), we test backpropagation-free online local plasticity over $320$ streaming examples ($d_c = 8, d_{\mathrm{spur}} = 8 \implies D_{\mathrm{obs}} = 16$ rotated by $Q_{\mathrm{obs}} \in O(16)$; separate apical context $\mathbf{a} \in \R^8$ rotated by $Q_{\mathrm{api}} \in O(8)$; evaluated on $n_{\mathrm{eval}}=240$ examples at $96\%$ correlation for \texttt{AccID} and $0\%$ correlation for \texttt{AccAnti}):
+\begin{enumerate}
+  \item \textbf{Uncoordinated 4-Matrix Hebbian Failure (\texttt{4-I}) and Confounded-Stream Shortcut Capture (\texttt{4-II}):} In \texttt{4-I} ($96\%$ confounded stream, $\eta=0.04$, Frobenius norm cap $10.0$), updating four random non-orthogonal parameters $(U, V, M_{\mathrm{mat}}, \mathbf{w})$ simultaneously on $s = S_{1.5}((\mathbf{x}U)\odot(\mathbf{a}V)\odot(\mathbf{x}M_{\mathrm{mat}}))\mathbf{w}$ collapses on anti-spurious OOD evaluation ($\mathrm{AccAnti} = 0.0806 \pm 0.0647$, illustrating Theorem~5.2 cross-talk). In \texttt{4-II} and \texttt{4-III}, we sample an \emph{unaligned} Haar-random orthogonal apical matrix $V_{\mathrm{orth}} \in O(8)$ (with zero knowledge of the concept basis, $Q_{\mathrm{api}}$, or $Q_{\mathrm{obs}}$), fix $\mathbf{w} = \mathbf{1}_8$ and $U_0 = 0$, compute shunted 2-pathway readout $s = \mathbf{1}^\top S_{1.5}\bigl((\mathbf{x}U)\odot(\mathbf{a}V_{\mathrm{orth}})\bigr)$ (where scalar prediction error $e = y - s$ supplies the third neuromodulatory factor), and apply local outer-product update $\Delta U = \eta\,\mathbf{x}\bigl((\mathbf{a}V_{\mathrm{orth}})\,e\bigr)^\top$ clipped entrywise to $[-1.5, 1.5]$. Even with orthogonal apical routing $V_{\mathrm{orth}}$, training on a $96\%$-confounded stream (\texttt{4-II}, $\eta=0.06$) binds the stronger spurious cue ($\mathrm{AccID} = 0.9819 \pm 0.0119$, $\mathrm{AccAnti} = 0.4792 \pm 0.0392$), confirming that local plasticity requires multi-context/decorrelated experience to separate $g$ from $x_{\mathrm{spur}}$.
+  \item \textbf{Dead-Zone Stalling vs.\ Stochastic Dyadic Rescue (\texttt{4-III}):} On decorrelated streams (where spurious polarity $y_{\mathrm{sp}} \sim \mathrm{Unif}\{-1,+1\}$ varies independently of $y$), continuous FP64 3-factor learning converges to $\mathrm{AccAnti} = \mathbf{1.0000 \pm 0.0000}$ ($\eta = 0.025$). When synaptic weights $U$ are constrained to the $b=4$ fractional-bit dyadic lattice $2^{-4}\Z$ ($\tau = 0.0625$, $49$ signed levels on $[-1.5, 1.5]$, evaluated via $Q_4(U)$) under deterministic \texttt{dyadic\_tdiv} at $\eta = 0.025$, every update falls strictly inside $(-\tau, \tau)$: active updates drop to $\mathbf{0.0000}$, $\|U\|_F$ remains identically $\mathbf{0.0000}$ (zero nonzero outputs), and accuracy stalls permanently at chance ($0.4917 \pm 0.0136$). Increasing the learning rate $10\times$ ($\eta = 0.25$) escapes zero ($\|U\|_F = 0.52 \pm 0.08$) but suffers severe coarse-step oscillation ($\mathrm{AccAnti} = 0.5861 \pm 0.1116$, unchanged at $0.5861 \pm 0.1116$ under leaky retention $0.995\,U + \Delta U$). Switching solely from deterministic \texttt{tdiv} to \textbf{$b=4$ unbiased stochastic dyadic rounding} at $\eta = 0.025$ restores active updates on $94.17\% \pm 1.21\%$ of steps ($\|U\|_F = 2.57 \pm 0.13$) and recovers exact anti-spurious generalization ($\mathrm{AccID} = 0.9972 \pm 0.0039$, $\mathrm{AccAnti} = \mathbf{1.0000 \pm 0.0000}$) with zero backpropagation.
+\end{enumerate}
+
+\section{Limitations, Scope Boundaries, and Future Directions}
+
+By pairing constructive Lean 4 theorems with explicit negative theorems and adversarial stress controls, this study delineates four concrete boundaries:
+\textbf{(1) Quantization Is Not a Substitute for Causal/Invariance Signal:} Theorem~3.2b and Experiment~\texttt{2A} prove that coarse dyadic quantization cannot eliminate high-dimensional observational shortcuts without an auxiliary invariance or counterfactual signal that pushes aggregate spurious projections toward the lattice dead-zone.
+\textbf{(2) Decorrelated Experience Requirement in Local 3-Factor Learning:} Experiment~\texttt{4-II} shows that local three-factor outer-product updates are correlation-driven on their presynaptic input $\mathbf{x}$; biological or neuromorphic agents must pair three-factor plasticity with active interventional exploration or episodic replay to decorrelate surface cues.
+\textbf{(3) Scope of Stochastic Rounding Epistemic Gates:} Unlike deterministic output-margin gates (which reject $100\%$ of unit-norm concept interpolations in Table~\ref{tab:exp3}), zero-parameter stochastic sign unanimity only detects inputs whose projections fall strictly inside the sub-lattice boundary $(-\Delta, \Delta)$ on homogeneous zero-bias hubs (Theorem~4.3).
+\textbf{(4) Scaling to Multi-Layer Integer Transformers:} While our benchmarks verify dense Haar-rotated $O(D)$ tasks up to $D=80$ on $2^{-b}\Z$, scaling transcendental-free shunted Steiner-CP blocks and stochastic three-factor adaptation to multi-layer language and vision backbones on fixed-width integer/neuromorphic hardware is the primary engineering frontier ahead.
+
+\section*{Code and Formalization Availability}
+
+The standalone Lean 4 (\texttt{v4.37.1}) formal verification package (\texttt{atg\_synaptic\_theory/formal/}, 19 machine-checked theorems), basis-blind Haar-rotated benchmark suite with programmatic anti-cheat assertions (\texttt{atg\_synaptic\_theory/experiments/run\_atg\_synaptic\_verification.py}), and raw multi-seed JSON metrics are open-sourced on GitHub (\texttt{ioio0024/cognitive-machine-learning}) building upon the companion CF-ACA v1.1 archive (Zenodo DOI \texttt{10.5281/zenodo.25578308}). Software and Lean 4 proofs are licensed under the MIT License; manuscript and figures are licensed under CC BY 4.0.
+
+\section*{AI Assistance and Verification Disclosure}
+
+The author discloses that \textbf{Google Gemini (Gemini 4 Carbon)} assisted with mathematical formulation discussions, Lean 4 (\texttt{v4.37.1}) formal proof engineering, basis-blind Python benchmark implementation, independent adversarial anti-cheat code and manuscript auditing, and English manuscript drafting. All 19 theorems in \texttt{atg\_synaptic\_theory/formal/} were mechanically checked by the Lean 4 kernel (relying solely on standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}), and all empirical figures in Tables~\ref{tab:exp1}--\ref{tab:exp4} and Figures~\ref{fig:exp1}--\ref{fig:exp34} were produced directly by executing \texttt{run\_atg\_synaptic\_verification.py} across seeds \texttt{[42, 43, 44]} on local Apple M4 hardware. The human author (\textbf{Isamu K. Onishi}) reviewed, audited, and assumes full scholarly responsibility for this work.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{onishi2026cfaca}
+I.~K.~Onishi,
+``Overcoming Potemkin Understanding via Causal-Factorized Neuromodulated Dendritic Tensor Units: Formal Verification in Lean 4, Arithmetic Tensor Geometry Bounds, and Open-Weight LLM Evaluation (Revision v1.1),''
+Zenodo Preprint \& Archive, DOI: \texttt{10.5281/zenodo.25578308}, December 2026.
+
+\bibitem{mancoridis2025potemkin}
+M.~Mancoridis, B.~Weeks, K.~Vafa, and S.~Mullainathan,
+``Potemkin Understanding in Large Language Models,''
+in \emph{Proc.\ 42nd Int.\ Conf.\ Machine Learning (ICML)}, PMLR 267:42857--42881, 2025. \texttt{arXiv:2506.21521}.
+
+\bibitem{larkum2013cellular}
+M.~Larkum,
+``A cellular mechanism for cortical associations: an organizing principle for the cerebral cortex,''
+\emph{Trends in Neurosciences}, vol.\ 36, no.\ 3, pp.\ 141--151, 2013.
+
+\bibitem{beniaguev2021single}
+D.~Beniaguev, I.~Segev, and M.~London,
+``Single cortical neurons as deep artificial neural networks,''
+\emph{Neuron}, vol.\ 109, no.\ 17, pp.\ 2727--2739.e3, 2021.
+
+\bibitem{bargmann2012beyond}
+C.~I.~Bargmann,
+``Beyond the connectome: How neuromodulators shape neural circuits,''
+\emph{BioEssays}, vol.\ 34, no.\ 6, pp.\ 458--465, 2012.
+
+\bibitem{salinas2001gain}
+E.~Salinas and T.~J.~Sejnowski,
+``Gain modulation in the central nervous system: Where behavior, neurophysiology, and computation meet,''
+\emph{The Neuroscientist}, vol.\ 7, no.\ 5, pp.\ 430--440, 2001.
+
+\bibitem{koch1983nonlinear}
+C.~Koch, T.~Poggio, and V.~Torre,
+``Nonlinear interactions in a dendritic tree: Localization, timing, and role in information processing,''
+\emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.\ 80, no.\ 9, pp.\ 2799--2802, 1983.
+
+\bibitem{carandini2012normalization}
+M.~Carandini and D.~J.~Heeger,
+``Normalization as a canonical neural computation,''
+\emph{Nature Reviews Neuroscience}, vol.\ 13, no.\ 1, pp.\ 51--62, 2012.
+
+\bibitem{geirhos2020shortcut}
+R.~Geirhos, J.-H.~Jacobsen, C.~Michaelis, R.~Zemel, W.~Brendel, M.~Bethge, and F.~A.~Wichmann,
+``Shortcut Learning in Deep Neural Networks,''
+\emph{Nature Machine Intelligence}, vol.\ 2, no.\ 11, pp.\ 665--673, 2020.
+
+\bibitem{shah2020simplicity}
+H.~Shah, K.~Tamuly, A.~Raghunathan, P.~Jain, and P.~Netrapalli,
+``The Pitfalls of Simplicity Bias in Neural Networks,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2020.
+
+\bibitem{strassen1988asymptotic}
+V.~Strassen,
+``The asymptotic spectrum of tensors,''
+\emph{J.\ Reine Angew.\ Math.}, vol.\ 384, pp.\ 102--152, 1988.
+
+\bibitem{openai2026euclidean}
+OpenAI,
+``Euclidean geometry in the asymptotic spectrum of tensors,''
+Preprint (\texttt{github.com/openai/math}, November 24, 2026).
+
+\bibitem{openai2026atg}
+OpenAI,
+``Arithmetic tensor geometry,''
+Preprint (\texttt{github.com/openai/math}, December 11, 2026).
+
+\bibitem{bryant2026euclidean}
+D.~Bryant and P.~Tupper,
+``Euclidean Tensor Geometry and Diversity Theory,''
+\texttt{arXiv:2612.34058}, December 2026.
+
+\bibitem{fremaux2016neuromodulated}
+N.~Fr\'emaux and W.~Gerstner,
+``Neuromodulated Spike-Timing-Dependent Plasticity, and Theory of Three-Factor Learning Rules,''
+\emph{Frontiers in Neural Circuits}, vol.\ 9, art.\ 85, 2016. DOI: \texttt{10.3389/fncir.2015.00085}.
+
+\bibitem{magee2020synaptic}
+J.~C.~Magee and C.~Grienberger,
+``Synaptic Plasticity Forms and Functions,''
+\emph{Annual Review of Neuroscience}, vol.\ 43, pp.\ 95--117, 2020.
+
+\bibitem{lillicrap2020backpropagation}
+T.~P.~Lillicrap, A.~Santoro, L.~Marris, C.~J.~Akerman, and G.~Hinton,
+``Backpropagation and the brain,''
+\emph{Nature Reviews Neuroscience}, vol.\ 21, no.\ 6, pp.\ 335--346, 2020.
+
+\bibitem{gupta2015deep}
+S.~Gupta, A.~Agrawal, K.~Gopalakrishnan, and P.~Narayanan,
+``Deep Learning with Limited Numerical Precision,''
+in \emph{Proc.\ 32nd Int.\ Conf.\ Machine Learning (ICML)}, PMLR 37:1737--1746, 2015.
+
+\bibitem{connolly2021stochastic}
+M.~P.~Connolly, N.~J.~Higham, and T.~Mary,
+``Stochastic Rounding and Its Probabilistic Backward Error Analysis,''
+\emph{SIAM Journal on Scientific Computing}, vol.\ 43, no.\ 1, pp.\ A566--A585, 2021. DOI: \texttt{10.1137/20M1334796}.
+
+\bibitem{croci2022stochastic}
+M.~Croci, M.~Fasi, N.~J.~Higham, T.~Mary, and M.~Mikaitis,
+``Stochastic rounding: implementation, error analysis and applications,''
+\emph{Royal Society Open Science}, vol.\ 9, no.\ 3, art.\ 211631, 2022. DOI: \texttt{10.1098/rsos.211631}.
+
+\end{thebibliography}
+
+\end{document}
