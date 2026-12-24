@@ -35,15 +35,38 @@ class BatchData:
 
 
 class NeuromodulatedPotemkinBenchmark:
-    """3-Way `(g, a, m)` Concept & Counterfactual Benchmark (`d_c` orthogonal concepts)."""
+    """3-Way `(g, a, m)` Concept & Counterfactual Benchmark (`d_c` orthogonal concepts).
 
-    def __init__(self, num_concepts: int = 16, shortcut_corr: float = 0.95, seed: int = 42) -> None:
+    Applies fixed Haar-random orthogonal basis rotations `Q_obs in O(2*d_c)`, `Q_api in O(d_c)`,
+    and `Q_mod in O(4)` by default (`basis_rotate=True`) so no coordinate-axis shortcut exists.
+    """
+
+    @staticmethod
+    def _haar_orthogonal(dim: int, gen: torch.Generator) -> torch.Tensor:
+        z = torch.randn((dim, dim), generator=gen)
+        q, r = torch.linalg.qr(z)
+        d = torch.diagonal(r)
+        ph = torch.where(d >= 0.0, torch.ones_like(d), -torch.ones_like(d))
+        return q * ph.unsqueeze(0)
+
+    def __init__(
+        self,
+        num_concepts: int = 16,
+        shortcut_corr: float = 0.95,
+        seed: int = 42,
+        basis_rotate: bool = True,
+    ) -> None:
         self.num_concepts = num_concepts
         self.obs_dim = num_concepts * 2
         self.apical_dim = num_concepts
         self.mod_dim = 4
         self.shortcut_corr = shortcut_corr
+        self.basis_rotate = basis_rotate
         self.rng = torch.Generator().manual_seed(seed)
+        rot_gen = torch.Generator().manual_seed(seed + 7777)
+        self.q_obs = self._haar_orthogonal(self.obs_dim, rot_gen)
+        self.q_api = self._haar_orthogonal(self.apical_dim, rot_gen)
+        self.q_mod = self._haar_orthogonal(self.mod_dim, rot_gen)
 
     @staticmethod
     def ground_truth_rule(g: torch.Tensor, concept_idx: torch.Tensor, valence_sign: torch.Tensor) -> torch.Tensor:
@@ -83,7 +106,7 @@ class NeuromodulatedPotemkinBenchmark:
         serotonin = 1.0 - da
         ach = torch.full((batch_size,), 0.7, device=device)
         ne = torch.full((batch_size,), 0.3, device=device)
-        mod = torch.stack([da - serotonin, serotonin, ach, ne], dim=-1)  # mod[:, 0] in {-1, +1}
+        mod = torch.stack([da - serotonin, serotonin, ach, ne], dim=-1)  # raw mod[:, 0] in {-1, +1}
 
         labels = self.ground_truth_rule(g, concept_idx, valence_sign)
 
@@ -114,6 +137,16 @@ class NeuromodulatedPotemkinBenchmark:
         obs = torch.cat([g, x_surf], dim=-1)
         obs_surf_int = torch.cat([g, x_prime], dim=-1)
         obs_caus_int = torch.cat([g_flipped, x_surf], dim=-1)
+
+        if self.basis_rotate:
+            qo = self.q_obs.to(device)
+            qa = self.q_api.to(device)
+            qm = self.q_mod.to(device)
+            obs = obs @ qo
+            obs_surf_int = obs_surf_int @ qo
+            obs_caus_int = obs_caus_int @ qo
+            apical = apical @ qa
+            mod = mod @ qm
 
         return BatchData(
             obs=obs,

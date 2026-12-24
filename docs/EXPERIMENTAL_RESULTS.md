@@ -1,26 +1,35 @@
-# Empirical Benchmark Summary (`experiments/`)
+# Empirical Benchmark Summary (`experiments/`, Revision v1.1)
 
-This document summarizes the verified experimental artifacts archived under `experiments/results/`.
+This document summarizes the verified experimental artifacts archived under `experiments/results/` following the Zero-Cheat v1.1 basis-blind overhaul.
 
-## 1. Phase 1 Synthetic, Critical-Rank Sweep & Long-Context Scaling (`phase1_metrics.json`)
+## 1. Phase 1 Haar-Rotated Synthetic, Critical-Rank Sweep & Endogenous-Surprise Memory (`phase1_metrics.json`)
 
-- **4-Model Compositional Ablation ($d_c = 16$, $4,000$ test instances)**:
-  - `baseline_matrix_erm`: Define `1.0000`, Apply `0.5105`, Valence `0.4930`, Potemkin Rate `0.9790`, Incoherence `1.0000`.
-  - `cycle_only`: Define `1.0000`, Apply `0.5102`, Valence `0.4940`, Potemkin Rate `0.9795`, Incoherence `0.0000`.
-  - `cf_aca_factorized_matrix` (2nd-order additive): Define `1.0000`, Apply `0.5008`, Valence `0.5260`, Potemkin Rate `0.9985`, Incoherence `0.0000`.
-  - `cf_aca_nmdtu` (4th-order Steiner-CP, $R=16$): Define **`1.0000`**, Apply **`1.0000`**, Valence **`1.0000`**, Potemkin Rate **`0.0000`**, Incoherence **`0.0000`**.
+- **Haar-Rotated 4-Model Compositional Ablation ($d_c = 16$, $Q_{\mathrm{obs}} \in O(32), Q_{\mathrm{api}} \in O(16), Q_{\mathrm{mod}} \in O(4)$, $4,000$ test instances, zero coordinate slicing)**:
+  - `baseline_matrix_erm`: Define `1.0000`, Apply `0.5105`, Valence `0.4930`, Potemkin Rate `0.9790`, Incoherence `1.0000` (generator untrained under $\mathcal{L}_1$-only ablation).
+  - `cycle_only`: Define `1.0000`, Apply `0.5108`, Valence `0.4938`, Potemkin Rate `0.9785`, Incoherence `0.0000`.
+  - `cf_aca_factorized_matrix` (full rank-16 bilinear $(\mathbf{b}, \mathbf{a})$ + 2nd-order additive $\mathbf{m}$): Define `1.0000`, Apply `0.4980`, Valence `0.5045`, Potemkin Rate `1.0000`, Incoherence `0.0000`.
+  - `cf_aca_nmdtu` (4th-order Steiner-CP, $R=16$): Define **`1.0000`**, Apply **`0.9875`**, Valence **`0.9872`**, Potemkin Rate **`0.0250`**, Incoherence **`0.0000`** (reaching Apply **`1.0000`**, Potemkin Rate **`0.0000`** at $R = 24, 32$).
 - **ATG Steiner-Hub Rank Sweep ($R \in \{1, 2, 4, 8, 12, 16, 24, 32\}$)**:
-  Tracks theoretical ceiling $0.5 + R/(2d_c)$ (Theorem 5.5) and undergoes an exact phase transition to `PR = 0.0000` at $R_{\mathrm{crit}} = d_c = 16$ (`0.0305` dyadic boundary residual at $2^{-4}\mathbb{Z}$, vanishing to `0.0000` at $R=24$).
-- **Unlabeled-Stream Two-Timescale Active Forgetting ($N = 64 \dots 16,384$, 16-trial mean, zero oracle target mask)**:
-  At $N = 16,384$, softmax KV-cache retrieval L2 error degrades to `0.9945` (target attention mass `0.0056`), whereas CF-ACA two-timescale surprise-gated active forgetting ($\tau_{\mathrm{cons}}=4.0, \tau_{\mathrm{fast}}=2.2$) maintains L2 error **`0.2587`** (`0.2085` at $N=4,096$) with homeostatically bounded fast-weight Frobenius norm $\|\mathbf{S}_t^{\mathrm{fast}}\|_F = 0.2532$ (total $\|\mathbf{S}_t^{\mathrm{cons}} + \mathbf{S}_t^{\mathrm{fast}}\|_F = 2.3097$).
+  - `R=1`: FP64 PR `0.9155` (`b=4`: `0.9160`, `b=0`: `0.8685`)
+  - `R=2`: FP64 PR `0.8545` (`b=4`: `0.8425`, `b=0`: `0.7955`)
+  - `R=4`: FP64 PR `0.7095` (`b=4`: `0.7025`, `b=0`: `0.7225`)
+  - `R=8`: FP64 PR `0.4600` (`b=4`: `0.4535`, `b=0`: `0.4585`)
+  - `R=12`: FP64 PR `0.1870` (`b=4`: `0.1825`, `b=0`: `0.1960`)
+  - `R=16`: FP64 PR **`0.0250`** (`b=4`: **`0.0250`**, `b=0`: `0.0400`)
+  - `R=24, 32`: FP64 PR **`0.0000`**, `b=4` **`0.0000`**, `b=0` **`0.0000`**.
+- **Fair Endogenous-Surprise Two-Timescale Active Forgetting ($N = 64 \dots 16,384$, $d=32$, 16-trial mean, zero external surprise tags)**:
+  Surprise is computed endogenously as $e_t = \|\mathbf{v}_t - (\mathbf{S}_t^{\mathrm{cons}} + \mathbf{S}_t^{\mathrm{fast}})\mathbf{k}_t\|_2$ within fixed $2d^2 = 2,048$ floats ($512\times$ smaller than $1,048,576$ KV floats at $N=16,384$).
+  - **Static Novel Fact Retrieval ($N=16,384$)**: Diffuse KV ($\beta=5.5$) degrades to `1.0369`; sharp $O(Nd)$ KV ($\beta=20.0$) achieves near-exact static lookup **`0.0004`** vs. compressed $O(d^2)$ CF-ACA `0.6218` (`0.3444` at $N=1,024$).
+  - **Non-Stationary Mid-Stream Fact Update ($\mathbf{v}_0^{\mathrm{old}} \to \mathbf{v}_0^{\mathrm{new}}$ at $N=16,384$)**: Append-only sharp KV ($\beta=20.0$) averages stale and new values (`0.7148`), whereas CF-ACA's Delta rule overwrites in-place with L2 error **`0.3583`** while keeping $\|\mathbf{S}_t^{\mathrm{fast}}\|_F = 1.7600 \le 1.7638$ bounded.
+  - **Linear Associative Rank-Capacity Sweep ($N=4,096, d=32$)**: `K=4`: KV20 `0.0000` vs. CF-ACA `0.2391`; `K=16`: `0.0000` vs. `0.3154`; `K=28`: `0.0014` vs. `0.9794`; `K=32`: `0.0024` vs. `1.0142`; `K=64`: `0.0040` vs. `1.2202` (confirming the $K + r_{\mathrm{bg}} \le d$ linear fast-weight rank ceiling).
 
-## 2. Semi-Symbolic Bilingual Counterfactual Natural-Language Benchmark (`nl_text_benchmark_metrics.json`)
+## 2. Haar-Rotated Semi-Symbolic Counterfactual Natural-Language Benchmark (`nl_text_benchmark_metrics.json`)
 
-Evaluated across all $1,217$ quadruples ($4,868$ sentences spanning $16$ concepts: $917$ train / $300$ held-out test quadruples $= 1,200$ test sentences) using a 12D valence-agnostic structural parser + 128D hashed character 3-grams and model-agnostic paired latent surface invariance $\|\mathbf{b}(\omega) - \mathbf{b}(\mathrm{do}(x'))\|_2^2$:
-- `baseline_matrix_erm`: Challenge NL PR `1.0000` (4-View PR `0.8617`), Valence Switch `0.1667`, Incoherence `1.0000`.
-- `cycle_only`: Challenge NL PR `1.0000` (4-View PR `0.8600`), Valence Switch `0.1700`, Incoherence `0.0000`.
-- `cf_aca_factorized_matrix` (2nd-order): Challenge NL PR `0.4289` (4-View PR `0.5467`), Anchor `0.5500`, Valence Switch `0.5800`, Incoherence `0.0000`.
-- `cf_aca_nmdtu` (4th-order): Challenge NL PR **`0.1267`** (87.3% reduction; 4-View PR **`0.1517`**), Anchor **`0.8867`**, Surface **`1.0000`**, Causal Edit **`0.9967`**, Valence Switch **`0.8133`**, Incoherence **`0.0000`**.
+Evaluated across all $1,217$ quadruples ($4,868$ sentences spanning $16$ concepts: $917$ train / $300$ held-out test quadruples $= 1,200$ test sentences) under dense Haar-orthogonal rotations ($Q_{\mathrm{obs}} \in O(140), Q_{\mathrm{api}} \in O(16), Q_{\mathrm{mod}} \in O(4), Q_{\mathrm{def}} \in O(128)$), train-only keystone sampling, test-time predicted keystone routing, and coordinate-blind paired latent invariance $\|\mathbf{b}(\omega) - \mathbf{b}(\mathrm{do}(x'))\|_2^2$:
+- `baseline_matrix_erm`: Define `1.0000`, Anchor `1.0000`, Surface `0.3700`, Causal Edit `0.8867`, Valence `0.2200`, Challenge PR `1.0000` (4-View PR `0.7617`), Incoherence `0.9800`.
+- `cycle_only`: Define `1.0000`, Anchor `1.0000`, Surface `0.5933`, Causal Edit `0.8867`, Valence `0.1567`, Challenge PR `0.9089` (4-View PR `0.6817`), Incoherence `0.0000`.
+- `cf_aca_factorized_matrix` (2nd-order): Define `1.0000`, Anchor `0.6700`, Surface `0.8433`, Causal Edit `0.9333`, Valence `0.4867`, Challenge PR `0.4911` (4-View PR `0.5333`), Incoherence `0.0000`.
+- `cf_aca_nmdtu` (4th-order): Define **`1.0000`**, Anchor **`0.9067`**, Surface **`1.0000`**, Causal Edit **`0.9900`**, Valence **`0.8067`**, Challenge PR **`0.1356`** (86.4% reduction; 4-View PR **`0.1483`**), Incoherence **`0.0000`**.
 
 ## 3. Phase-2B & Phase-2C Open-Weight LLM (`Qwen/Qwen2.5-1.5B-Instruct`) Evaluations
 
