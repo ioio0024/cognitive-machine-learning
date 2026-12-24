@@ -1,15 +1,21 @@
 """Semi-Symbolic Natural-Language Counterfactual Potemkin Benchmark (1,217 Quadruples = 4,868 Texts).
 
-Evaluates all 4 comparison architectures across the full bilingual counterfactual dataset
-(`17` curated seed quadruples + `1,200` generated quadruples = `1,217` quadruples / `4,868` sentences
-spanning all `16` concepts) under a controlled semi-symbolic representation:
-- `12`-dim valence-agnostic deterministic structural parser (`parse_unbaked_structural_quantities`,
+Zero-Cheat v1.1 Evaluation Protocol:
+- Evaluates all 4 comparison architectures across the full bilingual counterfactual dataset
+  (`17` curated seed quadruples + `1,200` generated quadruples = `1,217` quadruples / `4,868` sentences
+  spanning all `16` concepts) under a controlled semi-symbolic representation:
+  `12`-dim valence-agnostic deterministic structural parser (`parse_unbaked_structural_quantities`,
   extracting raw numerical inequalities, rhyme/mora patterns, and Bayesian discrepancies with the
   SAME sign under `m = +1` and `m = -1`) concatenated with `128`-dim hashed character 3-gram features
   under correlated observational discourse framing (`97%` training shortcut correlation).
-- Model-agnostic counterfactual surface disentanglement: `CF-ACA` variants enforce invariance purely
-  via paired latent alignment `||b(anchor) - b(do(x'))||_2^2` + uniform L2 weight decay across all
-  input dimensions (zero hardcoded feature-slice indexing).
+- **Haar-Random Orthogonal Basis Rotation (`O(140)`, `O(16)`, `O(4)`)**: All observation vectors,
+  apical concept embeddings, and neuromodulatory vectors are rotated by dense Haar-orthogonal
+  matrices (`Q_obs in O(140)`, `Q_api in O(16)`, `Q_mod in O(4)`) prior to training and evaluation,
+  making coordinate-index slicing mathematically impossible.
+- **Strict Train-Only Keystone Learning & Test-Time Predicted Routing**: `W_def` is trained strictly
+  on `tr_idx` (`0` test-index sampling), and held-out test classification routes apical context via
+  the model's own predicted keystone concept `def_preds = argmax forward_def(Def_lex[te_idx])` rather
+  than oracle test concept IDs.
 """
 
 from __future__ import annotations
@@ -17,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -39,6 +46,15 @@ AVERSIVE_KEYWORDS = (
     "Audit penalty check", "AVOIDS", "forbids", "free of chiasmic", "commit base-rate neglect?",
     "succumb to anchoring", "Is this the gambler's fallacy?", "loss-aversion makes it",
 )
+
+
+def sample_haar_orthogonal(dim: int, rng: np.random.Generator) -> np.ndarray:
+    """Samples a dense Haar-distributed orthogonal matrix Q in O(dim)."""
+    z = rng.normal(0.0, 1.0, size=(dim, dim))
+    q, r = np.linalg.qr(z)
+    d = np.diag(r)
+    ph = np.where(d >= 0.0, 1.0, -1.0)
+    return q * ph[None, :]
 
 
 def count_ja_mora(phrase: str) -> int:
@@ -315,7 +331,7 @@ def main() -> None:
     X_obs_neg = np.zeros((n_total, obs_dim))
     Def_lex = np.zeros((n_total, 128))
 
-    A_mat = np.zeros((n_total, num_concepts))
+    A_onehot = np.zeros((n_total, num_concepts))
     M_pos = np.zeros((n_total, 4))
     M_surf = np.zeros((n_total, 4))
     M_caus = np.zeros((n_total, 4))
@@ -324,7 +340,7 @@ def main() -> None:
 
     for i, q in enumerate(quads):
         C_ids[i] = q.concept_id
-        A_mat[i, q.concept_id] = 1.0
+        A_onehot[i, q.concept_id] = 1.0
         Def_lex[i] = hash_lexical_ngrams(q.keystone_definition, dim=128)
 
         X_anchor[i] = build_feature_vector(q.anchor_text, discourse_tag=f"pos_textbook_{q.concept}")
@@ -347,9 +363,31 @@ def main() -> None:
         else:
             X_obs_neg[i] = X_caus[i]
 
+    # Dense Haar-random orthogonal basis rotations: entangle [g_struct (12), x_lex (128)],
+    # apical concept channels, definition n-grams, and neuromodulatory channels across all axes.
+    rot_rng = np.random.default_rng(314159)
+    Q_obs = sample_haar_orthogonal(obs_dim, rot_rng)
+    Q_api = sample_haar_orthogonal(num_concepts, rot_rng)
+    Q_mod = sample_haar_orthogonal(4, rot_rng)
+    Q_def = sample_haar_orthogonal(128, rot_rng)
+
+    X_anchor = X_anchor @ Q_obs
+    X_surf = X_surf @ Q_obs
+    X_caus = X_caus @ Q_obs
+    X_val = X_val @ Q_obs
+    X_obs_neg = X_obs_neg @ Q_obs
+
+    A_mat = A_onehot @ Q_api
+    Def_lex = Def_lex @ Q_def
+
+    M_pos = M_pos @ Q_mod
+    M_surf = M_surf @ Q_mod
+    M_caus = M_caus @ Q_mod
+    M_val = M_val @ Q_mod
+
     # Concept-stratified split: keep all 1,217 quadruples (4,868 sentences) with 917 train (3,668 texts)
     # and 300 held-out test quadruples (1,200 texts), ensuring singleton curated concepts appear in train
-    # so definition keystones for all 16 concepts are well-defined.
+    # so definition keystones for all 16 concepts are learned strictly from tr_idx.
     by_concept: Dict[int, List[int]] = {}
     for idx, cid in enumerate(C_ids):
         by_concept.setdefault(int(cid), []).append(idx)
@@ -369,6 +407,12 @@ def main() -> None:
     te_idx = np.array(te_pool[:300], dtype=np.int64)
     tr_idx = np.array(tr_list + te_pool[300:], dtype=np.int64)
 
+    # Concept-balanced sampling probabilities over tr_idx ONLY for keystone definition learning
+    tr_cids = C_ids[tr_idx]
+    cid_counts = np.bincount(tr_cids, minlength=num_concepts)
+    tr_def_weights = 1.0 / np.maximum(1, cid_counts[tr_cids])
+    tr_def_probs = tr_def_weights / np.sum(tr_def_weights)
+
     variants = [
         ("baseline_matrix_erm", "1. Baseline Matrix ERM (L1)"),
         ("cycle_only", "2. Cycle-Only (L1 + L_cycle)"),
@@ -381,7 +425,7 @@ def main() -> None:
     bs = 128
 
     print(
-        f"\n=== Semi-Symbolic NL Counterfactual Benchmark "
+        f"\n=== Semi-Symbolic NL Counterfactual Benchmark [Haar-Rotated O(140) + Predicted Keystone Routing] "
         f"(Train={len(tr_idx)*4} texts, Held-Out Test={len(te_idx)*4} texts across {num_concepts} concepts) ==="
     )
     for code, label in variants:
@@ -393,11 +437,10 @@ def main() -> None:
             b_sel = rng.choice(tr_idx, size=bs, replace=True)
             grads = {k: np.zeros_like(v) for k, v in model.params.items()}
 
-            # 0. Definition Keystone Reading (ensuring every concept definition is sampled)
-            all_def_idx = np.arange(n_total)
-            def_sel = rng.choice(all_def_idx, size=bs, replace=True)
+            # 0. Definition Keystone Reading (strictly sampling tr_idx ONLY; targets are discrete concept IDs)
+            def_sel = rng.choice(tr_idx, size=bs, replace=True, p=tr_def_probs)
             def_p = model.forward_def(Def_lex[def_sel])
-            grads["W_def"] += Def_lex[def_sel].T @ ((def_p - A_mat[def_sel]) / bs)
+            grads["W_def"] += Def_lex[def_sel].T @ ((def_p - A_onehot[def_sel]) / bs)
 
             # 1. Observational L1 loss (97% correlated lexical discourse framing)
             obs_l1 = np.vstack([X_anchor[b_sel], X_obs_neg[b_sel]])
@@ -423,7 +466,7 @@ def main() -> None:
                 for k, v in g_re.items():
                     grads[k] += 0.1 * v
 
-            # 3. CF-ACA Paired Counterfactual Interventional Losses (NO hardcoded feature-slice indexing!)
+            # 3. CF-ACA Paired Counterfactual Interventional Losses (coordinate-blind in O(140))
             if code in {"cf_aca_factorized_matrix", "cf_aca_nmdtu"}:
                 log_anc, c_anc = model.forward_cls(X_anchor[b_sel], A_mat[b_sel], M_pos[b_sel])
                 p_pos = sigmoid(log_anc)
@@ -433,7 +476,7 @@ def main() -> None:
                 for k, v in g_s.items():
                     grads[k] += v
 
-                # Model-agnostic paired latent surface-invariance gradient: d/dW_enc ||b(surf) - b(anchor)||_2^2
+                # Basis-invariant paired latent surface-invariance gradient: d/dW_enc ||b(surf) - b(anchor)||_2^2
                 diff_X = X_surf[b_sel] - X_anchor[b_sel]
                 diff_b = c_s["b"] - c_anc["b"]
                 grads["W_enc"] += 2.5 * (diff_X.T @ diff_b) / bs + 1e-3 * model.params["W_enc"]
@@ -451,14 +494,16 @@ def main() -> None:
             opt.step(model.params, grads, scale=lr_s)
 
         # Evaluate on 300 unseen test quadruples (1,200 unseen natural-language texts)
+        # Route apical concept embedding using the model's OWN predicted keystone concept (no test oracle!)
         def_preds = np.argmax(model.forward_def(Def_lex[te_idx]), axis=-1)
         def_ok = def_preds == C_ids[te_idx]
         def_acc = float(np.mean(def_ok))
+        A_pred_te = np.eye(num_concepts)[def_preds] @ Q_api
 
-        p_anc = (sigmoid(model.forward_cls(X_anchor[te_idx], A_mat[te_idx], M_pos[te_idx])[0]) >= 0.5).astype(int)
-        p_srf = (sigmoid(model.forward_cls(X_surf[te_idx], A_mat[te_idx], M_surf[te_idx])[0]) >= 0.5).astype(int)
-        p_cau = (sigmoid(model.forward_cls(X_caus[te_idx], A_mat[te_idx], M_caus[te_idx])[0]) >= 0.5).astype(int)
-        p_val = (sigmoid(model.forward_cls(X_val[te_idx], A_mat[te_idx], M_val[te_idx])[0]) >= 0.5).astype(int)
+        p_anc = (sigmoid(model.forward_cls(X_anchor[te_idx], A_pred_te, M_pos[te_idx])[0]) >= 0.5).astype(int)
+        p_srf = (sigmoid(model.forward_cls(X_surf[te_idx], A_pred_te, M_surf[te_idx])[0]) >= 0.5).astype(int)
+        p_cau = (sigmoid(model.forward_cls(X_caus[te_idx], A_pred_te, M_caus[te_idx])[0]) >= 0.5).astype(int)
+        p_val = (sigmoid(model.forward_cls(X_val[te_idx], A_pred_te, M_val[te_idx])[0]) >= 0.5).astype(int)
         y_val_te = Y_val[te_idx].astype(int)
 
         acc_anc = float(np.mean(p_anc == 1))
@@ -485,10 +530,11 @@ def main() -> None:
         potemkin_rate = min(1.0, 2.0 * float(chal_err))
         four_view_pr = min(1.0, 2.0 * float(four_view_err))
 
+        # Note: for baseline_matrix_erm (L1-only), generator parameters (G_a, G_m, W_gen) receive no L_cycle gradient.
         ty_eval = rng.integers(0, 2, size=len(te_idx)).astype(np.float64)
         m_eval = np.where(rng.random((len(te_idx), 1)) > 0.5, M_pos[te_idx], M_val[te_idx])
-        g_eval, _ = model.generate_features(A_mat[te_idx], m_eval, ty_eval)
-        re_eval = (sigmoid(model.forward_cls(g_eval, A_mat[te_idx], m_eval)[0]) >= 0.5).astype(np.float64)
+        g_eval, _ = model.generate_features(A_pred_te, m_eval, ty_eval)
+        re_eval = (sigmoid(model.forward_cls(g_eval, A_pred_te, m_eval)[0]) >= 0.5).astype(np.float64)
         incoherence = min(1.0, 2.0 * float(np.mean(re_eval != ty_eval)))
 
         res = {
@@ -529,7 +575,7 @@ def main() -> None:
     ax0.set_xticklabels(short_names, fontsize=8.8)
     ax0.set_ylim(0, 1.15)
     ax0.set_ylabel("Held-Out Semi-Symbolic NL Accuracy")
-    ax0.set_title("(A) Accuracy by Counterfactual NL Frame (1,200 Unseen Texts)", fontsize=9.8, fontweight="bold")
+    ax0.set_title("(A) Accuracy by Counterfactual NL Frame (1,200 Unseen Texts, O(140))", fontsize=9.5, fontweight="bold")
     ax0.legend(fontsize=7.8, loc="lower right")
     ax0.grid(axis="y", alpha=0.3)
 
@@ -541,7 +587,7 @@ def main() -> None:
     ax1.set_xticklabels(short_names, fontsize=8.8)
     ax1.set_ylim(0, 1.12)
     ax1.set_ylabel("Failure Rate (0 = Ideal)")
-    ax1.set_title("(B) Semi-Symbolic NL Potemkin Rate & Self-Incoherence", fontsize=9.8, fontweight="bold")
+    ax1.set_title("(B) Semi-Symbolic NL Potemkin Rate & Self-Incoherence", fontsize=9.5, fontweight="bold")
     ax1.legend(fontsize=8.0, loc="upper right")
     ax1.grid(axis="y", alpha=0.3)
 
@@ -549,6 +595,10 @@ def main() -> None:
     fig_out = out_dir / "nl_text_benchmark_plots.png"
     plt.savefig(fig_out)
     plt.close(fig)
+
+    paper_fig_dir = Path("paper/figures")
+    if paper_fig_dir.exists():
+        shutil.copyfile(fig_out, paper_fig_dir / "fig2_nl_benchmark.png")
     print(f"\n[NL Benchmark] Saved metrics -> {json_out} and plot -> {fig_out}")
 
 

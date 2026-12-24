@@ -288,8 +288,11 @@ class ActiveForgettingFastWeightMemory(nn.Module):
         self,
         keys: torch.Tensor,
         values: torch.Tensor,
-        surprises: torch.Tensor,
+        surprises: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, float]:
+        """Processes stream `(keys, values)`. When `surprises` is omitted (`None`), computes
+        endogenous associative prediction-error surprise `||v_t - (S_cons + S_fast) k_t||_2`
+        internally with zero external oracle surprise tags."""
         device = keys.device
         s_fast = torch.zeros(self.dim, self.dim, device=device)
         s_cons = torch.zeros(self.dim, self.dim, device=device)
@@ -298,7 +301,11 @@ class ActiveForgettingFastWeightMemory(nn.Module):
         for t in range(keys.shape[0]):
             k = F.normalize(keys[t], dim=-1).unsqueeze(-1)
             v = values[t].unsqueeze(-1)
-            ft = surprises[t].item()
+            if surprises is None:
+                v_hat = (s_cons + s_fast) @ k
+                ft = float(torch.norm(v - v_hat, p=2).item())
+            else:
+                ft = float(surprises[t].item())
             s_fast = (1.0 - self.alpha_forget) * s_fast
             if ft > self.tau_consolidate:
                 s_cons = s_cons @ (eye - (k @ k.T)) + (v @ k.T)
