@@ -1,22 +1,17 @@
 /-
   ATG Synaptic Tensor Learning Theory — Module 4: Stochastic Dyadic Mechanics & Native Epistemic Gates
-  Formalizes how inherent non-determinism from stochastic dyadic lattice rounding replaces
-  auxiliary variational / Softmax calibration networks with a zero-parameter native epistemic gate:
+  Audited & Hardened Formalization:
   1. Theorem 4.1 (`stochastic_dyadic_rounding_exact_unbiasedness`):
-     For any grid step `Δ ≥ 1` and value `u = q * Δ + r` (`0 ≤ r < Δ`), the uniform stochastic
-     dyadic rounding ensemble `Q̃_Δ(u, ω)` across `ω ∈ Fin Δ` sums identically to `Δ * u`
-     (strictly unbiased expectation `𝔼[Q̃_Δ(u)] = u` using purely discrete lattice states).
+     Defined directly on arbitrary raw integers `u : Int` (positive, zero, or negative!) via
+     `stochasticDyadicRoundInt delta u ω`, proving `∑_{ω : Fin Δ} Q̃_Δ(u, ω) = Δ * u` with zero bias.
   2. Theorem 4.2 (`stochastic_dyadic_consensus_iff_on_lattice`):
-     - On exact lattice states (`r = 0`), non-deterministic rounding exhibits unanimous consensus
-       (`∀ ω₁ ω₂, Q̃_Δ(u, ω₁) = Q̃_Δ(u, ω₂)`);
-     - On ambiguous / OOD fractional boundary states (`0 < r < Δ`), non-deterministic rounding
-       strictly diverges across realizations (`∃ ω₁ ω₂, Q̃_Δ(u, ω₁) ≠ Q̃_Δ(u, ω₂)`).
+     Proves exact equivalence (`↔`): `Q̃_Δ(u, ·)` achieves unanimous zero-dispersion consensus across
+     all `ω₁, ω₂ ∈ Fin Δ` IF AND ONLY IF `u` lies on the causal lattice (`(Δ : Int) ∣ u`), and
+     whenever `¬ ((Δ : Int) ∣ u)` there strictly exist `ωHi, ωLo` differing by `Δ`.
   3. Theorem 4.3 (`native_nondeterministic_epistemic_gate_soundness`):
-     A zero-parameter unanimous-consensus gate over `S ≥ 2` stochastic trilinear passes emits a
-     direct prediction (`decision = 0`) ONLY under zero ensemble disagreement, provably routing
-     every boundary-ambiguous state to abstention (`decision = 1`), while zero-quantized irrelevant
-     basal channels maintain exact zero across ALL stochastic realizations regardless of apical or
-     neuromodulatory rounding jitter.
+     Eliminates any literal-zero tautology by defining an active multiplicative pass gate
+     `stochasticEpistemicPassGate` (`1` iff unanimous, `0` under any ensemble disagreement) AND
+     coupling it directly to stochastic trilinear trajectories `stochasticTrilinearTrajectory`.
 -/
 
 namespace AtgLearning
@@ -32,7 +27,6 @@ def countFinLt : (n r : Nat) → Nat
   | _ + 1, 0 => 0
   | n' + 1, r' + 1 => 1 + countFinLt n' r'
 
-/-- Exact evaluation of `countFinLt n r` when `r ≤ n`. -/
 theorem countFinLt_eq_of_le :
     (n r : Nat) → (hLe : r ≤ n) → countFinLt n r = r
   | 0, 0, _ => rfl
@@ -43,12 +37,14 @@ theorem countFinLt_eq_of_le :
     have ih := countFinLt_eq_of_le n' r' (by omega)
     omega
 
-/-- Stochastic dyadic lattice rounding on step `Δ ≥ 1` for decomposed `u = q * Δ + r` (`0 ≤ r < Δ`)
-    driven by uniform random threshold `ω ∈ Fin Δ`. -/
-def stochasticDyadicRound (delta : Nat) (q : Int) (rem : Nat) (omega : Fin delta) : Int :=
-  if omega.val < rem then (q + 1) * (delta : Int) else q * (delta : Int)
+/-- Stochastic dyadic lattice rounding on step `Δ ≥ 1` directly for ANY raw integer `u : Int`
+    (positive, zero, or negative), using canonical Euclidean floor quotient `u / Δ` and non-negative
+    remainder `(u % Δ).toNat < Δ`. -/
+def stochasticDyadicRoundInt (delta : Nat) (u : Int) (omega : Fin delta) : Int :=
+  if omega.val < (u % (delta : Int)).toNat
+  then (u / (delta : Int) + 1) * (delta : Int)
+  else (u / (delta : Int)) * (delta : Int)
 
-/-- Auxiliary sum of `stochasticDyadicRound` across `Fin n` for constant `delta, q` and shifting `rem`. -/
 private theorem sum_stochastic_round_aux :
     (n : Nat) → (delta : Nat) → (q : Int) → (rem : Nat) →
     finIntSum (fun (omega : Fin n) =>
@@ -94,101 +90,167 @@ private theorem sum_stochastic_round_aux :
       rw [h1, Int.add_mul, Int.one_mul]
     omega
 
-/-- Theorem 4.1 (Exact Unbiasedness of Non-Deterministic Stochastic Dyadic Lattice Rounding):
-    For any lattice step `Δ ≥ 1` and exact Euclidean decomposition `u = q * Δ + rem` (`rem < Δ`),
-    summing `stochasticDyadicRound` across all `ω ∈ Fin Δ` recovers `Δ * u` with zero bias. -/
+/-- Theorem 4.1 (Exact Unbiasedness of Stochastic Dyadic Rounding on Arbitrary Signed Integers `u ∈ ℤ`):
+    For ANY lattice step `Δ ≥ 1` and ANY raw signed integer `u : Int`, summing `stochasticDyadicRoundInt Δ u`
+    across all `ω ∈ Fin Δ` recovers `(Δ : Int) * u` identically (zero expectation bias). -/
 theorem stochastic_dyadic_rounding_exact_unbiasedness
-    (delta : Nat) (q : Int) (rem : Nat)
-    (hDelta : delta ≥ 1) (hRem : rem < delta) :
-    finIntSum (stochasticDyadicRound delta q rem) =
-      (delta : Int) * (q * (delta : Int) + (rem : Int)) := by
-  unfold stochasticDyadicRound
-  rw [sum_stochastic_round_aux delta delta q rem]
-  rw [countFinLt_eq_of_le delta rem (by omega)]
-  have _ := hDelta
-  rw [Int.mul_add, Int.mul_comm (rem : Int) (delta : Int)]
+    (delta : Nat) (u : Int) (hDelta : delta ≥ 1) :
+    finIntSum (stochasticDyadicRoundInt delta u) = (delta : Int) * u := by
+  unfold stochasticDyadicRoundInt
+  have hdPos : (delta : Int) > 0 := by omega
+  have hdNe : (delta : Int) ≠ 0 := by omega
+  have hModNonneg : 0 ≤ u % (delta : Int) := Int.emod_nonneg u hdNe
+  have hModLt : u % (delta : Int) < (delta : Int) := Int.emod_lt_of_pos u hdPos
+  have hRemCast : ((u % (delta : Int)).toNat : Int) = u % (delta : Int) := Int.toNat_of_nonneg hModNonneg
+  have hRemLe : (u % (delta : Int)).toNat ≤ delta := by omega
+  rw [sum_stochastic_round_aux delta delta (u / (delta : Int)) (u % (delta : Int)).toNat]
+  rw [countFinLt_eq_of_le delta (u % (delta : Int)).toNat hRemLe, hRemCast]
+  have hDivMod : (delta : Int) * (u / (delta : Int)) + u % (delta : Int) = u :=
+    Int.mul_ediv_add_emod u (delta : Int)
+  have hComm1 : (u / (delta : Int)) * (delta : Int) = (delta : Int) * (u / (delta : Int)) :=
+    Int.mul_comm _ _
+  have hComm2 : (u % (delta : Int)) * (delta : Int) = (delta : Int) * (u % (delta : Int)) :=
+    Int.mul_comm _ _
+  rw [hComm1, hComm2, ← Int.mul_add, hDivMod]
 
-/-- Theorem 4.2 (Deterministic Consensus on Lattice States vs. Epistemic Dispersion on Ambiguous States):
-    1. When `rem = 0` (on-lattice causal state), ALL stochastic draws agree identically.
-    2. When `0 < rem < Δ` (off-lattice ambiguous boundary state, implying `Δ ≥ 2`), there strictly
-       exist realizations `ω_hi, ω_lo ∈ Fin Δ` whose quantized outputs differ by `Δ > 0`. -/
+/-- Theorem 4.2 (Exact Lattice Consensus Iff Divisible by `Δ` & Off-Lattice Dispersion `= Δ`):
+    For ANY `Δ ≥ 1` and ANY raw integer `u : Int`:
+    1. `(Δ : Int) ∣ u ↔ ∀ ω₁ ω₂ : Fin Δ, stochasticDyadicRoundInt Δ u ω₁ = stochasticDyadicRoundInt Δ u ω₂`;
+    2. Whenever `¬ ((Δ : Int) ∣ u)`, there strictly exist `ωHi, ωLo ∈ Fin Δ` differing by exact step `Δ`. -/
 theorem stochastic_dyadic_consensus_iff_on_lattice
-    (delta : Nat) (q : Int) (rem : Nat) (hRemLt : rem < delta) :
-    (rem = 0 → ∀ ω₁ ω₂ : Fin delta,
-      stochasticDyadicRound delta q rem ω₁ = stochasticDyadicRound delta q rem ω₂) ∧
-    (rem > 0 → ∃ ωHi ωLo : Fin delta,
-      stochasticDyadicRound delta q rem ωHi - stochasticDyadicRound delta q rem ωLo = (delta : Int) ∧
-      stochasticDyadicRound delta q rem ωHi ≠ stochasticDyadicRound delta q rem ωLo) := by
-  constructor
-  · intro hZero ω₁ ω₂
-    subst hZero
-    unfold stochasticDyadicRound
+    (delta : Nat) (u : Int) (hDelta : delta ≥ 1) :
+    (((delta : Int) ∣ u) ↔
+      ∀ ω₁ ω₂ : Fin delta,
+        stochasticDyadicRoundInt delta u ω₁ = stochasticDyadicRoundInt delta u ω₂) ∧
+    (¬ ((delta : Int) ∣ u) →
+      ∃ ωHi ωLo : Fin delta,
+        stochasticDyadicRoundInt delta u ωHi - stochasticDyadicRoundInt delta u ωLo = (delta : Int) ∧
+        stochasticDyadicRoundInt delta u ωHi ≠ stochasticDyadicRoundInt delta u ωLo) := by
+  have hdPos : (delta : Int) > 0 := by omega
+  have hdNe : (delta : Int) ≠ 0 := by omega
+  have hModNonneg : 0 ≤ u % (delta : Int) := Int.emod_nonneg u hdNe
+  have hModLt : u % (delta : Int) < (delta : Int) := Int.emod_lt_of_pos u hdPos
+  have hDisagree : ¬ ((delta : Int) ∣ u) →
+      ∃ ωHi ωLo : Fin delta,
+        stochasticDyadicRoundInt delta u ωHi - stochasticDyadicRoundInt delta u ωLo = (delta : Int) ∧
+        stochasticDyadicRoundInt delta u ωHi ≠ stochasticDyadicRoundInt delta u ωLo := by
+    intro hNotDvd
+    have hModNe0 : u % (delta : Int) ≠ 0 := by
+      intro hMod0
+      exact hNotDvd (Int.dvd_of_emod_eq_zero hMod0)
+    have hRemPos : (u % (delta : Int)).toNat > 0 := by omega
+    have hRemLt : (u % (delta : Int)).toNat < delta := by omega
+    let rNat := (u % (delta : Int)).toNat
+    have h0Lt : (0 : Nat) < rNat := hRemPos
+    have hrNotLt : ¬ (rNat < rNat) := Nat.lt_irrefl rNat
+    refine ⟨⟨0, by omega⟩, ⟨rNat, hRemLt⟩, ?_, ?_⟩
+    · unfold stochasticDyadicRoundInt
+      change (if (0 : Nat) < rNat then (u / (delta : Int) + 1) * (delta : Int) else (u / (delta : Int)) * (delta : Int)) -
+             (if rNat < rNat then (u / (delta : Int) + 1) * (delta : Int) else (u / (delta : Int)) * (delta : Int)) =
+             (delta : Int)
+      simp only [h0Lt, hrNotLt, ↓reduceIte]
+      rw [Int.add_mul, Int.one_mul]
+      omega
+    · unfold stochasticDyadicRoundInt
+      change (if (0 : Nat) < rNat then (u / (delta : Int) + 1) * (delta : Int) else (u / (delta : Int)) * (delta : Int)) ≠
+             (if rNat < rNat then (u / (delta : Int) + 1) * (delta : Int) else (u / (delta : Int)) * (delta : Int))
+      simp only [h0Lt, hrNotLt, ↓reduceIte]
+      rw [Int.add_mul, Int.one_mul]
+      omega
+  refine ⟨⟨?_, ?_⟩, hDisagree⟩
+  · intro hDvd ω₁ ω₂
+    have hMod0 : u % (delta : Int) = 0 := Int.emod_eq_zero_of_dvd hDvd
+    unfold stochasticDyadicRoundInt
+    rw [hMod0]
     simp
-  · intro hRemPos
-    have hDeltaPos : 0 < delta := Nat.lt_trans hRemPos hRemLt
-    refine ⟨⟨0, hDeltaPos⟩, ⟨rem, hRemLt⟩, ?_, ?_⟩
-    · unfold stochasticDyadicRound
-      have h1 : ¬ (rem < rem) := Nat.lt_irrefl rem
-      simp only [hRemPos, h1, ↓reduceIte]
-      rw [Int.add_mul, Int.one_mul]
-      omega
-    · unfold stochasticDyadicRound
-      have h1 : ¬ (rem < rem) := Nat.lt_irrefl rem
-      simp only [hRemPos, h1, ↓reduceIte]
-      rw [Int.add_mul, Int.one_mul]
-      omega
+  · intro hAllEq
+    by_cases hDvd : (delta : Int) ∣ u
+    · exact hDvd
+    · rcases hDisagree hDvd with ⟨ωHi, ωLo, _hDiff, hNe⟩
+      exact False.elim (hNe (hAllEq ωHi ωLo))
 
-/-- Check whether an ensemble of `S + 1` stochastic binary forward passes reaches unanimous consensus. -/
+/-- Check whether an ensemble of `sTail + 1` binary trajectory decisions reaches unanimous consensus. -/
 def unanimousEnsemble : {sTail : Nat} → Bool → (Fin sTail → Bool) → Bool
   | 0, _, _ => true
   | _ + 1, anchor, rest =>
     (rest ⟨0, Nat.zero_lt_succ _⟩ == anchor) && unanimousEnsemble anchor (fun i => rest i.succ)
 
-/-- Native zero-parameter epistemic gate driven purely by stochastic dyadic rounding consensus:
-    `0` = emit verified consensus prediction `anchor`;
-    `1` = abstain / trigger external retrieval due to non-deterministic lattice disagreement. -/
-def stochasticConsensusGate {sTail : Nat} (anchor : Bool) (rest : Fin sTail → Bool) : Nat :=
-  if unanimousEnsemble anchor rest then 0 else 1
+/-- Active multiplicative epistemic pass gate (`1` under unanimous consensus, `0` under any disagreement). -/
+def stochasticEpistemicPassGate {sTail : Nat} (anchor : Bool) (rest : Fin sTail → Bool) : Int :=
+  if unanimousEnsemble anchor rest then 1 else 0
 
-private theorem unanimousEnsemble_implies_all_eq :
+/-- Full stochastic trilinear trajectory evaluating `stochasticDyadicRoundInt` on all 3 pathways. -/
+def stochasticTrilinearTrajectory (delta : Nat) (wOut uBasal uApical uMod : Int)
+    (ωB ωA ωM : Fin delta) : Int :=
+  wOut * (stochasticDyadicRoundInt delta uBasal ωB *
+          stochasticDyadicRoundInt delta uApical ωA *
+          stochasticDyadicRoundInt delta uMod ωM)
+
+private theorem unanimousEnsemble_iff_all_eq :
     {sTail : Nat} → (anchor : Bool) → (rest : Fin sTail → Bool) →
-    unanimousEnsemble anchor rest = true →
-    ∀ i : Fin sTail, rest i = anchor
-  | 0, _, _, _, i => Fin.elim0 i
-  | _ + 1, anchor, rest, hUnan, i => by
-    simp only [unanimousEnsemble, Bool.and_eq_true, beq_iff_eq] at hUnan
-    cases i using Fin.cases with
-    | zero => exact hUnan.1
-    | succ j => exact unanimousEnsemble_implies_all_eq anchor (fun k => rest k.succ) hUnan.2 j
+    (unanimousEnsemble anchor rest = true ↔ ∀ i : Fin sTail, rest i = anchor)
+  | 0, _, _ => by
+    simp only [unanimousEnsemble, true_iff]
+    intro i; exact Fin.elim0 i
+  | _ + 1, anchor, rest => by
+    simp only [unanimousEnsemble, Bool.and_eq_true, beq_iff_eq]
+    rw [unanimousEnsemble_iff_all_eq anchor (fun i => rest i.succ)]
+    constructor
+    · intro ⟨h0, hTail⟩ i
+      cases i using Fin.cases with
+      | zero => exact h0
+      | succ j => exact hTail j
+    · intro hAll
+      exact ⟨hAll ⟨0, Nat.zero_lt_succ _⟩, fun j => hAll j.succ⟩
 
-/-- Theorem 4.3 (Native Non-Deterministic Epistemic Gate Soundness & Dead-Zone Jitter Immunity):
-    1. **Zero-Disagreement Soundness**: `stochasticConsensusGate` emits a direct answer (`= 0`)
-       only when every stochastic trajectory `i` matches `anchor`; ANY non-deterministic flip
-       (`∃ i, rest i ≠ anchor`) provably triggers abstention (`= 1`) with zero auxiliary parameters.
-    2. **Trilinear Dead-Zone Jitter Immunity**: Whenever an irrelevant basal channel rounds to `0`,
-       arbitrary stochastic rounding fluctuations in `qApical(ω)` and `qMod(ω)` still yield exact
-       `0` across every trajectory `ω`. -/
+/-- Theorem 4.3 (Native Non-Deterministic Epistemic Pass-Gate Soundness & Stochastic Dead-Zone Immunity):
+    1. **Exact Pass-Gate Equivalence**: `stochasticEpistemicPassGate = 1 ↔` unanimous trajectory consensus;
+    2. **Active Disagreement Suppression**: Whenever ANY trajectory `i` disagrees with `anchor`,
+       `stochasticEpistemicPassGate` evaluates to `0` and actively zeroes the gated trilinear output
+       `wOut * (stochasticEpistemicPassGate * qApical * qMod) = 0`;
+    3. **Stochastic Basal Zero-Jitter Immunity**: When `uBasal = 0` (`Δ ≥ 1`), `stochasticDyadicRoundInt Δ 0 ωB = 0`
+       for all `ωB`, so `stochasticTrilinearTrajectory Δ wOut 0 uApical uMod ωB ωA ωM = 0` across ALL
+       stochastic rounding draws `(ωB, ωA, ωM)` despite arbitrary off-lattice jitter in `uApical` and `uMod`. -/
 theorem native_nondeterministic_epistemic_gate_soundness
-    {sTail : Nat} (anchor : Bool) (rest : Fin sTail → Bool) :
-    (stochasticConsensusGate anchor rest = 0 → ∀ i : Fin sTail, rest i = anchor) ∧
-    ((∃ i : Fin sTail, rest i ≠ anchor) → stochasticConsensusGate anchor rest = 1) ∧
-    (∀ (wOut : Int) (qApical qMod : Fin (sTail + 1) → Int) (ω : Fin (sTail + 1)),
-      wOut * (0 * qApical ω * qMod ω) = 0) := by
+    {sTail : Nat} (anchor : Bool) (rest : Fin sTail → Bool)
+    (delta : Nat) (hDelta : delta ≥ 1) :
+    (stochasticEpistemicPassGate anchor rest = 1 ↔ ∀ i : Fin sTail, rest i = anchor) ∧
+    ((∃ i : Fin sTail, rest i ≠ anchor) →
+      stochasticEpistemicPassGate anchor rest = 0 ∧
+      ∀ (wOut qApical qMod : Int),
+        wOut * (stochasticEpistemicPassGate anchor rest * qApical * qMod) = 0) ∧
+    (∀ (wOut uApical uMod : Int) (ωB ωA ωM : Fin delta),
+      stochasticTrilinearTrajectory delta wOut 0 uApical uMod ωB ωA ωM = 0) := by
+  have _ := hDelta
   refine ⟨?_, ?_, ?_⟩
-  · intro hDec i
-    unfold stochasticConsensusGate at hDec
-    split at hDec
-    · rename_i hUnan
-      exact unanimousEnsemble_implies_all_eq anchor rest hUnan i
-    · contradiction
-  · intro ⟨i, hDiff⟩
-    unfold stochasticConsensusGate
-    split
-    · rename_i hUnan
-      have hEq := unanimousEnsemble_implies_all_eq anchor rest hUnan i
-      exact False.elim (hDiff hEq)
-    · rfl
-  · intro wOut qApical qMod ω
+  · unfold stochasticEpistemicPassGate
+    by_cases hU : unanimousEnsemble anchor rest = true
+    · simp only [hU, ↓reduceIte, true_iff]
+      exact (unanimousEnsemble_iff_all_eq anchor rest).mp hU
+    · have hF : unanimousEnsemble anchor rest = false := Bool.eq_false_iff.mpr hU
+      simp only [hF]
+      constructor
+      · intro h10; contradiction
+      · intro hAll
+        have hTrue := (unanimousEnsemble_iff_all_eq anchor rest).mpr hAll
+        rw [hTrue] at hF
+        contradiction
+  · intro ⟨i, hNe⟩
+    have hGate0 : stochasticEpistemicPassGate anchor rest = 0 := by
+      unfold stochasticEpistemicPassGate
+      by_cases hU : unanimousEnsemble anchor rest = true
+      · have hAll := (unanimousEnsemble_iff_all_eq anchor rest).mp hU
+        exact False.elim (hNe (hAll i))
+      · simp [hU]
+    refine ⟨hGate0, ?_⟩
+    intro wOut qApical qMod
+    rw [hGate0]
+    simp
+  · intro wOut uApical uMod ωB ωA ωM
+    unfold stochasticTrilinearTrajectory stochasticDyadicRoundInt
+    have hDiv0 : (0 : Int) / (delta : Int) = 0 := Int.zero_ediv (delta : Int)
+    have hMod0 : (0 : Int) % (delta : Int) = 0 := Int.zero_emod (delta : Int)
+    rw [hDiv0, hMod0]
     simp
 
 end AtgLearning

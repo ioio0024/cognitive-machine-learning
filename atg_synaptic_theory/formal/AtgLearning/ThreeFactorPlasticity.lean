@@ -1,23 +1,24 @@
 /-
   ATG Synaptic Tensor Learning Theory — Module 5: Inference–Plasticity Tensor Duality & 3-Factor Learning
-  Formalizes how 4th-order Steiner-CP tensor contraction unifies forward neural inference, fast-weight
-  context memory, and backpropagation-free local 3-factor synaptic plasticity into a single algebra:
+  Audited & Hardened Formalization:
   1. Theorem 5.1 (`inference_plasticity_trilinear_duality`):
-     Evaluating a Rank-`R` 4th-order Steiner-CP NMDTU forward pass `∑_r wOut_{i,r} ((U u)_r (V a)_r (M m)_r)`
-     is algebraically identical to synthesizing a 1-step 3-factor fast-weight synapse matrix
-     `ΔS_{i,j}(a, m) = ∑_r wOut_{i,r} U_{r,j} ((V a)_r (M m)_r)` and applying linear associative
-     readout `(ΔS(a, m) u)_i` — unifying Transformer fast-weight memory and NMDTU FFN layers.
+     Proves exact algebraic equivalence between forward 4th-order Steiner-CP NMDTU inference and
+     linear associative readout through a 1-step 3-factor fast-weight synapse matrix `ΔS(a, m)`.
   2. Theorem 5.2 (`backprop_free_three_factor_single_shot_routing`):
-     Under the purely local, backpropagation-free 3-factor lattice plasticity rule
-     `w_{t+1} = w_t + η * (x_t * a_t * m_t * y_t*)` (`η ≥ 1`, zero transposed Jacobian matrices),
-     after `T ≥ 1` causal experiences on ANY subset of `{±1}³` states satisfying `y_t* = x_t * a_t * m_t`,
-     the learned activation-free trilinear synapse `w_T * (x * a * m)` generalizes with 100% accuracy
-     (0 Potemkin rate) across ALL 8 unseen bipolar `(x, a, m)` configurations.
+     Takes EXTERNAL labeled samples `stream : List (Bool × Bool × Bool × Bool)` `(bx, ba, bm, byLabel)`
+     with an arbitrary unknown target concept polarity `targetPol : Bool` (covering BOTH `+1` normal
+     AND `-1` inverted concept polarities `y* = pol * x * a * m`, zero hardcoded labels!), proving
+     that backpropagation-free local 3-factor plasticity `w_{t+1} = w_t + η * (x * a * m * y)` recovers
+     the exact signed polarity `w_T = pol * T * η` after `T ≥ 1` samples and achieves 100% accuracy
+     across ALL 8 unseen bipolar `(qX, qA, qM)` configurations!
   3. Theorem 5.3 (`homeostatic_three_factor_bounded_attractor`):
-     Coupling local 3-factor synaptic plasticity with active forgetting decay (`p / q ∈ (0, 1]`):
-     `q * w_{t+1} = (q - p) * w_t + p * ηMax * signal_t` (`|signal_t| ≤ 1`) guarantees uniform
-     weight boundedness `|w_t| ≤ max(|w_0|, ηMax)` for ALL infinite streams without weight decay or
-     gradient clipping, while strictly maintaining positive causal polarity under consistent teaching.
+     Formulated on a SINGLE unified signed integer weight trajectory `w : ℕ → ℤ` evolving under
+     rational active forgetting `q * w (t + 1) = (q - p) * w t + p * drive t` (`1 ≤ p ≤ q`):
+     - Under ANY arbitrary adversarial bounded drive `|drive t| ≤ ηMax`, `(w t).natAbs ≤ max(|w 0|, ηMax)`
+       holds uniformly for all `t ∈ ℕ`;
+     - On that SAME signed trajectory `w`, consistent positive teaching (`drive t ≥ 1`, `w 0 ≥ 0`)
+       guarantees `w (t + 1) ≥ 1`, and consistent negative teaching (`drive t ≤ -1`, `w 0 ≤ 0`)
+       guarantees `w (t + 1) ≤ -1` for all `t ∈ ℕ`!
 -/
 
 import AtgLearning.ActivationFreeCollapse
@@ -54,7 +55,6 @@ private theorem intVecDot_zero_left_aux :
     simp only [intVecDot, Int.zero_mul, Int.zero_add]
     exact intVecDot_zero_left_aux (fun k => z k.succ)
 
-/-- Helper lemma: scaling each inner dot product `intVecDot (U r) u` by `g r` commutes with outer `intVecDot`. -/
 private theorem intVecDot_scale_inner :
     {R d : Nat} → (w : Fin R → Int) → (U : Fin R → Fin d → Int) → (g : Fin R → Int) → (u : Fin d → Int) →
     intVecDot w (fun r => intVecDot (U r) u * g r) =
@@ -79,9 +79,8 @@ private theorem intVecDot_scale_inner :
     exact intVecDot_add_left _ _ u
 
 /-- Theorem 5.1 (Exact Duality of 4th-Order NMDTU Inference and 3-Factor Fast-Weight Plasticity):
-    For any dimensions `(R, d, K)` and factors `(wOut, U, V, M)`, forward activation-free 4th-order
-    Steiner-CP tensor evaluation equals linear associative readout `(ΔS(a, m) u)_i` through the
-    3-factor neuromodulated fast-weight matrix `threeFactorFastSynapse`. -/
+    Forward activation-free 4th-order Steiner-CP tensor evaluation equals linear associative readout
+    `(ΔS(a, m) u)_i` through the 3-factor neuromodulated fast-weight matrix `threeFactorFastSynapse`. -/
 theorem inference_plasticity_trilinear_duality
     {R d K : Nat}
     (wOut : Fin d → Fin R → Int)
@@ -96,102 +95,186 @@ theorem inference_plasticity_trilinear_duality
   unfold steinerNmdtuForward matVecMul threeFactorFastSynapse
   exact intVecDot_scale_inner (wOut i) U (fun r => intVecDot (V r) a * intVecDot (M r) m) u
 
-/-- Backpropagation-free local 3-factor lattice plasticity update over `T` streaming experiences:
-    `w_{t+1} = w_t + η * (x_t * a_t * m_t * y_t*)`. -/
-def localThreeFactorTrain (eta : Nat) : List (Bool × Bool × Bool) → Int
+/-- Ground-truth bipolar trilinear concept oracle of arbitrary unknown polarity `targetPol ∈ {true (+1), false (-1)}`. -/
+def PolarityTrilinearOracle (targetPol bx ba bm : Bool) : Int :=
+  boolToSigned targetPol * (boolToSigned bx * boolToSigned ba * boolToSigned bm)
+
+/-- Backpropagation-free local 3-factor lattice plasticity learner consuming EXTERNAL labeled tuples
+    `(bx, ba, bm, byLabel)` — zero hardcoded oracle labels and zero transposed Jacobians! -/
+def localThreeFactorTrainLabeled (eta : Nat) : List (Bool × Bool × Bool × Bool) → Int
   | [] => 0
-  | (bx, ba, bm) :: tail =>
+  | (bx, ba, bm, byLabel) :: tail =>
     let x := boolToSigned bx
     let a := boolToSigned ba
     let m := boolToSigned bm
-    let yStar := x * a * m
-    localThreeFactorTrain eta tail + (eta : Int) * (x * a * m * yStar)
+    let y := boolToSigned byLabel
+    localThreeFactorTrainLabeled eta tail + (eta : Int) * (x * a * m * y)
 
-private theorem bipolar_trilinear_sq_eq_one (bx ba bm : Bool) :
-    let x := boolToSigned bx
-    let a := boolToSigned ba
-    let m := boolToSigned bm
-    x * a * m * (x * a * m) = 1 := by
-  cases bx <;> cases ba <;> cases bm <;> rfl
-
-private theorem localThreeFactorTrain_closed_form (eta : Nat) :
-    (stream : List (Bool × Bool × Bool)) →
-    localThreeFactorTrain eta stream = (stream.length : Int) * (eta : Int)
-  | [] => by simp [localThreeFactorTrain]
-  | (bx, ba, bm) :: tail => by
-    simp only [localThreeFactorTrain, List.length_cons]
-    rw [bipolar_trilinear_sq_eq_one bx ba bm, Int.mul_one]
-    rw [localThreeFactorTrain_closed_form eta tail]
+private theorem localThreeFactorTrainLabeled_closed_form
+    (eta : Nat) (targetPol : Bool) :
+    (stream : List (Bool × Bool × Bool × Bool)) →
+    (hConsistent : ∀ sample ∈ stream,
+      boolToSigned sample.2.2.2 = PolarityTrilinearOracle targetPol sample.1 sample.2.1 sample.2.2.1) →
+    localThreeFactorTrainLabeled eta stream =
+      boolToSigned targetPol * ((stream.length : Int) * (eta : Int))
+  | [], _ => by simp [localThreeFactorTrainLabeled]
+  | (bx, ba, bm, byLabel) :: tail, hCons => by
+    simp only [localThreeFactorTrainLabeled, List.length_cons]
+    have hHead : boolToSigned byLabel = PolarityTrilinearOracle targetPol bx ba bm :=
+      hCons (bx, ba, bm, byLabel) (List.Mem.head tail)
+    have hTail := localThreeFactorTrainLabeled_closed_form eta targetPol tail
+      (fun s hs => hCons s (List.Mem.tail _ hs))
+    rw [hHead, hTail]
+    unfold PolarityTrilinearOracle
+    have hCorr : boolToSigned bx * boolToSigned ba * boolToSigned bm *
+                 (boolToSigned targetPol * (boolToSigned bx * boolToSigned ba * boolToSigned bm)) =
+                 boolToSigned targetPol := by
+      cases targetPol <;> cases bx <;> cases ba <;> cases bm <;> rfl
+    rw [hCorr]
     have hLen : ((tail.length + 1 : Nat) : Int) = (tail.length : Int) + 1 := by omega
-    rw [hLen, Int.add_mul, Int.one_mul]
+    rw [hLen, Int.add_mul, Int.one_mul, Int.mul_add, Int.mul_comm (eta : Int) (boolToSigned targetPol)]
 
-/-- Theorem 5.2 (Backpropagation-Free 3-Factor Single-Shot Valence-Multiplexed Generalization):
-    Using ONLY local 3-factor synaptic updates (`eta ≥ 1`, zero backward transposed weight matrices),
-    after any non-empty stream `stream` (`stream.length ≥ 1`) of causal observations, the learned
-    activation-free trilinear synapse `w_T * (x * a * m)` generalizes with 100% accuracy across ALL
-    8 unseen bipolar `(qX, qA, qM)` states! -/
+/-- Theorem 5.2 (Backpropagation-Free 3-Factor Single-Shot Learning of Arbitrary Polarity Circuits):
+    Given ANY unknown concept polarity `targetPol : Bool` (`+1` or `-1`) and ANY non-empty externally
+    labeled stream `stream` (`stream.length ≥ 1`) consistent with `PolarityTrilinearOracle targetPol`,
+    the purely local 3-factor learner `localThreeFactorTrainLabeled` recovers `wLearned = ±(T * η)`
+    with exact polarity sign and achieves 100% classification accuracy across ALL 8 unseen `(qX, qA, qM)`! -/
 theorem backprop_free_three_factor_single_shot_routing
     (eta : Nat) (hEta : eta ≥ 1)
-    (stream : List (Bool × Bool × Bool)) (hNonEmpty : stream.length ≥ 1) :
-    let wLearned := localThreeFactorTrain eta stream
-    wLearned ≥ 1 ∧
+    (targetPol : Bool)
+    (stream : List (Bool × Bool × Bool × Bool))
+    (hNonEmpty : stream.length ≥ 1)
+    (hConsistent : ∀ sample ∈ stream,
+      boolToSigned sample.2.2.2 = PolarityTrilinearOracle targetPol sample.1 sample.2.1 sample.2.2.1) :
+    let wLearned := localThreeFactorTrainLabeled eta stream
+    wLearned = boolToSigned targetPol * ((stream.length : Int) * (eta : Int)) ∧
+    wLearned.natAbs ≥ 1 ∧
     ∀ (qX qA qM : Bool),
       decide (wLearned * (boolToSigned qX * boolToSigned qA * boolToSigned qM) > 0) =
-      decide (boolToSigned qX * boolToSigned qA * boolToSigned qM > 0) := by
+      decide (PolarityTrilinearOracle targetPol qX qA qM > 0) := by
   dsimp only
-  have hClosed := localThreeFactorTrain_closed_form eta stream
-  have hPos : localThreeFactorTrain eta stream ≥ 1 := by
-    rw [hClosed]
-    have hProd : stream.length * eta ≥ 1 * 1 := Nat.mul_le_mul hNonEmpty hEta
+  have hClosed := localThreeFactorTrainLabeled_closed_form eta targetPol stream hConsistent
+  have hProdPos : (stream.length : Int) * (eta : Int) ≥ 1 := by
+    have hNat : stream.length * eta ≥ 1 * 1 := Nat.mul_le_mul hNonEmpty hEta
     have hCast : (stream.length : Int) * (eta : Int) = ((stream.length * eta : Nat) : Int) := by
       simp [Int.natCast_mul]
-    rw [hCast]
-    omega
-  refine ⟨hPos, ?_⟩
+    rw [hCast]; omega
+  have hAbsGe1 : (localThreeFactorTrainLabeled eta stream).natAbs ≥ 1 := by
+    rw [hClosed]
+    cases targetPol <;> (simp [boolToSigned]; omega)
+  refine ⟨hClosed, hAbsGe1, ?_⟩
   intro qX qA qM
-  have hPosDec : decide (localThreeFactorTrain eta stream * 1 > 0) = true := by
-    simp; omega
-  have hNegDec : decide (localThreeFactorTrain eta stream * (-1) > 0) = false := by
-    simp; omega
-  cases qX <;> cases qA <;> cases qM <;>
-  (simp only [boolToSigned]
-   try exact hPosDec
-   try exact hNegDec)
+  rw [hClosed]
+  unfold PolarityTrilinearOracle
+  cases targetPol <;> cases qX <;> cases qA <;> cases qM <;>
+  (simp [boolToSigned]
+   omega)
 
-/-- Theorem 5.3 (Homeostatic 3-Factor Bounded Attractor Plasticity):
-    Coupling local 3-factor synaptic plasticity with active forgetting (`p / q ∈ (0, 1]`):
-    `q * |w_{t+1}| ≤ (q - p) * |w_t| + p * ηMax` guarantees uniform weight boundedness
-    `|w_t| ≤ max(|w_0|, ηMax)` for ALL infinite streams without weight decay or gradient clipping,
-    while strictly maintaining positive causal polarity under consistent teaching. -/
+/-- Theorem 5.3 (Unified Signed Homeostatic 3-Factor Synaptic Plasticity — Boundedness & Polarity Attractor):
+    Consider a SINGLE signed integer synaptic trajectory `w : ℕ → ℤ` driven by bounded local 3-factor
+    teaching sequence `drive : ℕ → ℤ` under active forgetting `p / q ∈ (0, 1]` (`1 ≤ p ≤ q`):
+      `q * w (t + 1) = (q - p) * w t + p * drive t`.
+    1. **Global Adversarial Norm Stability**: Whenever `∀ t, (drive t).natAbs ≤ ηMax`, we have
+       `(w t).natAbs ≤ max((w 0).natAbs, ηMax)` uniformly for ALL `t ∈ ℕ` without weight clipping;
+    2. **Positive Polarity Attractor**: If `w 0 ≥ 0` and `∀ t, drive t ≥ 1`, then `w (t + 1) ≥ 1` for all `t`;
+    3. **Negative Polarity Attractor**: If `w 0 ≤ 0` and `∀ t, drive t ≤ -1`, then `w (t + 1) ≤ -1` for all `t`. -/
 theorem homeostatic_three_factor_bounded_attractor
-    (wMag : Nat → Nat) (p q etaMax : Nat)
-    (hpPos : p ≥ 1) (hpq : p ≤ q) (hEta : etaMax ≥ 1)
-    (hDecayStep : ∀ t : Nat, q * wMag (t + 1) ≤ (q - p) * wMag t + p * etaMax) :
-    (∀ t : Nat, wMag t ≤ Nat.max (wMag 0) etaMax) ∧
-    (∀ (wPos : Nat → Nat),
-      (∀ t : Nat, q * wPos (t + 1) ≥ (q - p) * wPos t + p) →
-      (∀ t : Nat, wPos (t + 1) ≥ 1)) := by
-  let K := Nat.max (wMag 0) etaMax
-  have hBound : ∀ t : Nat, wMag t ≤ K := by
-    intro t
+    (w drive : Nat → Int) (p q etaMax : Nat)
+    (hpPos : p ≥ 1) (hpq : p ≤ q)
+    (hDyn : ∀ t : Nat, (q : Int) * w (t + 1) = ((q - p : Nat) : Int) * w t + (p : Int) * drive t) :
+    ((∀ t : Nat, (drive t).natAbs ≤ etaMax) →
+      ∀ t : Nat, (w t).natAbs ≤ Nat.max (w 0).natAbs etaMax) ∧
+    ((w 0 ≥ 0 ∧ ∀ t : Nat, drive t ≥ 1) →
+      ∀ t : Nat, w (t + 1) ≥ 1) ∧
+    ((w 0 ≤ 0 ∧ ∀ t : Nat, drive t ≤ -1) →
+      ∀ t : Nat, w (t + 1) ≤ -1) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hDriveBound t
+    let K := Nat.max (w 0).natAbs etaMax
     induction t with
-    | zero => exact Nat.le_max_left (wMag 0) etaMax
+    | zero => exact Nat.le_max_left (w 0).natAbs etaMax
     | succ t' ih =>
-      have hStep := hDecayStep t'
-      have h1 : (q - p) * wMag t' ≤ (q - p) * K := Nat.mul_le_mul_left (q - p) ih
-      have hEtaK : etaMax ≤ K := Nat.le_max_right (wMag 0) etaMax
-      have h2 : p * etaMax ≤ p * K := Nat.mul_le_mul_left p hEtaK
+      have hStep := hDyn t'
+      have hAbsL : ((q : Int) * w (t' + 1)).natAbs = q * (w (t' + 1)).natAbs := by
+        rw [Int.natAbs_mul]; simp
+      have hTri : (((q - p : Nat) : Int) * w t' + (p : Int) * drive t').natAbs ≤
+                  (q - p) * (w t').natAbs + p * (drive t').natAbs := by
+        have hAdd := Int.natAbs_add_le (((q - p : Nat) : Int) * w t') ((p : Int) * drive t')
+        have hM1 : (((q - p : Nat) : Int) * w t').natAbs = (q - p) * (w t').natAbs := by
+          rw [Int.natAbs_mul]; simp
+        have hM2 : ((p : Int) * drive t').natAbs = p * (drive t').natAbs := by
+          rw [Int.natAbs_mul]; simp
+        omega
+      have hEqAbs : q * (w (t' + 1)).natAbs ≤ (q - p) * (w t').natAbs + p * (drive t').natAbs := by
+        rw [← hAbsL, hStep]
+        exact hTri
+      have h1 : (q - p) * (w t').natAbs ≤ (q - p) * K := Nat.mul_le_mul_left (q - p) ih
+      have hDrK : (drive t').natAbs ≤ K := Nat.le_trans (hDriveBound t') (Nat.le_max_right _ _)
+      have h2 : p * (drive t').natAbs ≤ p * K := Nat.mul_le_mul_left p hDrK
       have hCombine : (q - p) * K + p * K = q * K := by
         rw [← Nat.add_mul, Nat.sub_add_cancel hpq]
-      have hqLe : q * wMag (t' + 1) ≤ q * K := by omega
+      have hqLe : q * (w (t' + 1)).natAbs ≤ q * K := by omega
       exact Nat.le_of_mul_le_mul_left hqLe (by omega)
-  refine ⟨hBound, ?_⟩
-  intro wPos hPosStep t
-  have hAt := hPosStep t
-  have _ := hEta
-  by_cases hZero : wPos (t + 1) = 0
-  · rw [hZero, Nat.mul_zero] at hAt
-    omega
-  · omega
+  · intro ⟨hw0, hDrPos⟩
+    have hNonneg : ∀ s : Nat, w s ≥ 0 := by
+      intro s
+      induction s with
+      | zero => exact hw0
+      | succ s' ih =>
+        have hStep := hDyn s'
+        have hRhsPos : ((q - p : Nat) : Int) * w s' + (p : Int) * drive s' ≥ (p : Int) := by
+          have h1 : ((q - p : Nat) : Int) * w s' ≥ 0 := Int.mul_nonneg (by omega) ih
+          have h2 : (p : Int) * drive s' ≥ (p : Int) * 1 :=
+            Int.mul_le_mul_of_nonneg_left (hDrPos s') (by omega)
+          omega
+        have hqPos : (q : Int) * w (s' + 1) > 0 := by omega
+        by_cases hNeg : w (s' + 1) < 0
+        · have hBad : (q : Int) * w (s' + 1) < 0 := Int.mul_neg_of_pos_of_neg (by omega) hNeg
+          omega
+        · omega
+    intro t
+    have hStep := hDyn t
+    have hWt : w t ≥ 0 := hNonneg t
+    have hRhsPos : ((q - p : Nat) : Int) * w t + (p : Int) * drive t ≥ (p : Int) := by
+      have h1 : ((q - p : Nat) : Int) * w t ≥ 0 := Int.mul_nonneg (by omega) hWt
+      have h2 : (p : Int) * drive t ≥ (p : Int) * 1 :=
+        Int.mul_le_mul_of_nonneg_left (hDrPos t) (by omega)
+      omega
+    have hqGe1 : (q : Int) * w (t + 1) ≥ 1 := by omega
+    by_cases hLe0 : w (t + 1) ≤ 0
+    · have hBad : (q : Int) * w (t + 1) ≤ (q : Int) * 0 :=
+        Int.mul_le_mul_of_nonneg_left hLe0 (by omega)
+      omega
+    · omega
+  · intro ⟨hw0, hDrNeg⟩
+    have hNonpos : ∀ s : Nat, w s ≤ 0 := by
+      intro s
+      induction s with
+      | zero => exact hw0
+      | succ s' ih =>
+        have hStep := hDyn s'
+        have hRhsNeg : ((q - p : Nat) : Int) * w s' + (p : Int) * drive s' ≤ -(p : Int) := by
+          have h1 : ((q - p : Nat) : Int) * w s' ≤ ((q - p : Nat) : Int) * 0 :=
+            Int.mul_le_mul_of_nonneg_left ih (by omega)
+          have h2 : (p : Int) * drive s' ≤ (p : Int) * (-1) :=
+            Int.mul_le_mul_of_nonneg_left (hDrNeg s') (by omega)
+          omega
+        by_cases hPos : w (s' + 1) > 0
+        · have hBad : (q : Int) * w (s' + 1) > 0 := Int.mul_pos (by omega) hPos
+          omega
+        · omega
+    intro t
+    have hStep := hDyn t
+    have hWt : w t ≤ 0 := hNonpos t
+    have hRhsNeg : ((q - p : Nat) : Int) * w t + (p : Int) * drive t ≤ -(p : Int) := by
+      have h1 : ((q - p : Nat) : Int) * w t ≤ ((q - p : Nat) : Int) * 0 :=
+        Int.mul_le_mul_of_nonneg_left hWt (by omega)
+      have h2 : (p : Int) * drive t ≤ (p : Int) * (-1) :=
+        Int.mul_le_mul_of_nonneg_left (hDrNeg t) (by omega)
+      omega
+    by_cases hGe0 : w (t + 1) ≥ 0
+    · have hBad : (q : Int) * w (t + 1) ≥ 0 := Int.mul_nonneg (by omega) hGe0
+      omega
+    · omega
 
 end AtgLearning

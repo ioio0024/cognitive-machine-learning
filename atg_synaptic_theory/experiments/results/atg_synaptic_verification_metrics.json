@@ -1,0 +1,256 @@
+{
+  "experiment_1_activation_free": {
+    "synthetic_dc16": {
+      "act_free_wide_affine": {
+        "label": "1. Act-Free Wide Affine (H=64+bHidden, Thm 1.1-1.2)",
+        "define_acc": 1.0,
+        "apply_acc": 0.4868,
+        "valence_acc": 0.4602,
+        "potemkin_rate": 1.0,
+        "surface_flip_rate": 0.0158,
+        "max_cortical_state_norm": 1.8488,
+        "exact_zero_hub_sparsity": 0.0
+      },
+      "unstabilized_cubic_relax": {
+        "label": "2. Unstabilized Cubic Relax (Thm 2.1)",
+        "define_acc": 1.0,
+        "apply_acc": 0.5225,
+        "valence_acc": 0.541,
+        "potemkin_rate": 0.955,
+        "surface_flip_rate": 0.211,
+        "max_cortical_state_norm": 4000000.0,
+        "exact_zero_hub_sparsity": 0.0
+      },
+      "standard_tanh_nmdtu": {
+        "label": "3. Standard CF-ACA NMDTU (with tanh)",
+        "define_acc": 1.0,
+        "apply_acc": 0.999,
+        "valence_acc": 0.9988,
+        "potemkin_rate": 0.002,
+        "surface_flip_rate": 0.0003,
+        "max_cortical_state_norm": 6.6564,
+        "exact_zero_hub_sparsity": 0.2315
+      },
+      "act_free_shunted_fp64": {
+        "label": "4. Act-Free Shunted+Leak NMDTU (FP64, Thm 2.2-2.3)",
+        "define_acc": 1.0,
+        "apply_acc": 0.987,
+        "valence_acc": 0.9888,
+        "potemkin_rate": 0.026,
+        "surface_flip_rate": 0.0018,
+        "max_cortical_state_norm": 4.4659,
+        "exact_zero_hub_sparsity": 0.0
+      },
+      "act_free_shunted_dyadic_b4": {
+        "label": "5. Act-Free Shunted+tdiv 2^-4 Z NMDTU (Thm 2.4)",
+        "define_acc": 1.0,
+        "apply_acc": 0.9965,
+        "valence_acc": 0.9988,
+        "potemkin_rate": 0.007,
+        "surface_flip_rate": 0.001,
+        "max_cortical_state_norm": 5.6138,
+        "exact_zero_hub_sparsity": 0.2169
+      }
+    },
+    "bilingual_nl_1217_quads": {
+      "act_free_wide_affine": {
+        "anchor_acc": 0.9902,
+        "surface_acc": 0.9902,
+        "causal_edit_acc": 0.459,
+        "valence_switch_acc": 0.8262,
+        "challenge_potemkin_rate": 0.4831
+      },
+      "act_free_shunted_dyadic_b4": {
+        "anchor_acc": 1.0,
+        "surface_acc": 0.9902,
+        "causal_edit_acc": 0.9082,
+        "valence_switch_acc": 0.8459,
+        "challenge_potemkin_rate": 0.1705
+      }
+    }
+  },
+  "experiment_2_atg_renormalization": [
+    {
+      "frac_bits": -1,
+      "label": "FP64 (b=inf)",
+      "train_acc": 1.0,
+      "test_apply_acc": 0.0,
+      "test_potemkin_rate": 1.0,
+      "zero_hub_sparsity": 0.4688
+    },
+    {
+      "frac_bits": 6,
+      "label": "b=6 (tau=.016)",
+      "train_acc": 1.0,
+      "test_apply_acc": 0.0,
+      "test_potemkin_rate": 1.0,
+      "zero_hub_sparsity": 0.4688
+    },
+    {
+      "frac_bits": 4,
+      "label": "b=4 (tau=.063)",
+      "train_acc": 1.0,
+      "test_apply_acc": 0.0,
+      "test_potemkin_rate": 1.0,
+      "zero_hub_sparsity": 0.4688
+    },
+    {
+      "frac_bits": 3,
+      "label": "b=3 (tau=.125)",
+      "train_acc": 1.0,
+      "test_apply_acc": 1.0,
+      "test_potemkin_rate": 0.0,
+      "zero_hub_sparsity": 0.9688
+    },
+    {
+      "frac_bits": 2,
+      "label": "b=2 (tau=.250)",
+      "train_acc": 0.9922,
+      "test_apply_acc": 0.8434,
+      "test_potemkin_rate": 0.3133,
+      "zero_hub_sparsity": 0.9785
+    },
+    {
+      "frac_bits": 1,
+      "label": "b=1 (tau=.500)",
+      "train_acc": 0.5,
+      "test_apply_acc": 0.5,
+      "test_potemkin_rate": 1.0,
+      "zero_hub_sparsity": 1.0
+    },
+    {
+      "frac_bits": 0,
+      "label": "b=0 (tau=1.00)",
+      "train_acc": 0.5,
+      "test_apply_acc": 0.5,
+      "test_potemkin_rate": 1.0,
+      "zero_hub_sparsity": 1.0
+    }
+  ],
+  "experiment_3_stochastic_epistemic_gate": {
+    "stochastic_rounding_mean_abs_bias": 0.00246,
+    "stochastic_rounding_max_abs_bias": 0.01472,
+    "unfiltered_mixed_error": 0.246,
+    "consensus_accepted_error": 0.0459,
+    "seen_concept_coverage": 0.996,
+    "unseen_ood_abstention_recall": 0.8685,
+    "aurc_stochastic_gate": 0.0831,
+    "aurc_unfiltered_random": 0.246,
+    "coverages": [
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "risks_stochastic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0017,
+      0.0015,
+      0.0073,
+      0.0394,
+      0.0767,
+      0.1067,
+      0.1386,
+      0.1618,
+      0.1846,
+      0.2016,
+      0.2207,
+      0.233,
+      0.246
+    ]
+  },
+  "experiment_4_backprop_free_three_factor": {
+    "trajectory": [
+      {
+        "step": 50,
+        "apply_acc": 0.6097,
+        "pos_polarity_acc": 0.6104,
+        "neg_polarity_acc": 0.6089,
+        "valence_acc": 0.605,
+        "potemkin_rate": 0.7807,
+        "synapse_U_fro_norm": 0.4215,
+        "spurious_to_causal_weight_ratio": 0.0868
+      },
+      {
+        "step": 150,
+        "apply_acc": 0.9043,
+        "pos_polarity_acc": 0.9003,
+        "neg_polarity_acc": 0.9085,
+        "valence_acc": 0.895,
+        "potemkin_rate": 0.1913,
+        "synapse_U_fro_norm": 0.8279,
+        "spurious_to_causal_weight_ratio": 0.0626
+      },
+      {
+        "step": 400,
+        "apply_acc": 0.97,
+        "pos_polarity_acc": 0.9661,
+        "neg_polarity_acc": 0.9741,
+        "valence_acc": 0.9693,
+        "potemkin_rate": 0.06,
+        "synapse_U_fro_norm": 1.0703,
+        "spurious_to_causal_weight_ratio": 0.0487
+      },
+      {
+        "step": 1000,
+        "apply_acc": 0.9707,
+        "pos_polarity_acc": 0.9772,
+        "neg_polarity_acc": 0.9638,
+        "valence_acc": 0.9717,
+        "potemkin_rate": 0.0587,
+        "synapse_U_fro_norm": 1.0836,
+        "spurious_to_causal_weight_ratio": 0.0684
+      },
+      {
+        "step": 2000,
+        "apply_acc": 0.9703,
+        "pos_polarity_acc": 0.9765,
+        "neg_polarity_acc": 0.9638,
+        "valence_acc": 0.9717,
+        "potemkin_rate": 0.0593,
+        "synapse_U_fro_norm": 1.083,
+        "spurious_to_causal_weight_ratio": 0.074
+      },
+      {
+        "step": 4000,
+        "apply_acc": 0.9693,
+        "pos_polarity_acc": 0.9752,
+        "neg_polarity_acc": 0.9631,
+        "valence_acc": 0.9757,
+        "potemkin_rate": 0.0613,
+        "synapse_U_fro_norm": 1.0775,
+        "spurious_to_causal_weight_ratio": 0.0728
+      }
+    ],
+    "final": {
+      "step": 4000,
+      "apply_acc": 0.9693,
+      "pos_polarity_acc": 0.9752,
+      "neg_polarity_acc": 0.9631,
+      "valence_acc": 0.9757,
+      "potemkin_rate": 0.0613,
+      "synapse_U_fro_norm": 1.0775,
+      "spurious_to_causal_weight_ratio": 0.0728
+    }
+  }
+}
