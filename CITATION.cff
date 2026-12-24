@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Overcoming Potemkin Understanding via Causal-Factorized Neuromodulated Dendritic Tensor Units: Formal Verification in Lean 4, Arithmetic Tensor Geometry Bounds, and Open-Weight LLM Evaluation"
+title: "Causal-Factorized Neuromodulated Dendritic Tensor Units for Counterfactual Concept Multiplexing: Lean 4 Formalization, Conditional Arithmetic Tensor Geometry Corollaries, and Open-Weight LLM Evaluation"
 message: "If you use this software, Lean 4 formalization, dataset, or paper, please cite it using the metadata below."
 type: software
 authors:
@@ -14,12 +14,13 @@ identifiers:
     value: "ORCID:0009-0009-8467-1373"
     description: "Author ORCID identifier"
 license: MIT
-version: "1.1.0"
+version: "1.1.1"
 date-released: "2026-12-24"
 keywords:
   - "Potemkin understanding"
   - "causal representation learning"
   - "neuromodulated dendritic tensor unit"
   - "Arithmetic Tensor Geometry"
+  - "gated delta rule"
   - "Lean 4 formal verification"
   - "large language models"
