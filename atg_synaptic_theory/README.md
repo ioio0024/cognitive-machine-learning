@@ -1,8 +1,8 @@
-# Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices (Zero-Cheat v3)
+# Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices: Divisive Dendritic Shunting, Dead-Zone Shortcut Dichotomies, Backpropagation-Free Three-Factor Plasticity, and Lean 4 Formalization
 
-**Independently Audited Lean 4 (`v4.37.1`) Proofs (19 Theorems, `0 sorry`) & Haar-Rotated Empirical Verification**
+**Independently Audited Lean 4 (`v4.37.1`) Component Proofs (19 Theorems, `0 sorry`) & Haar-Rotated Empirical Verification**
 
-This self-contained sequel (`atg_synaptic_theory/`) builds upon the companion **CF-ACA v1.1** archive (`10.5281/zenodo.25578308`) while remaining strictly isolated from the root CF-ACA directories (`formal/`, `paper/`, `experiments/`, `prototype/`). It develops and verifies the **transcendental-free integer/dyadic foundations and backpropagation-free local three-factor learning theory** of 4th-order Steiner-CP synaptic tensors.
+This self-contained sequel (`atg_synaptic_theory/`) builds upon the companion **CF-ACA v1.1.1** archive (`hexagon:2612.06753`; Zenodo DOI `10.5281/zenodo.25578308`, *"Causal-Factorized Neuromodulated Dendritic Tensor Units for Counterfactual Concept Multiplexing: Lean 4 Formalization, Conditional Arithmetic Tensor Geometry Corollaries, and Open-Weight LLM Evaluation"*) while remaining strictly isolated from the root CF-ACA directories (`formal/`, `paper/`, `experiments/`, `prototype/`). It develops and verifies the **transcendental-free integer/dyadic foundations and backpropagation-free local three-factor learning theory** of 4th-order Steiner-CP synaptic tensors.
 
 Following adversarial code, formal-proof, and manuscript audits, **Zero-Cheat v3** eliminates every dimensional trivialization, coordinate slice, assumed recurrence bound, fabricated target projection, sliced regularizer, and pre-aligned routing shortcut, reporting **both** verified constructive mechanisms **and** exact mathematical/empirical failure boundaries.
 

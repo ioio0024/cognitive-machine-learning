@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices: Divisive Dendritic Shunting, Dead-Zone Shortcut Dichotomies, and Backpropagation-Free Three-Factor Plasticity Verified in Lean 4"
+title: "Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices: Divisive Dendritic Shunting, Dead-Zone Shortcut Dichotomies, Backpropagation-Free Three-Factor Plasticity, and Lean 4 Formalization"
 message: "If you use this software, Lean 4 formalization, or manuscript, please cite it using the metadata below."
 type: software
 authors:
