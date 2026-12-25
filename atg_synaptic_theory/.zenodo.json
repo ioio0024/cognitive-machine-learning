@@ -1,0 +1,36 @@
+{
+  "title": "Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices: Divisive Dendritic Shunting, Dead-Zone Shortcut Dichotomies, Backpropagation-Free Three-Factor Plasticity, and Lean 4 Formalization",
+  "version": "1.0.1",
+  "doi": "10.5281/zenodo.25604205",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>Complete research archive (Revision v1.0.1, Hexagon <code>hexagon:2612.07244</code>, Zenodo DOI: <code>10.5281/zenodo.25604205</code>) for <strong>Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices: Divisive Dendritic Shunting, Dead-Zone Shortcut Dichotomies, Backpropagation-Free Three-Factor Plasticity, and Lean 4 Formalization</strong>, a self-contained companion sequel to the Causal-Factorized Active Cognitive Architecture (CF-ACA v1.1.1, Hexagon <code>hexagon:2612.06753v1</code>, Zenodo DOI: <code>10.5281/zenodo.25578308</code>). This archive includes: (1) the 14-page pdfLaTeX manuscript, publication figures, and compiled PDF (<code>paper/</code>); (2) 19 machine-checked component-level theorems in Lean 4 v4.37.1 with zero <code>sorry</code>, zero external dependencies, and zero custom axioms proving targeted algebraic, trajectory, and witness results including exact negative boundaries (<code>formal/</code>); and (3) four basis-blind Haar-orthogonal (<em>O(D)</em>) empirical verification benchmarks across three random seeds with programmatic AST anti-cheat guards (<code>experiments/</code>), evaluating integer-divided rational divisive dendritic shunting (<code>Int.tdiv</code>), the dyadic dead-zone shortcut dichotomy (pure ERM failure vs. bounded-leak weight annihilation at <em>b</em> in {3, 2}), stochastic dyadic rounding epistemic gates (parameter-free sign unanimity vs. validation-calibrated stochastic uncertainty <code>Val-Stoch</code> achieving AURC = 0.1545 on zero-bias hubs and 0.5081 under output bias), and backpropagation-free local three-factor synaptic plasticity rescued from dead-zone stalling on 2<sup>-4</sup>Z. Revision v1.0.1 clarifies the attribution of AURC = 0.1545 and 0.5081 to the validation-calibrated stochastic uncertainty measure (<code>Val-Stoch</code>) in the Abstract and Figure 3 caption. Manuscript and figures are licensed under CC BY 4.0; software and Lean 4 formalization are licensed under the MIT License.</p>",
+  "creators": [
+    {
+      "name": "Onishi, Isamu K.",
+      "affiliation": "Independent Researcher, Japan",
+      "orcid": "0009-0009-8467-1373"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25578308",
+      "relation": "isContinuationOf",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Synaptic tensor learning",
+    "Divisive dendritic shunting",
+    "Dyadic rational lattices",
+    "Arithmetic Tensor Geometry",
+    "Stochastic rounding",
+    "Three-factor synaptic plasticity",
+    "Shortcut learning",
+    "Lean 4 formal verification"
+  ],
+  "notes": "Revision v1.0.1 (aligning Abstract and Figure 3 caption AURC attribution with Table 4 per Hexagon moderation). Companion sequel to CF-ACA v1.1.1 (Hexagon hexagon:2612.06753v1; Zenodo DOI: 10.5281/zenodo.25578308). AI Assistance Disclosure: Google Gemini (Gemini 4 Carbon) assisted with mathematical formulation discussions, Lean 4 (v4.37.1) formal proof engineering, basis-blind Python benchmark implementation, independent adversarial anti-cheat code and manuscript auditing, and English manuscript drafting. All 19 component theorems in formal/ are mechanically checked by the Lean 4 v4.37.1 kernel (0 sorry, standard foundational axioms [propext, Classical.choice, Quot.sound] only), and all empirical results were produced directly by executing run_atg_synaptic_verification.py across seeds [42, 43, 44] on Apple M4 hardware. Software and Lean 4 proofs licensed under MIT; manuscript and figures licensed under CC BY 4.0."
+}

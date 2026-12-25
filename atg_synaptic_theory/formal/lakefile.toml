@@ -1,0 +1,10 @@
+name = "atg_synaptic_learning_formal"
+version = "0.1.0"
+defaultTargets = ["AtgLearning", "verify_atg_learning"]
+
+[[lean_lib]]
+name = "AtgLearning"
+
+[[lean_exe]]
+name = "verify_atg_learning"
+root = "Verify"

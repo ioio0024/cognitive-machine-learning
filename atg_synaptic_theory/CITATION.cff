@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "Transcendental-Free Synaptic Tensor Learning on Dyadic Lattices: Divisive Dendritic Shunting, Dead-Zone Shortcut Dichotomies, Backpropagation-Free Three-Factor Plasticity, and Lean 4 Formalization"
+message: "If you use this software, Lean 4 formalization, or manuscript, please cite it using the metadata below."
+type: software
+authors:
+  - given-names: "Isamu K."
+    family-names: "Onishi"
+    affiliation: "Independent Researcher, Japan"
+doi: "10.5281/zenodo.25604205"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25604205"
+    description: "Zenodo Archive DOI (Revision v1.0.1)"
+  - type: other
+    value: "hexagon:2612.07244"
+    description: "Hexagon Preprint identifier"
+  - type: other
+    value: "ORCID:0009-0009-8467-1373"
+    description: "Author ORCID identifier"
+license: MIT
+version: "1.0.1"
+date-released: "2026-12-25"
+keywords:
+  - "synaptic tensor learning"
+  - "divisive dendritic shunting"
+  - "dyadic rational lattices"
+  - "Arithmetic Tensor Geometry"
+  - "stochastic rounding"
+  - "three-factor synaptic plasticity"
+  - "Lean 4 formal verification"
