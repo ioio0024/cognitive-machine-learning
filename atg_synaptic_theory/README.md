@@ -3,7 +3,8 @@
 **Independently Audited Lean 4 (`v4.37.1`) Component Proofs (19 Theorems, `0 sorry`) & Haar-Rotated Empirical Verification**
 
 - **Author:** Isamu K. Onishi (Independent Researcher, Japan; ORCID: `0009-0009-8467-1373`)
-- **Zenodo Archive DOI:** `10.5281/zenodo.25604205` (Release `v1.0.0`)
+- **Hexagon Preprint:** `hexagon:2612.07244`
+- **Zenodo Archive DOI:** `10.5281/zenodo.25604205` (Revision `v1.0.1`)
 - **Companion Preprint:** CF-ACA `v1.1.1` (`hexagon:2612.06753v1`; Zenodo DOI: `10.5281/zenodo.25578308`)
 
 This self-contained sequel (`atg_synaptic_theory/`) builds upon the companion **CF-ACA v1.1.1** archive (`hexagon:2612.06753v1`; Zenodo DOI `10.5281/zenodo.25578308`, *"Causal-Factorized Neuromodulated Dendritic Tensor Units for Counterfactual Concept Multiplexing: Lean 4 Formalization, Conditional Arithmetic Tensor Geometry Corollaries, and Open-Weight LLM Evaluation"*) while remaining strictly isolated from the root CF-ACA directories (`formal/`, `paper/`, `experiments/`, `prototype/`). It develops and verifies the **transcendental-free integer/dyadic foundations and backpropagation-free local three-factor learning theory** of 4th-order Steiner-CP synaptic tensors.

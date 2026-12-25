@@ -10,13 +10,16 @@ doi: "10.5281/zenodo.25604205"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25604205"
-    description: "Zenodo Archive DOI (v1.0.0)"
+    description: "Zenodo Archive DOI (Revision v1.0.1)"
+  - type: other
+    value: "hexagon:2612.07244"
+    description: "Hexagon Preprint identifier"
   - type: other
     value: "ORCID:0009-0009-8467-1373"
     description: "Author ORCID identifier"
 license: MIT
-version: "1.0.0"
-date-released: "2026-12-24"
+version: "1.0.1"
+date-released: "2026-12-25"
 keywords:
   - "synaptic tensor learning"
   - "divisive dendritic shunting"
