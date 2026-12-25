@@ -3,9 +3,10 @@
 **Causal-Factorized Neuromodulated Dendritic Tensor Units for Counterfactual Concept Multiplexing: Lean 4 Formalization, Conditional Arithmetic Tensor Geometry Corollaries, and Open-Weight LLM Evaluation**
 
 - **Author:** Isamu K. Onishi (Independent Researcher, Japan; ORCID: `0009-0009-8467-1373`)
-- **Zenodo Archive DOI:** `10.5281/zenodo.25578308` (Revision `v1.1.1`)
+- **Paper 1 (CF-ACA `v1.1.1`):** Hexagon `hexagon:2612.06753v1` | Zenodo DOI `10.5281/zenodo.25578308`
+- **Paper 2 (`atg_synaptic_theory/` `v1.0.1`):** Hexagon `hexagon:2612.07244` | Zenodo DOI `10.5281/zenodo.25604205` (see [`atg_synaptic_theory/README.md`](atg_synaptic_theory/README.md))
 - **Primary Subject:** Artificial Intelligence (`cs.AI`)
-- **License:** Software & Lean 4 Formalization under **MIT License**; Paper Manuscript, Figures & Counterfactual Dataset under **CC BY 4.0** (see [`LICENSE`](LICENSE))
+- **License:** Software & Lean 4 Formalization under **MIT License**; Paper Manuscripts, Figures & Counterfactual Dataset under **CC BY 4.0** (see [`LICENSE`](LICENSE))
 
 ## Overview
 
@@ -52,31 +53,35 @@ cognitive-machine-learning/
 │       ├── Dendritic.lean                          # Theorems 3.1-3.2b: Point-neuron limit & two-compartment ABDPU coincidence
 │       ├── MemoryHomeostasis.lean                  # Theorems 4.1-4.3: KV divergence, conditional homeostatic bound, metacognitive gate
 │       └── NeuromodulatedTensor.lean               # Theorems 5.1a-5.6: Multi-dim affine impossibility, NMDTU, conditional rank & ATG corollaries
-└── experiments/
-    ├── models.py                                   # PyTorch 4th-order NMDTU, dyadic quantizer, endogenous active forgetting, gate
-    ├── tasks.py                                    # Haar-rotated synthetic 3-mode counterfactual benchmark & Myhill-Nerode tasks
-    ├── nl_dataset_loader.py                        # Bilingual counterfactual quadruple loader
-    ├── train_pytorch.py                            # PyTorch trainer & ATG rank/dyadic sweep runner
-    ├── cf_aca_colab.ipynb                          # Google Colab GPU execution notebook
-    ├── run_numpy_benchmark.py                      # Basis-blind Haar-rotated Phase 1 & fair memory benchmark runner
-    ├── run_nl_text_benchmark.py                    # Haar-rotated O(140) 4,868-sentence semi-symbolic NL benchmark runner
-    ├── requirements.txt                            # Python dependencies
-    ├── open_llm/                                   # Pretrained CausalLM (Qwen2.5-1.5B) NMDTU & PotemkinBenchmark suite
-    │   ├── nmdtu_llm_adapter.py                    # Downstream 4th-order Steiner-CP NMDTU + SelfNeuromodulator adapter
-    │   ├── potemkin_benchmark_eval.py              # Official MarinaMancoridis/PotemkinBenchmark direct zero-shot evaluator
-    │   ├── train_and_eval_open_llm.py              # Phase-2B 5-condition x 5-seed + 12-point ATG sweep runner
-    │   ├── inlayer_nmdtu_runner.py                 # Phase-2C parameter-matched In-Layer Decoder NMDTU + Top-4 LoRA runner
-    │   ├── plot_open_llm_results.py                # Phase-2B 3-panel figure generator
-    │   ├── plot_inlayer_results.py                 # Phase-2C 3-panel figure generator
-    │   ├── run_with_colab_cli.sh                   # Automated Colab GPU runner for Phase-2B
-    │   └── run_inlayer_colab.sh                    # Automated Colab GPU runner for Phase-2C
-    ├── data/                                       # Zero-API oracle-verified counterfactual dataset (1,217 quadruples)
-    │   ├── README.md                               # Schema specification and scaling commands
-    │   ├── curated_potemkin_counterfactuals.jsonl  # 17 hand-curated seed quadruples across all 16 concepts (68 texts)
-    │   ├── generated_potemkin_nl_dataset.jsonl     # 1,200 oracle-verified quadruples (4,800 bilingual texts)
-    │   ├── generate_nl_counterfactuals.py          # Deterministic mathematical/phonological/Bayesian oracle generator
-    │   └── dataset_summary.json                    # Oracle audit summary
-    └── results/                                    # Verified JSON metrics and generated diagnostic plots
+├── experiments/
+│   ├── models.py                                   # PyTorch 4th-order NMDTU, dyadic quantizer, endogenous active forgetting, gate
+│   ├── tasks.py                                    # Haar-rotated synthetic 3-mode counterfactual benchmark & Myhill-Nerode tasks
+│   ├── nl_dataset_loader.py                        # Bilingual counterfactual quadruple loader
+│   ├── train_pytorch.py                            # PyTorch trainer & ATG rank/dyadic sweep runner
+│   ├── cf_aca_colab.ipynb                          # Google Colab GPU execution notebook
+│   ├── run_numpy_benchmark.py                      # Basis-blind Haar-rotated Phase 1 & fair memory benchmark runner
+│   ├── run_nl_text_benchmark.py                    # Haar-rotated O(140) 4,868-sentence semi-symbolic NL benchmark runner
+│   ├── requirements.txt                            # Python dependencies
+│   ├── open_llm/                                   # Pretrained CausalLM (Qwen2.5-1.5B) NMDTU & PotemkinBenchmark suite
+│   │   ├── nmdtu_llm_adapter.py                    # Downstream 4th-order Steiner-CP NMDTU + SelfNeuromodulator adapter
+│   │   ├── potemkin_benchmark_eval.py              # Official MarinaMancoridis/PotemkinBenchmark direct zero-shot evaluator
+│   │   ├── train_and_eval_open_llm.py              # Phase-2B 5-condition x 5-seed + 12-point ATG sweep runner
+│   │   ├── inlayer_nmdtu_runner.py                 # Phase-2C parameter-matched In-Layer Decoder NMDTU + Top-4 LoRA runner
+│   │   ├── plot_open_llm_results.py                # Phase-2B 3-panel figure generator
+│   │   ├── plot_inlayer_results.py                 # Phase-2C 3-panel figure generator
+│   │   ├── run_with_colab_cli.sh                   # Automated Colab GPU runner for Phase-2B
+│   │   └── run_inlayer_colab.sh                    # Automated Colab GPU runner for Phase-2C
+│   ├── data/                                       # Zero-API oracle-verified counterfactual dataset (1,217 quadruples)
+│   │   ├── README.md                               # Schema specification and scaling commands
+│   │   ├── curated_potemkin_counterfactuals.jsonl  # 17 hand-curated seed quadruples across all 16 concepts (68 texts)
+│   │   ├── generated_potemkin_nl_dataset.jsonl     # 1,200 oracle-verified quadruples (4,800 bilingual texts)
+│   │   ├── generate_nl_counterfactuals.py          # Deterministic mathematical/phonological/Bayesian oracle generator
+│   │   └── dataset_summary.json                    # Oracle audit summary
+│   └── results/                                    # Verified JSON metrics and generated diagnostic plots
+└── atg_synaptic_theory/                            # Companion Paper 2 (v1.0.1, hexagon:2612.07244, Zenodo 10.5281/zenodo.25604205)
+    ├── paper/                                      # 14-page pdfLaTeX manuscript, figures & compiled PDF
+    ├── formal/                                     # Standalone Lean 4 (v4.37.1) suite (19 component theorems, 0 sorry)
+    └── experiments/                                # Haar-rotated O(D) divisive shunting, dead-zone & 3-factor plasticity benchmarks
 ```
 
 ## Reproducibility Quickstart
